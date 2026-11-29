@@ -1,28 +1,16 @@
-# Reglas de Arquitectura Frontend - DonaTrack
+# Reglas de arquitectura
 
-## 1. Stack Tecnológico Obligatorio
-- **Framework:** React 18+ (Vite) con TypeScript estricto.
-- **UI & Estilos:** Chakra UI v3. No utilizar CSS puro ni librerías de estilos adicionales.
-- **Manejo de Estado:** Zustand (para estado global y sesión). Evitar Context API para datos de alta mutación.
-- **Cliente HTTP:** Axios.
-- **SSO:** `@react-oauth/google`.
+- **Plataforma:** HTML5 multipágina, JavaScript moderno, Handlebars para plantillas y Vite para desarrollo y compilación.
+- **Presentación:** el diseño propio vive en hojas CSS externas; los atributos de estilo inline se reservan únicamente para contenido generado por bibliotecas externas.
+- **Navegación:** cada vista tiene su propio documento HTML y los enlaces usan navegación estándar del navegador. Los identificadores de recursos se pasan mediante query parameters.
+- **Estado de sesión:** `src/sin-react/shared/session.js` mantiene el formato persistido compatible con las sesiones ya emitidas por el cliente anterior.
+- **API:** `src/sin-react/shared/api.js` centraliza Axios, URL de gateway, autorización Bearer y salida controlada ante respuestas 401.
+- **Vistas:** los documentos están en `sin-react/`; sus controladores usan plantillas Handlebars en `src/sin-react/templates/` y los estilos en `src/sin-react/styles.css`.
+- **Integraciones externas:** Leaflet conserva el mapa público y Google Identity Services mantiene el acceso/registro social.
 
-## 2. Patrón Arquitectónico (Feature-Sliced Design)
-El código debe modularizarse por dominio de negocio (features) dentro de `src/features/`. Está prohibido agrupar archivos por tipo técnico (ej. no usar `src/components` para componentes específicos de un dominio).
-Estructura exigida para cada feature:
-- `api/`: Llamadas HTTP exclusivas de este dominio usando Axios.
-- `model/`: Definición de interfaces TS y el store de Zustand correspondiente.
-- `components/`: Componentes de React que construyen la UI de esta feature.
+## Reglas de implementación
 
-## 3. Flujo de Autenticación (Token Swap)
-La aplicación utiliza un patrón estricto de intercambio de tokens (Token Swap) contra el backend de microservicios:
-1. El componente UI usará el SDK de Google para recuperar el `id_token` nativo.
-2. Inmediatamente se realizará un POST a `servicio-iam` (`/api/auth/social/google`) enviando este token.
-3. El frontend descartará el token de Google y utilizará EXCLUSIVAMENTE el JWT devuelto por `servicio-iam` como sesión activa de DonaTrack.
-4. El token de DonaTrack se almacenará de forma persistente utilizando el middleware `persist` de Zustand.
-
-## 4. Políticas de Seguridad e Interceptores
-- Ningún componente debe adjuntar tokens manualmente a sus peticiones.
-- Debe existir una instancia global de Axios (`httpClient`) configurada con un `interceptor` de request.
-- El interceptor leerá el token de Zustand y lo inyectará en el header `Authorization: Bearer <token>`.
-- Debe existir un `interceptor` de response: si cualquier microservicio (ej. `servicio-logistica`) devuelve un HTTP 401, el interceptor debe ejecutar la función `logout()` de Zustand de manera imperativa y redirigir a la vista de login.
+1. Mantener el HTML semántico y los controles accesibles por teclado.
+2. No introducir frameworks de UI, enrutadores de cliente ni atributos de estilo para el diseño propio.
+3. Compartir lógica transversal mediante módulos JavaScript pequeños en `src/sin-react/shared/`.
+4. Escapar los datos en plantillas Handlebars y sanitizar cualquier contenido que se inserte como HTML.

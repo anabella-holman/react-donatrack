@@ -4,15 +4,11 @@ Este documento consolida las decisiones de diseño, correcciones de dominio, arq
 
 ---
 
-## 1. Arquitectura General y Cumplimiento de Reglas (`.rules`)
+## 1. Arquitectura General
 
-El módulo de **Donantes** respeta estrictamente el patrón **Feature-Sliced Design (FSD)** en el Frontend y una arquitectura de **Microservicios con API Gateway** en el Backend:
+El frontend actual es multipágina y usa HTML5, CSS externo, JavaScript, Handlebars y Vite. Las vistas administrativas del directorio de donantes, alta e importación están en `sin-react/admin-donantes*.html`; sus controladores consultan el API mediante `src/sin-react/shared/api.js`. La API Gateway y los microservicios del backend se mantienen.
 
-- **Frontend (`react-donatrack`):**
-  - `src/features/donantes/api/donantesApi.ts`: Única capa que realiza llamadas HTTP usando la instancia global `httpClient.ts` (con inyección automática de `Bearer <JWT>` e interceptor de `401`).
-  - `src/features/donantes/model/donantesStore.ts`: Estado global reactivo en **Zustand**, con caché de sesión, aviso explícito de modo sin conexión (`isUsingMockData`) y subida de CSV fraccionada en lotes.
-  - `src/features/donantes/model/donanteUtils.ts`: Selectores puros de dominio (`getDonanteEmail`, `getDonanteTelefono`, `getDonanteDireccion`) para evitar duplicación de lógica entre vistas y modales.
-  - `src/features/donantes/components/DonanteForm.tsx`: Componente presentacional reutilizado tanto para el alta manual (`Create.tsx`) como para la edición (`DonanteEditModal.tsx`).
+Las referencias de componentes y stores React que aparecen más abajo describen la implementación anterior y ya no forman parte del cliente actual. Las optimizaciones de dominio y backend documentadas siguen siendo contexto de la solución del TP.
 
 ---
 
@@ -51,11 +47,11 @@ El módulo de **Donantes** respeta estrictamente el patrón **Feature-Sliced Des
 | :--- | :--- | :--- | :--- |
 | **`DonantesInactivosCron`** | 27,8 s cada minuto | **0,089 s (89 ms)** | Consulta JPQL `findDonantesInactivos` filtrando `fechaUltimaInteraccion < :fechaLimite` en SQL |
 | **`GET /donantes` (20.000 filas)** | > 30 s + Timeout (20.001 queries N+1) | **2 consultas SQL** | `LEFT JOIN FETCH` en repositorio + `@Fetch(FetchMode.SUBSELECT)` en colecciones `@OneToMany` |
-| **Renderizado en `List.tsx`** | Congelamiento del DOM (~300k nodos) | **Instantáneo** | Paginación de 50 filas por página + filtrado `useMemo` en memoria |
+| **Renderizado de la lista** | Congelamiento del DOM (~300k nodos) | **Instantáneo** | Antes: paginación de 50 filas por página y filtrado en memoria; la versión HTML actual reduce el árbol renderizado y filtra filas cargadas |
 | **Importación CSV (20.000 filas)** | ~428 filas en 120 s | **Segundos por lote** | Comprobación local `O(1)` + Pool BCrypt paralelo + `JdbcTemplate.batchUpdate` con `rewriteBatchedStatements=true` |
 
 ### Puntos Clave para Explicar la Optimización del CSV
 1. **De 20.000 `SELECT` a 1 sola consulta en memoria:** Antes, `ImportadorCargaMasiva` ejecutaba `donanteRepository.find(email)` por cada fila del CSV contra TiDB Cloud en AWS Brasil. Ahora realiza **un único `SELECT` inicial** que carga los emails e IDs existentes en un `HashMap` en memoria (`O(1)`).
 2. **Pre-cálculo paralelo de hashes `BCrypt`:** Hashear 20.000 contraseñas en serie con `BCrypt` factor 10 tomaba ~26 minutos de CPU (~80 ms por fila). Ahora se pre-calcula en paralelo un pool de 64 hashes con `IntStream.range(0, 64).parallel()` en ~150 ms.
 3. **Inserción y actualización masiva por lotes (`JdbcTemplate` + `rewriteBatchedStatements=true`):** Se reemplazó el `save()` individual por inserciones multi-fila y `batchUpdate` en bloques de 1.000 registros.
-4. **Pre-validación local y envío por lotes en el Frontend:** `CsvImportCard.tsx` y `donantesStore.ts` depuran duplicados internos del CSV en el navegador, clasifican cuáles filas son altas nuevas y cuáles actualizaciones, y envían lotes de 2.500 registros mostrando el progreso real sin falsear resultados en memoria si ocurre un corte de red.
+4. **Importación en la interfaz actual:** la página HTML envía el archivo como `multipart/form-data` a `/donantes/importar` y presenta el resultado informado por el backend.

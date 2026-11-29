@@ -1,0 +1,17 @@
+<div class="dashboard-layout">
+  <header class="dashboard-mobile-header"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="dashboard-nav"><span aria-hidden="true">☰</span> Menú</button><a class="brand" href="/sin-react/admin-donaciones.html">DonaTrack</a></header>
+  <aside id="dashboard-nav" class="dashboard-sidebar">
+    <a class="brand dashboard-brand" href="/sin-react/admin-donaciones.html"><span class="brand-mark">D</span><span>DonaTrack<small>Gestión de Donaciones</small></span></a>
+    <div class="profile-summary"><strong>{{user.name}}</strong><span>{{user.email}}</span><span class="role-badge">{{user.role}}</span></div>
+    <nav class="dashboard-nav" aria-label="Menú principal">
+      <a class="{{#if active.donations}}is-active{{/if}}" href="/sin-react/admin-donaciones.html">Donaciones</a>
+      <a class="{{#if active.donors}}is-active{{/if}}" href="/sin-react/admin-donantes.html">Donantes</a>
+      <a class="{{#if active.entities}}is-active{{/if}}" href="/sin-react/admin-entidades.html">Entidades</a>
+      <a class="{{#if active.supervisors}}is-active{{/if}}" data-admin-only href="/sin-react/admin-supervisores.html">Supervisores</a>
+      <a class="{{#if active.logistics}}is-active{{/if}}" data-admin-only href="/sin-react/admin-logistica.html">Logística</a>
+      <a href="/sin-react/">Ver sitio público</a>
+    </nav>
+    <button class="logout-button" type="button" data-logout>Cerrar sesión</button>
+  </aside>
+  <main class="dashboard-main"><div class="dashboard-content">{{{content}}}</div></main>
+</div>

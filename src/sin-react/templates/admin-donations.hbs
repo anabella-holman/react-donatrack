@@ -1,0 +1,42 @@
+<header class="page-heading">
+  <div>
+    <h1>Donaciones</h1>
+    <p>Ingresos al depósito, donantes y destinos asignados.</p>
+  </div><a class="button button-primary" href="/sin-react/admin-donacion-nueva.html">Nueva donación</a>
+</header>
+<section class="dashboard-panel table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th>Bienes y estado</th>
+        <th>Donante</th>
+        <th>Destino</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each donations}}<tr>
+        <td>{{descripcion}}</td>
+        <td>{{#each donacionesSegmentadas}}<div class="table-subrow"><strong>{{subCategoria}} · {{cantidad}}
+              {{unit}}</strong><span>Segmento #{{id}} · {{estado}}</span>{{#if
+            entity}}<span>{{entity}}</span>{{/if}}{{#unless entity}}<button class="button button-quiet" type="button"
+              data-match="{{id}}">Buscar entidad compatible</button>
+            <div data-match-result="{{id}}"></div>{{/unless}}
+          </div>{{/each}}</td>
+        <td>{{donanteNombre}}</td>
+        <td>{{destinations}}</td>
+        <td><span class="status-badge">{{estado}}</span></td>
+        <td>
+          <div class="table-actions"><a class="button button-quiet"
+              href="/sin-react/admin-donacion-editar.html?id={{id}}">Editar</a><button
+              class="button button-quiet danger-text" type="button" data-delete="{{id}}"
+              data-description="{{descripcion}}">Eliminar</button></div>
+        </td>
+      </tr>{{else}}<tr>
+        <td colspan="6" class="empty-message">{{emptyMessage}}</td>
+      </tr>{{/each}}
+    </tbody>
+  </table>
+</section>

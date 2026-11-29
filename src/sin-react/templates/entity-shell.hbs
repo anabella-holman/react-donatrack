@@ -1,0 +1,13 @@
+<div class="dashboard-layout">
+  <header class="dashboard-mobile-header"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="dashboard-nav"><span aria-hidden="true">☰</span> Menú</button><a class="brand" href="/sin-react/entidad-necesidades.html">DonaTrack</a></header>
+  <aside id="dashboard-nav" class="dashboard-sidebar">
+    <a class="brand dashboard-brand" href="/sin-react/entidad-necesidades.html"><span class="brand-mark">D</span><span>DonaTrack<small>Gestión de Donaciones</small></span></a>
+    <div class="profile-summary"><strong>{{user.name}}</strong><span>{{user.email}}</span><span class="role-badge">ENTIDAD BENEFICIARIA</span></div>
+    <nav class="dashboard-nav" aria-label="Menú principal">
+      <a class="{{#if active.needs}}is-active{{/if}}" href="/sin-react/entidad-necesidades.html">Necesidades</a>
+      <a href="/sin-react/">Ver sitio público</a>
+    </nav>
+    <button class="logout-button" type="button" data-logout>Cerrar sesión</button>
+  </aside>
+  <main class="dashboard-main"><div class="dashboard-content">{{{content}}}</div></main>
+</div>
