@@ -13,23 +13,23 @@ No introducir React, frameworks de UI, enrutadores del lado cliente ni CSS-in-JS
 
 2. Organización
 
-- `sin-react/`: un documento HTML por vista.
-- `src/sin-react/`: controladores JavaScript de página y hojas CSS.
-- `src/sin-react/templates/`: plantillas Handlebars.
-- `src/sin-react/shared/`: sesión, API e integraciones compartidas.
+- `portal/`: un documento HTML por vista.
+- `src/portal/`: controladores JavaScript de página y hojas CSS.
+- `src/portal/templates/`: plantillas Handlebars.
+- `src/portal/shared/`: sesión, API e integraciones compartidas.
 
 Cada documento enlaza su controlador JavaScript mediante un módulo ES. Las vistas comparten cascarones y fragmentos mediante parciales de Handlebars. Los enlaces internos usan rutas de páginas HTML; los identificadores de recursos pueden ir en query parameters.
 
 3. Autenticación y seguridad
 
 - Google Identity Services entrega el token de Google al backend para el intercambio; el frontend conserva únicamente el JWT de DonaTrack.
-- `src/sin-react/shared/session.js` persiste la sesión en `localStorage` usando el formato compatible con la sesión anterior.
-- `src/sin-react/shared/api.js` inyecta Bearer en las llamadas autenticadas y redirige al login al recibir HTTP 401.
+- `src/portal/shared/session.js` persiste la sesión en `localStorage` usando el formato compatible con la sesión anterior.
+- `src/portal/shared/api.js` inyecta Bearer en las llamadas autenticadas y redirige al login al recibir HTTP 401.
 - El backend valida autorización y roles para cada operación; las comprobaciones de interfaz solo orientan la navegación.
 - Los datos se insertan mediante Handlebars escapado o APIs DOM seguras; no interpolar entrada de usuarios en HTML sin escapar.
 
 4. Estilos y accesibilidad
 
-- El diseño propio vive en `src/sin-react/styles.css`.
+- El diseño propio vive en `src/portal/styles.css`.
 - Mantener HTML semántico, etiquetas asociadas a campos, estados de carga/error y controles utilizables con teclado.
 - Los estilos de Leaflet o Google generados por sus SDK quedan fuera de la regla de CSS propio.

@@ -1,12 +1,12 @@
 {
-  "name": "donatrack-sin-react",
+  "name": "donatrack-portal",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint src/sin-react vite.config.ts",
+    "lint": "eslint src/portal vite.config.ts",
     "preview": "vite preview"
   },
   "dependencies": {

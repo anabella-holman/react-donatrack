@@ -1,0 +1,25 @@
+<header class="page-heading">
+  <div>
+    <h1>{{title}}</h1>
+    <p>{{subtitle}}</p>
+  </div>
+</header>
+<form id="donation-form" class="registration-form dashboard-panel">
+  {{#if create}}
+  <label class="field"><span>Buscar donante por correo o DNI *</span><input id="donor-search" autocomplete="off"
+      placeholder="Correo electrónico o número de documento" required />
+    <div id="donor-results" class="search-results" role="listbox"></div>
+  </label>
+  <p id="selected-donor" class="selected-donor" hidden></p>
+  {{/if}}
+  <label class="field"><span>Descripción de la donación *</span><input name="descripcion" value="{{descripcion}}"
+      placeholder="Ej. Alimentos para el depósito" required /></label>
+  {{#if create}}
+  <p class="field-hint">Los bienes ingresan al depósito. El destino se asigna después mediante matchmaking.</p>
+  <div id="donation-items"></div>
+  <button class="button button-outline" id="add-item" type="button">Agregar otro bien</button>
+  {{/if}}
+  <p id="donation-error" class="form-error" role="alert" hidden></p>
+  <div class="form-actions"><a class="button button-outline" href="/portal/admin-donaciones.html">Cancelar</a><button
+      class="button button-primary" type="submit">Guardar donación</button></div>
+</form>

@@ -1,0 +1,59 @@
+{{> header}}
+<main>
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>Cada donación cuenta.<br />Cada entrega se rastrea.</h1>
+      <p>DonaTrack conecta personas donantes con entidades beneficiarias y da transparencia a todo el proceso.</p>
+      <div class="hero-actions">
+        <a class="button button-primary button-large" href="/portal/registro-donante.html">Quiero donar</a>
+        <a class="button button-outline button-large" href="/portal/registro-entidad.html">Soy entidad beneficiaria</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="como-funciona">
+    <div class="section-heading">
+      <h2>¿Cómo funciona DonaTrack?</h2>
+      <p>Un proceso simple y transparente de principio a fin</p>
+    </div>
+    <div class="steps-grid">
+      {{#each steps}}
+        <article class="step-card">
+          <p class="step-number">Paso {{number}}</p>
+          <h3>{{title}}</h3>
+          <p>{{description}}</p>
+        </article>
+      {{/each}}
+    </div>
+  </section>
+
+  <section class="section section-muted" id="donaciones">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Donaciones del último mes</h2>
+        <p>Entregas reales gestionadas por DonaTrack en los últimos 30 días</p>
+      </div>
+      <div id="donations" class="donations-grid" aria-live="polite" aria-busy="true">
+        <p class="status-message">Cargando donaciones…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="mapa">
+    <div class="section-heading">
+      <h2>Mapa de entregas realizadas</h2>
+      <p>Tocá cada marcador para ver los detalles de la donación entregada</p>
+    </div>
+    <div id="deliveries-map" class="deliveries-map" role="region" aria-label="Mapa de donaciones entregadas"></div>
+    <p id="map-caption" class="map-caption" aria-live="polite">Cargando el mapa de entregas…</p>
+  </section>
+
+  <section class="closing-cta">
+    <div class="container closing-content">
+      <h2>¿Listo para hacer la diferencia?</h2>
+      <p>Unite a DonaTrack y ayudá a que cada donación llegue a quien más la necesita.</p>
+      <a class="button button-light button-large" href="/portal/registro-donante.html">Crear mi cuenta</a>
+    </div>
+  </section>
+</main>
+{{> footer}}

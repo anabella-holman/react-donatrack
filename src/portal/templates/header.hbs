@@ -1,0 +1,19 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/portal/" aria-label="DonaTrack, inicio">
+      <img src="/donatrack.jpeg" alt="" width="36" height="36" />
+      <span>DonaTrack</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navegación principal">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#donaciones">Donaciones</a>
+      <a href="#mapa">Mapa</a>
+      {{#if authenticated}}
+        <a class="button button-primary" href="{{dashboardUrl}}">Ir a mi panel</a>
+      {{else}}
+        <a class="button button-quiet" href="/portal/login.html">Iniciar sesión</a>
+        <a class="button button-primary" href="/portal/registro-donante.html">Registrarse</a>
+      {{/if}}
+    </nav>
+  </div>
+</header>

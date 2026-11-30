@@ -1,0 +1,11 @@
+<header class="page-heading">
+  <div>
+    <h1>Mis avisos</h1>
+    <p>Revisá las donaciones que llegaron a tu entidad y confirmá su recepción.</p>
+  </div>
+  <button class="button button-outline" type="button" data-refresh>Actualizar</button>
+</header>
+<p id="alerts-feedback" class="delivery-feedback" role="status" {{#unless feedback}}hidden{{/unless}}>{{feedback}}</p>
+<div id="entity-alerts" class="alerts-list" aria-live="polite">
+  <p role="status">Cargando avisos…</p>
+</div>

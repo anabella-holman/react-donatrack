@@ -14,13 +14,13 @@ npm install
 npm run dev
 ```
 
-Vite serves the public landing page at `/` and the native pages under `/sin-react/`. To create a production build, run `npm run build`; `npm run preview` serves that build locally. Run `npm run lint` for ESLint checks.
+Vite serves the public landing page at `/` and the native pages under `/portal/`. To create a production build, run `npm run build`; `npm run preview` serves that build locally. Run `npm run lint` for ESLint checks.
 
 Set `VITE_API_GATEWAY_URL` to the backend gateway when it is not available at `http://localhost:8084`. For Google sign-in and public registration, configure `VITE_GOOGLE_CLIENT_ID` with the OAuth client ID for the application origin.
 
 ## Structure
 
 - `index.html`: public entry page.
-- `sin-react/*.html`: standalone application pages.
-- `src/sin-react/`: page controllers, shared API/session helpers, Handlebars templates and styles.
+- `portal/*.html`: standalone application pages.
+- `src/portal/`: page controllers, shared API/session helpers, Handlebars templates and styles.
 - `vite.config.ts`: multi-page build inputs.

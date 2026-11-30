@@ -6,7 +6,7 @@ Este documento consolida las decisiones de diseño, correcciones de dominio, arq
 
 ## 1. Arquitectura General
 
-El frontend actual es multipágina y usa HTML5, CSS externo, JavaScript, Handlebars y Vite. Las vistas administrativas del directorio de donantes, alta e importación están en `sin-react/admin-donantes*.html`; sus controladores consultan el API mediante `src/sin-react/shared/api.js`. La API Gateway y los microservicios del backend se mantienen.
+El frontend actual es multipágina y usa HTML5, CSS externo, JavaScript, Handlebars y Vite. Las vistas administrativas del directorio de donantes, alta e importación están en `portal/admin-donantes*.html`; sus controladores consultan el API mediante `src/portal/shared/api.js`. La API Gateway y los microservicios del backend se mantienen.
 
 Las referencias de componentes y stores React que aparecen más abajo describen la implementación anterior y ya no forman parte del cliente actual. Las optimizaciones de dominio y backend documentadas siguen siendo contexto de la solución del TP.
 

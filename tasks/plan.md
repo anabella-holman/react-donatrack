@@ -2,13 +2,13 @@
 
 ## Contexto y hallazgos
 
-La refactorización actual de `donatrack-sin-react` dejó fuera el portal de logística. El frontend estático conserva `/api/auth/registro/logistica` en su lista de rutas públicas, pero no tiene vistas de acceso, registro ni panel de logística, y su login solo permite `ADMIN`/`SUPERVISOR` para el acceso interno.
+La refactorización actual de `donatrack-portal` dejó fuera el portal de logística. El frontend estático conserva `/api/auth/registro/logistica` en su lista de rutas públicas, pero no tiene vistas de acceso, registro ni panel de logística, y su login solo permite `ADMIN`/`SUPERVISOR` para el acceso interno.
 
 El rol correcto es `ADMIN_LOGISTICA`. Está en la rama backend `integracion_con_logistica`, junto con `LogisticaAccessController` y el panel de logística. La rama backend actualmente activa es `main`, donde el enum local no tiene ese rol y el controlador no está presente. El historial del frontend también contiene la implementación React previa: `84e85e9` (portal y panel) y `60d59da` (rutas, choferes y camiones). El índice de conocimiento del backend está desactualizado; para el plan se contrastó con el contenido actual y el historial Git.
 
 ## Objetivo
 
-Restaurar en la rama `donatrack-sin-react` las capacidades de logística que existían antes de la migración, con HTML semántico y CSS puro para estructura visual y diseño, JavaScript nativo para interacción/API, y el rol real `ADMIN_LOGISTICA`. No reintroducir React.
+Restaurar en la rama `donatrack-portal` las capacidades de logística que existían antes de la migración, con HTML semántico y CSS puro para estructura visual y diseño, JavaScript nativo para interacción/API, y el rol real `ADMIN_LOGISTICA`. No reintroducir React.
 
 ## Decisiones de arquitectura
 

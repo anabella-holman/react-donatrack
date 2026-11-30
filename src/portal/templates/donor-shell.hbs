@@ -1,0 +1,19 @@
+<div class="dashboard-layout">
+  <header class="dashboard-mobile-header">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="dashboard-nav"><span aria-hidden="true">☰</span> Menú</button>
+    <a class="brand" href="/portal/donante-actividad.html">DonaTrack</a>
+  </header>
+  <aside id="dashboard-nav" class="dashboard-sidebar">
+    <a class="brand dashboard-brand" href="/portal/donante-actividad.html"><span class="brand-mark">D</span><span>DonaTrack<small>Gestión de Donaciones</small></span></a>
+    <div class="profile-summary"><strong>{{user.name}}</strong><span>{{user.email}}</span><span class="role-badge">DONANTE</span></div>
+    <nav class="dashboard-nav" aria-label="Menú principal">
+      <a class="{{#if active.activity}}is-active{{/if}}" href="/portal/donante-actividad.html">Mi actividad</a>
+      <a class="{{#if active.donations}}is-active{{/if}}" href="/portal/donante-donaciones.html">Mis donaciones</a>
+      <a class="{{#if active.missions}}is-active{{/if}}" href="/portal/donante-misiones.html">Misiones e insignias</a>
+      <a class="{{#if active.alerts}}is-active{{/if}}" href="/portal/donante-avisos.html">Mis avisos</a>
+      <a href="/portal/">Ver sitio público</a>
+    </nav>
+    <button class="logout-button" type="button" data-logout>Cerrar sesión</button>
+  </aside>
+  <main class="dashboard-main"><div class="dashboard-content">{{{content}}}</div></main>
+</div>
