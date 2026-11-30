@@ -9,12 +9,6 @@ import footerTemplate from './templates/footer.hbs?raw';
 import landingTemplate from './templates/landing.hbs?raw';
 import donationCardTemplate from './templates/donation-card.hbs?raw';
 
-const PASOS = [
-  { title: 'Publicá una donación', description: 'Contanos qué querés donar y en qué condiciones está.' },
-  { title: 'Conectá con una entidad', description: 'Las entidades beneficiarias reciben las donaciones que necesitan.' },
-  { title: 'Seguí cada entrega', description: 'Consultá el recorrido de tu donación hasta su destino.' },
-];
-
 function hasSession() {
   return Boolean(readSession());
 }
@@ -28,7 +22,6 @@ function renderPage() {
     authenticated: hasSession(),
     dashboardUrl: currentSession?.user?.role === 'DONANTE' ? '/portal/donante-actividad.html' : '/dashboard',
     year: new Date().getFullYear(),
-    steps: PASOS.map((step, index) => ({ ...step, number: index + 1 })),
   });
 }
 
