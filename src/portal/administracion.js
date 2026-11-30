@@ -7,6 +7,18 @@ import formSource from './templates/admin-donation-form.hbs?raw';
 import itemSource from './templates/donation-item.hbs?raw';
 import './styles.css';
 
+const SKELETON_ROWS = [
+  { descWidth: '78%', itemTitleWidth: '60%', itemSubWidth: '82%', donorWidth: '70%', destWidth: '65%' },
+  { descWidth: '65%', itemTitleWidth: '55%', itemSubWidth: '75%', donorWidth: '85%', destWidth: '60%' },
+  { descWidth: '82%', itemTitleWidth: '68%', itemSubWidth: '80%', donorWidth: '62%', destWidth: '72%' },
+  { descWidth: '70%', itemTitleWidth: '52%', itemSubWidth: '78%', donorWidth: '75%', destWidth: '80%' },
+  { descWidth: '75%', itemTitleWidth: '58%', itemSubWidth: '70%', donorWidth: '68%', destWidth: '64%' },
+];
+
+function renderDonationsSkeleton() {
+  return Handlebars.compile(donationsSource)({ loading: true, skeletons: SKELETON_ROWS });
+}
+
 const session = readSession();
 const roles = ['ADMIN', 'SUPERVISOR'];
 if (!hasRole(session, roles)) location.replace('/portal/login.html?staff=true');
@@ -16,7 +28,7 @@ async function init() {
   const pathname = location.pathname;
   const page = pathname.split('/').pop().replace('.html', '');
   let inner;
-  if (page === 'admin-donaciones') inner = await donationsPage();
+  if (page === 'admin-donaciones') inner = renderDonationsSkeleton();
   else if (page === 'admin-donacion-nueva') inner = await donationFormPage('new');
   else if (page === 'admin-donacion-editar') inner = await donationFormPage('edit');
   else inner = await resourcePage(page);
@@ -25,8 +37,7 @@ async function init() {
     active: { donations: page.startsWith('admin-donacion'), donors: page.startsWith('admin-donante'), entities: page === 'admin-entidades', supervisors: page.startsWith('admin-supervisor'), logistics: page === 'admin-logistica' }, content: new Handlebars.SafeString(inner),
   });
   bindShell();
-  if (page === 'admin-donaciones') bindMatchmaking();
-  if (page === 'admin-donaciones') bindDeletes();
+  if (page === 'admin-donaciones') loadDonationsData();
   if (page === 'admin-donacion-nueva') bindNewForm();
   if (page === 'admin-donacion-editar') bindEditForm();
   if (page.startsWith('admin-donantes')) bindDonors();
@@ -123,14 +134,43 @@ function showResult(id,text,error=false){const box=document.getElementById(id);b
 function contactOf(person,medium){const values=person?.mediosDeContacto;if(Array.isArray(values))return values.find(item=>(item.medio||item.tipoNotificador)===medium)?.valor||'';const legacy=person?.medioDeContacto;return Array.isArray(legacy?.[medium])?legacy[medium][0]||'':'';}
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-async function donationsPage() {
-  const { data = [] } = await api.get('/donaciones');
-  const items = Array.isArray(data) ? data : data.content || [];
-  const rows = items.map((item) => ({ ...item,
-    destinations: [...new Set((item.donacionesSegmentadas || []).map((s) => s.entidadNombre || s.entidadBeneficiariaNombre).filter(Boolean))].join(', ') || 'Sin asignar',
-    donacionesSegmentadas: (item.donacionesSegmentadas || []).map((s) => ({ ...s, unit: s.unidad || '', entity: s.entidadNombre || s.entidadBeneficiariaNombre })),
-  }));
-  return Handlebars.compile(donationsSource)({ donations: rows, emptyMessage: 'Todavía no hay donaciones registradas.' });
+async function loadDonationsData() {
+  const container = document.querySelector('#donations-grid-body');
+  try {
+    const { data = [] } = await api.get('/donaciones');
+    const items = Array.isArray(data) ? data : data.content || [];
+    const rows = items.map((item) => ({
+      ...item,
+      destinations: [...new Set((item.donacionesSegmentadas || []).map((s) => s.entidadNombre || s.entidadBeneficiariaNombre).filter(Boolean))].join(', ') || 'Sin asignar',
+      donacionesSegmentadas: (item.donacionesSegmentadas || []).map((s) => ({ ...s, unit: s.unidad || '', entity: s.entidadNombre || s.entidadBeneficiariaNombre })),
+    }));
+    const fullHtml = Handlebars.compile(donationsSource)({ donations: rows, loading: false });
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = fullHtml;
+    const newBody = tempDiv.querySelector('#donations-grid-body');
+    if (newBody && container) {
+      container.innerHTML = newBody.innerHTML;
+    }
+    bindMatchmaking();
+    bindDeletes();
+  } catch (err) {
+    const errorMsg = message(err, 'Ocurrió un error al consultar las donaciones.');
+    const fullHtml = Handlebars.compile(donationsSource)({ error: errorMsg, loading: false });
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = fullHtml;
+    const newBody = tempDiv.querySelector('#donations-grid-body');
+    if (newBody && container) {
+      container.innerHTML = newBody.innerHTML;
+    }
+    document.querySelector('#btn-retry-donations')?.addEventListener('click', () => {
+      container.innerHTML = Handlebars.compile(donationsSource)({ loading: true, skeletons: SKELETON_ROWS });
+      const tempDiv2 = document.createElement('div');
+      tempDiv2.innerHTML = container.innerHTML;
+      const skelBody = tempDiv2.querySelector('#donations-grid-body');
+      if (skelBody) container.innerHTML = skelBody.innerHTML;
+      loadDonationsData();
+    });
+  }
 }
 
 async function donationFormPage(page) {
