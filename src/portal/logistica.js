@@ -46,25 +46,25 @@ async function loadPanel() {
 function prepararRecorridos(recorridos) {
   const etapas = ['Ruta preparada', 'En traslado', 'En destino', 'Entrega confirmada'];
   return recorridos.map(({ ruta, segmentos = [] }) => {
-    const pasoActual = segmento => segmento.estado === 'ENTREGADA' ? 3 : segmento.llegada ? 2 : segmento.estado === 'EN_TRASLADO' ? 1 : 0;
+    const pasoActual = Donacion Segmentada => Donacion Segmentada.estado === 'ENTREGADA' ? 3 : Donacion Segmentada.llegada ? 2 : Donacion Segmentada.estado === 'EN_TRASLADO' ? 1 : 0;
     return {
       ruta: {
         ...ruta,
-        tieneSegmentosPendientes: segmentos.some(segmento => segmento.estado === 'EN_PLANIFICACION'),
+        tieneSegmentosPendientes: segmentos.some(Donacion Segmentada => Donacion Segmentada.estado === 'EN_PLANIFICACION'),
         paradas: (ruta.paradas || []).map(parada => ({
           ...parada,
-          envios: segmentos.filter(segmento => parada.enviosIds?.includes(`${ruta.id}-${segmento.id}`)).map(segmento => {
-            const actual = pasoActual(segmento);
+          envios: segmentos.filter(Donacion Segmentada => parada.enviosIds?.includes(`${ruta.id}-${Donacion Segmentada.id}`)).map(Donacion Segmentada => {
+            const actual = pasoActual(Donacion Segmentada);
             return {
-              ...segmento,
+              ...Donacion Segmentada,
               pasos: etapas.map((etapa, indice) => ({
                 nombre: etapa,
-                clase: indice <= actual ? `is-complete${indice === actual ? ' is-current' : ''}` : '',
+                clase: indice <= actual ? `is - complete${ indice === actual ? ' is-current' : ''}` : '',
                 actual: indice === actual,
               })),
-              recepcionReclamada: segmento.estado === 'NO_RECIBIDA',
-              registrarLlegada: segmento.estado === 'EN_TRASLADO' && !segmento.llegada,
-              esperandoConfirmacion: segmento.estado === 'EN_TRASLADO' && Boolean(segmento.llegada),
+              recepcionReclamada: Donacion Segmentada.estado === 'NO_RECIBIDA',
+              registrarLlegada: Donacion Segmentada.estado === 'EN_TRASLADO' && !Donacion Segmentada.llegada,
+              esperandoConfirmacion: Donacion Segmentada.estado === 'EN_TRASLADO' && Boolean(Donacion Segmentada.llegada),
             };
           }),
         })),
@@ -99,14 +99,14 @@ function bindPanel() {
   });
   document.querySelector('#route-form')?.addEventListener('submit', submitRoute);
   document.querySelectorAll('[data-route-start]').forEach(button => {
-    button.addEventListener('click', () => operateRoute(button, () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(button.dataset.routeStart)}/iniciar`), 'Recorrido iniciado.'));
+    button.addEventListener('click', () => operateRoute(button, () => api.post(`/ api / logistica / panel / rutas / ${ encodeURIComponent(button.dataset.routeStart) }/iniciar`), 'Recorrido iniciado.'));
+});
+document.querySelectorAll('[data-route-arrival]').forEach(button => {
+  button.addEventListener('click', () => {
+    const { routeId, segmentId } = button.dataset;
+    return operateRoute(button, () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(routeId)}/segmentos/${encodeURIComponent(segmentId)}/llegada`), 'Llegada registrada.');
   });
-  document.querySelectorAll('[data-route-arrival]').forEach(button => {
-    button.addEventListener('click', () => {
-      const { routeId, segmentId } = button.dataset;
-      return operateRoute(button, () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(routeId)}/segmentos/${encodeURIComponent(segmentId)}/llegada`), 'Llegada registrada.');
-    });
-  });
+});
 }
 
 async function submitResource(event, form) {
@@ -139,10 +139,10 @@ async function submitRoute(event) {
     solicitudId: crypto.randomUUID(),
     camionId: String(values.get('camionId') || ''),
     choferId: String(values.get('choferId') || ''),
-    segmentoIds: values.getAll('segmento').map(Number),
+    segmentoIds: values.getAll('Donacion Segmentada').map(Number),
   };
   if (!route.camionId || !route.choferId) return showNotice('Seleccioná un chofer y un camión.', true);
-  if (!route.segmentoIds.length) return showNotice('Seleccioná al menos un segmento.', true);
+  if (!route.segmentoIds.length) return showNotice('Seleccioná al menos un Donacion Segmentada.', true);
   localStorage.setItem(pendingKey, JSON.stringify(route));
   const button = form.querySelector('[type="submit"]');
   setBusy(button, true, 'Preparando ruta…');

@@ -2,9 +2,10 @@
   <div>
     <h1>Donaciones</h1>
     <p>Ingresos al depósito, donantes y destinos asignados.</p>
-  </div><a class="button button-primary" href="/portal/admin-donacion-nueva.html">Nueva donación</a>
+  </div>
+  <a class="button button-primary" href="/portal/admin-donacion-nueva.html">Nueva donación</a>
 </header>
-<section class="dashboard-panel table-wrap">
+<section class="donations-list-wrap table-wrap">
   <div class="donations-table-grid" role="table" aria-label="Listado de donaciones">
     <div class="donations-grid-header" role="row">
       <div class="cell col-desc" role="columnheader">Descripción</div>
@@ -17,38 +18,7 @@
     <div id="donations-grid-body" class="donations-grid-body" role="rowgroup">
       {{#if loading}}
         {{#each skeletons}}
-        <div class="donations-grid-row skeleton-row" role="row" aria-hidden="true">
-          <div class="cell col-desc" role="cell">
-            <div class="skeleton-box skeleton-text" style="width: {{descWidth}};"></div>
-          </div>
-          <div class="cell col-items" role="cell">
-            <div class="skeleton-segments">
-              <div class="skeleton-segment-block">
-                <div class="skeleton-box skeleton-title" style="width: {{itemTitleWidth}};"></div>
-                <div class="skeleton-box skeleton-sub" style="width: {{itemSubWidth}};"></div>
-              </div>
-              <div class="skeleton-segment-block">
-                <div class="skeleton-box skeleton-title" style="width: 50%;"></div>
-                <div class="skeleton-box skeleton-sub" style="width: 70%;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="cell col-donor" role="cell">
-            <div class="skeleton-box skeleton-text" style="width: {{donorWidth}};"></div>
-          </div>
-          <div class="cell col-dest" role="cell">
-            <div class="skeleton-box skeleton-text" style="width: {{destWidth}};"></div>
-          </div>
-          <div class="cell col-status" role="cell">
-            <div class="skeleton-box skeleton-pill"></div>
-          </div>
-          <div class="cell col-actions" role="cell">
-            <div class="skeleton-actions">
-              <div class="skeleton-box skeleton-action-link"></div>
-              <div class="skeleton-box skeleton-action-btn"></div>
-            </div>
-          </div>
-        </div>
+          {{> adminDonationSkeleton}}
         {{/each}}
       {{else if error}}
         <div class="donations-grid-row error-row" role="row">
@@ -63,33 +33,7 @@
         </div>
       {{else if donations.length}}
         {{#each donations}}
-        <div class="donations-grid-row" role="row">
-          <div class="cell col-desc" role="cell">{{descripcion}}</div>
-          <div class="cell col-items" role="cell">
-            <div class="segments-list">
-              {{#each donacionesSegmentadas}}
-              <div class="segment-item">
-                <strong class="segment-title">{{subCategoria}} · {{cantidad}} {{unit}}</strong>
-                <span class="segment-meta">Segmento #{{id}} · {{estado}}</span>
-                {{#if entity}}<span class="segment-entity">{{entity}}</span>{{/if}}
-                {{#unless entity}}
-                <button class="button button-quiet btn-match" type="button" data-match="{{id}}">Buscar entidad compatible</button>
-                <div data-match-result="{{id}}"></div>
-                {{/unless}}
-              </div>
-              {{/each}}
-            </div>
-          </div>
-          <div class="cell col-donor" role="cell">{{#if donanteNombre}}{{donanteNombre}}{{else}}<span class="empty-cell">—</span>{{/if}}</div>
-          <div class="cell col-dest" role="cell">{{#if destinations}}{{destinations}}{{else}}<span class="empty-cell">—</span>{{/if}}</div>
-          <div class="cell col-status" role="cell"><span class="status-badge">{{estado}}</span></div>
-          <div class="cell col-actions" role="cell">
-            <div class="cell-actions-wrapper">
-              <a class="button button-quiet" href="/portal/admin-donacion-editar.html?id={{id}}">Editar</a>
-              <button class="button button-quiet danger-text" type="button" data-delete="{{id}}" data-description="{{descripcion}}">Eliminar</button>
-            </div>
-          </div>
-        </div>
+          {{> adminDonationRow}}
         {{/each}}
       {{else}}
         <div class="donations-grid-row empty-row" role="row">
@@ -106,3 +50,27 @@
     </div>
   </div>
 </section>
+
+<dialog id="matchmaking-modal" class="matchmaking-modal" aria-labelledby="matchmaking-modal-title">
+  <div class="matchmaking-modal-surface">
+    <header class="matchmaking-modal-header">
+      <button
+        class="modal-close-btn"
+        type="button"
+        data-close-matchmaking
+        aria-label="Cerrar ventana de matchmaking"
+        title="Cerrar"
+      >
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+      <div class="matchmaking-modal-heading">
+        <h2 id="matchmaking-modal-title">Matchmaking</h2>
+        <p id="matchmaking-segment-info" class="matchmaking-segment-info"></p>
+      </div>
+    </header>
+    <div id="matchmaking-modal-body" class="matchmaking-modal-body" aria-live="polite"></div>
+  </div>
+</dialog>

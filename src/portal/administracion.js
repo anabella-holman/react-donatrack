@@ -3,20 +3,93 @@ import { api } from './shared/api.js';
 import { clearSession, hasRole, readSession } from './shared/session.js';
 import shellSource from './templates/admin-shell.hbs?raw';
 import donationsSource from './templates/admin-donations.hbs?raw';
+import donationRowSource from './templates/admin-donation-row.hbs?raw';
+import donationSkeletonSource from './templates/admin-donation-skeleton.hbs?raw';
+import matchmakingResultsSource from './templates/admin-matchmaking-results.hbs?raw';
 import formSource from './templates/admin-donation-form.hbs?raw';
 import itemSource from './templates/donation-item.hbs?raw';
 import './styles.css';
 
+Handlebars.registerPartial('adminDonationRow', donationRowSource);
+Handlebars.registerPartial('adminDonationSkeleton', donationSkeletonSource);
+
+const renderDonationsTemplate = Handlebars.compile(donationsSource);
+const renderDonationRow = Handlebars.compile(donationRowSource);
+const renderDonationSkeleton = Handlebars.compile(donationSkeletonSource);
+const renderMatchmakingResults = Handlebars.compile(matchmakingResultsSource);
+
 const SKELETON_ROWS = [
-  { descWidth: '78%', itemTitleWidth: '60%', itemSubWidth: '82%', donorWidth: '70%', destWidth: '65%' },
-  { descWidth: '65%', itemTitleWidth: '55%', itemSubWidth: '75%', donorWidth: '85%', destWidth: '60%' },
-  { descWidth: '82%', itemTitleWidth: '68%', itemSubWidth: '80%', donorWidth: '62%', destWidth: '72%' },
-  { descWidth: '70%', itemTitleWidth: '52%', itemSubWidth: '78%', donorWidth: '75%', destWidth: '80%' },
-  { descWidth: '75%', itemTitleWidth: '58%', itemSubWidth: '70%', donorWidth: '68%', destWidth: '64%' },
+  { descWidthClass: 'skeleton-w-80', itemTitleWidthClass: 'skeleton-w-60', itemSubWidthClass: 'skeleton-w-80', donorWidthClass: 'skeleton-w-70', destWidthClass: 'skeleton-w-65' },
+  { descWidthClass: 'skeleton-w-65', itemTitleWidthClass: 'skeleton-w-55', itemSubWidthClass: 'skeleton-w-75', donorWidthClass: 'skeleton-w-85', destWidthClass: 'skeleton-w-60' },
+  { descWidthClass: 'skeleton-w-85', itemTitleWidthClass: 'skeleton-w-70', itemSubWidthClass: 'skeleton-w-80', donorWidthClass: 'skeleton-w-60', destWidthClass: 'skeleton-w-70' },
+  { descWidthClass: 'skeleton-w-70', itemTitleWidthClass: 'skeleton-w-50', itemSubWidthClass: 'skeleton-w-75', donorWidthClass: 'skeleton-w-75', destWidthClass: 'skeleton-w-80' },
+  { descWidthClass: 'skeleton-w-75', itemTitleWidthClass: 'skeleton-w-60', itemSubWidthClass: 'skeleton-w-70', donorWidthClass: 'skeleton-w-70', destWidthClass: 'skeleton-w-65' },
 ];
 
+let activeMatchmakingRequest = 0;
+
 function renderDonationsSkeleton() {
-  return Handlebars.compile(donationsSource)({ loading: true, skeletons: SKELETON_ROWS });
+  return renderDonationsTemplate({ loading: true, skeletons: SKELETON_ROWS });
+}
+
+function statusMeta(rawStatus) {
+  const raw = String(rawStatus || '').trim();
+  const normalized = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  const statusLabel = raw ? raw.replaceAll('_', ' ') : 'Sin estado';
+
+  if (normalized.includes('CANCEL') || normalized.includes('RECHAZ') || normalized.includes('NO_RECIB') || normalized.includes('VENCID')) {
+    return { statusLabel, statusClass: 'status-danger' };
+  }
+  if (normalized.includes('ENTREGAD') || normalized.includes('COMPLETAD') || normalized.includes('FINALIZAD')) {
+    return { statusLabel, statusClass: 'status-delivered' };
+  }
+  if (normalized.includes('TRASLADO') || normalized.includes('CAMINO') || normalized.includes('ENVIAD') || normalized.includes('RUTA') || normalized.includes('DESPACH')) {
+    return { statusLabel, statusClass: 'status-transit' };
+  }
+  if (normalized.includes('ADJUDIC') || normalized.includes('ASIGNAD') || normalized.includes('PARCIAL')) {
+    return { statusLabel, statusClass: 'status-assigned' };
+  }
+  if (normalized.includes('DEPOSITO') || normalized.includes('INGRESAD') || normalized.includes('DISPONIBLE')) {
+    return { statusLabel, statusClass: 'status-depot' };
+  }
+  if (normalized.includes('PENDIENTE') || normalized.includes('PLANIFICACION') || normalized.includes('ESPERANDO') || normalized.includes('SIN_ASIGNAR')) {
+    return { statusLabel, statusClass: 'status-pending' };
+  }
+  return { statusLabel, statusClass: 'status-muted' };
+}
+
+function mapDonation(item) {
+  const segments = (item.donacionesSegmentadas || []).map((segment) => ({
+    ...segment,
+    ...statusMeta(segment.estado),
+    unit: segment.unidad || '',
+    entity: segment.entidadNombre || segment.entidadBeneficiariaNombre,
+  }));
+  return {
+    ...item,
+    ...statusMeta(item.estado),
+    destinations: [...new Set(segments.map((segment) => segment.entity).filter(Boolean))].join(', ') || 'Sin asignar',
+    donacionesSegmentadas: segments,
+  };
+}
+
+function parseSingleElement(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html.trim();
+  return template.content.firstElementChild;
+}
+
+function renderGridBodyState(context) {
+  const container = document.querySelector('#donations-grid-body');
+  if (!container) return;
+  const temp = document.createElement('div');
+  temp.innerHTML = renderDonationsTemplate(context);
+  const newBody = temp.querySelector('#donations-grid-body');
+  if (newBody) container.innerHTML = newBody.innerHTML;
 }
 
 const session = readSession();
@@ -37,7 +110,10 @@ async function init() {
     active: { donations: page.startsWith('admin-donacion'), donors: page.startsWith('admin-donante'), entities: page === 'admin-entidades', supervisors: page.startsWith('admin-supervisor'), logistics: page === 'admin-logistica' }, content: new Handlebars.SafeString(inner),
   });
   bindShell();
-  if (page === 'admin-donaciones') loadDonationsData();
+  if (page === 'admin-donaciones') {
+    setupMatchmakingModal();
+    loadDonationsData();
+  }
   if (page === 'admin-donacion-nueva') bindNewForm();
   if (page === 'admin-donacion-editar') bindEditForm();
   if (page.startsWith('admin-donantes')) bindDonors();
@@ -48,14 +124,14 @@ async function init() {
 
 async function resourcePage(page) {
   if (page === 'admin-donantes') return `<header class="page-heading"><div><h1>Gestión de donantes</h1><p>Administrá el directorio de donantes.</p></div></header><div class="dashboard-grid"><a class="dashboard-panel quick-link" href="/portal/admin-donantes-lista.html"><h2>Ver donantes</h2><p>Buscar, editar o dar de baja registros.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-nuevo.html"><h2>Nuevo donante</h2><p>Registrar una persona humana o jurídica.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-importar.html"><h2>Importar archivo</h2><p>Cargar donantes desde CSV o Excel.</p></a></div>`;
-  if (page === 'admin-donantes-lista') { const { data } = await api.get('/donantes'); return `<header class="page-heading"><div><h1>Donantes</h1><p>Directorio de donantes registrados.</p></div><input id="donor-filter" class="search-input" placeholder="Buscar por nombre o correo" /></header><section class="dashboard-panel table-wrap"><table class="data-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Documento</th><th>Acción</th></tr></thead><tbody>${(Array.isArray(data)?data:[]).map(d=>`<tr data-donor-row><td>${esc(d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido||''}` : d.persona?.razonSocial||d.nombre||d.razonSocial||'')}</td><td>${esc(contactOf(d.persona,'EMAIL')||d.email||'')}</td><td>${esc(d.persona?.tipoPersona||d.tipoPersona||'')}</td><td>${esc(d.persona?.nroDocumento||d.dni||d.persona?.cuit||'')}</td><td><div class="table-actions"><button class="button button-quiet" data-edit-donor="${esc(contactOf(d.persona,'EMAIL')||d.email||'')}">Editar</button><button class="button button-quiet danger-text" data-delete-donor="${esc(contactOf(d.persona,'EMAIL')||d.email||'')}">Eliminar</button></div></td></tr>`).join('')||'<tr><td colspan="5">No hay donantes.</td></tr>'}</tbody></table></section><dialog id="edit-donor-dialog" class="native-dialog"><form id="donor-edit" class="registration-form"><h2>Editar donante</h2><input type="hidden" name="originalEmail"><div id="edit-human-fields"><label class="field"><span>Nombre *</span><input name="nombre" required></label><label class="field"><span>Apellido *</span><input name="apellido" required></label><label class="field"><span>DNI *</span><input name="dni" required></label></div><div id="edit-legal-fields" hidden><label class="field"><span>Razón social *</span><input name="razonSocial"></label><label class="field"><span>Tipo de organización</span><select name="tipo"><option>ONG</option><option>EMPRESA</option><option>INSTITUCION</option><option>GUBERNAMENTAL</option></select></label><label class="field"><span>Rubro</span><input name="rubro"></label></div><label class="field"><span>Correo electrónico *</span><input name="email" type="email" required></label><label class="field"><span>Teléfono</span><input name="telefono" type="tel"></label><label class="field"><span>Calle</span><input name="calle"></label><label class="field"><span>Altura</span><input name="altura" type="number" min="0"></label><p id="edit-error" class="form-error" hidden></p><div class="form-actions"><button class="button button-outline" type="button" data-close-dialog>Cancelar</button><button class="button button-primary">Guardar cambios</button></div></form></dialog>`; }
+  if (page === 'admin-donantes-lista') { const { data } = await api.get('/donantes'); return `<header class="page-heading"><div><h1>Donantes</h1><p>Directorio de donantes registrados.</p></div><input id="donor-filter" class="search-input" placeholder="Buscar por nombre o correo" /></header><section class="dashboard-panel table-wrap"><table class="data-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Documento</th><th>Acción</th></tr></thead><tbody>${(Array.isArray(data) ? data : []).map(d => `<tr data-donor-row><td>${esc(d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}` : d.persona?.razonSocial || d.nombre || d.razonSocial || '')}</td><td>${esc(contactOf(d.persona, 'EMAIL') || d.email || '')}</td><td>${esc(d.persona?.tipoPersona || d.tipoPersona || '')}</td><td>${esc(d.persona?.nroDocumento || d.dni || d.persona?.cuit || '')}</td><td><div class="table-actions"><button class="button button-quiet" data-edit-donor="${esc(contactOf(d.persona, 'EMAIL') || d.email || '')}">Editar</button><button class="button button-quiet danger-text" data-delete-donor="${esc(contactOf(d.persona, 'EMAIL') || d.email || '')}">Eliminar</button></div></td></tr>`).join('') || '<tr><td colspan="5">No hay donantes.</td></tr>'}</tbody></table></section><dialog id="edit-donor-dialog" class="native-dialog"><form id="donor-edit" class="registration-form"><h2>Editar donante</h2><input type="hidden" name="originalEmail"><div id="edit-human-fields"><label class="field"><span>Nombre *</span><input name="nombre" required></label><label class="field"><span>Apellido *</span><input name="apellido" required></label><label class="field"><span>DNI *</span><input name="dni" required></label></div><div id="edit-legal-fields" hidden><label class="field"><span>Razón social *</span><input name="razonSocial"></label><label class="field"><span>Tipo de organización</span><select name="tipo"><option>ONG</option><option>EMPRESA</option><option>INSTITUCION</option><option>GUBERNAMENTAL</option></select></label><label class="field"><span>Rubro</span><input name="rubro"></label></div><label class="field"><span>Correo electrónico *</span><input name="email" type="email" required></label><label class="field"><span>Teléfono</span><input name="telefono" type="tel"></label><label class="field"><span>Calle</span><input name="calle"></label><label class="field"><span>Altura</span><input name="altura" type="number" min="0"></label><p id="edit-error" class="form-error" hidden></p><div class="form-actions"><button class="button button-outline" type="button" data-close-dialog>Cancelar</button><button class="button button-primary">Guardar cambios</button></div></form></dialog>`; }
   if (page === 'admin-donantes-nuevo') return `<header class="page-heading"><div><h1>Nuevo donante</h1><p>Alta manual para el directorio administrativo.</p></div></header><form id="donor-create" class="registration-form dashboard-panel"><label class="field"><span>Tipo de persona</span><select name="tipo"><option value="humano">Persona humana</option><option value="juridico">Persona jurídica</option></select></label><div id="human-fields"><label class="field"><span>Nombre *</span><input name="nombre" required></label><label class="field"><span>Apellido *</span><input name="apellido" required></label><label class="field"><span>DNI *</span><input name="dni" required></label><label class="field"><span>Género</span><input name="genero"></label><label class="field"><span>Fecha de nacimiento</span><input name="fechaNacimiento" type="date"></label></div><div id="legal-fields" hidden><label class="field"><span>Razón social *</span><input name="razonSocial"></label><label class="field"><span>CUIT *</span><input name="cuit"></label><label class="field"><span>Tipo de organización</span><select name="organizacion"><option>ONG</option><option>EMPRESA</option><option>INSTITUCION</option><option>GUBERNAMENTAL</option></select></label><label class="field"><span>Rubro</span><input name="rubro"></label><label class="field"><span>Nombre del representante</span><input name="representanteNombre"></label><label class="field"><span>Apellido del representante</span><input name="representanteApellido"></label><label class="field"><span>DNI del representante</span><input name="representanteDni"></label></div><label class="field"><span>Correo electrónico *</span><input name="email" type="email" required></label><label class="field"><span>Teléfono</span><input name="telefono" type="tel"></label><label class="field"><span>Calle</span><input name="calle"></label><label class="field"><span>Altura</span><input name="altura" type="number" min="0"></label><p id="resource-error" class="form-error" hidden></p><button class="button button-primary">Guardar donante</button></form>`;
   if (page === 'admin-donantes-importar') return `<header class="page-heading"><div><h1>Importar donantes</h1><p>Seleccioná un archivo CSV o Excel para cargar varios registros.</p></div></header><form id="donor-import" class="registration-form dashboard-panel"><label class="field"><span>Archivo CSV o Excel *</span><input name="file" type="file" accept=".csv,.xlsx,.xls" required></label><p id="resource-result" class="status-message" hidden></p><button class="button button-primary">Importar donantes</button></form>`;
-  if (page === 'admin-entidades') { const { data } = await api.get('/entidadBeneficiaria'); return `<header class="page-heading"><div><h1>Entidades beneficiarias</h1><p>Directorio y necesidades informadas.</p></div></header><section class="dashboard-grid">${(Array.isArray(data)?data:[]).map(e=>`<article class="dashboard-panel entity-card"><h2>${esc(e.nombre||e.razonSocial||'Entidad')}</h2><p>${esc(e.email||'')}</p><form data-access-form="${esc(e.id)}" class="inline-form"><label class="field"><span>Correo de acceso</span><input type="email" name="email" required value="${esc(e.email||'')}"></label><button class="button button-outline">Habilitar acceso</button></form><button class="button button-quiet" data-needs="${esc(e.id)}">Ver necesidades</button><div data-needs-result="${esc(e.id)}"></div></article>`).join('')||'<p>No hay entidades registradas.</p>'}</section>`; }
+  if (page === 'admin-entidades') { const { data } = await api.get('/entidadBeneficiaria'); return `<header class="page-heading"><div><h1>Entidades beneficiarias</h1><p>Directorio y necesidades informadas.</p></div></header><section class="dashboard-grid">${(Array.isArray(data) ? data : []).map(e => `<article class="dashboard-panel entity-card"><h2>${esc(e.nombre || e.razonSocial || 'Entidad')}</h2><p>${esc(e.email || '')}</p><form data-access-form="${esc(e.id)}" class="inline-form"><label class="field"><span>Correo de acceso</span><input type="email" name="email" required value="${esc(e.email || '')}"></label><button class="button button-outline">Habilitar acceso</button></form><button class="button button-quiet" data-needs="${esc(e.id)}">Ver necesidades</button><div data-needs-result="${esc(e.id)}"></div></article>`).join('') || '<p>No hay entidades registradas.</p>'}</section>`; }
   if (page === 'admin-supervisores' || page === 'admin-supervisores-nuevo') {
     if (session.user.role !== 'ADMIN') throw new Error('Solo una cuenta administradora puede gestionar supervisores.');
     if (page.endsWith('nuevo')) return `<header class="page-heading"><div><h1>Nuevo supervisor</h1><p>Invitá a una persona por correo electrónico.</p></div></header><form id="supervisor-create" class="registration-form dashboard-panel"><label class="field"><span>Correo electrónico *</span><input name="email" type="email" required></label><p id="resource-result" class="status-message" hidden></p><button class="button button-primary">Crear supervisor</button></form>`;
-    const { data } = await api.get('/api/users/supervisores'); return `<header class="page-heading"><div><h1>Supervisores</h1><p>Cuentas con acceso de supervisión.</p></div><a href="/portal/admin-supervisores-nuevo.html" class="button button-primary">Nuevo supervisor</a></header><section class="dashboard-panel table-wrap"><table class="data-table"><thead><tr><th>Correo</th><th>Alta</th><th>Estado</th></tr></thead><tbody>${(Array.isArray(data)?data:[]).map(s=>`<tr><td>${esc(s.email)}</td><td>${esc(s.createdAt||'')}</td><td>${s.activo===false?'Inactivo':'Activo'}</td></tr>`).join('')||'<tr><td colspan="3">No hay supervisores registrados.</td></tr>'}</tbody></table></section>`;
+    const { data } = await api.get('/api/users/supervisores'); return `<header class="page-heading"><div><h1>Supervisores</h1><p>Cuentas con acceso de supervisión.</p></div><a href="/portal/admin-supervisores-nuevo.html" class="button button-primary">Nuevo supervisor</a></header><section class="dashboard-panel table-wrap"><table class="data-table"><thead><tr><th>Correo</th><th>Alta</th><th>Estado</th></tr></thead><tbody>${(Array.isArray(data) ? data : []).map(s => `<tr><td>${esc(s.email)}</td><td>${esc(s.createdAt || '')}</td><td>${s.activo === false ? 'Inactivo' : 'Activo'}</td></tr>`).join('') || '<tr><td colspan="3">No hay supervisores registrados.</td></tr>'}</tbody></table></section>`;
   }
   if (page === 'admin-logistica') {
     if (session.user.role !== 'ADMIN') throw new Error('Solo una cuenta administradora puede autorizar accesos de logística.');
@@ -72,18 +148,18 @@ async function resourcePage(page) {
 }
 
 function bindDonors() {
-  document.querySelector('#donor-filter')?.addEventListener('input', e=>document.querySelectorAll('[data-donor-row]').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
-  document.querySelectorAll('[data-delete-donor]').forEach(button=>button.addEventListener('click',async()=>{if(confirm(`¿Eliminar el registro de ${button.dataset.deleteDonor}?`)){try{await api.delete(`/donantes/${encodeURIComponent(button.dataset.deleteDonor)}`);button.closest('tr').remove();}catch(e){alert(message(e,'No se pudo eliminar.'));}}}));
-  const dialog=document.querySelector('#edit-donor-dialog'),edit=document.querySelector('#donor-edit');
-  document.querySelectorAll('[data-edit-donor]').forEach(button=>button.addEventListener('click',async()=>{try{const {data}=await api.get(`/donantes/${encodeURIComponent(button.dataset.editDonor)}`);const p=data.persona||data;const human=p.tipoPersona==='HUMANA'||Boolean(p.nombre);edit.dataset.kind=human?'humano':'juridico';edit.elements.originalEmail.value=button.dataset.editDonor;edit.elements.email.value=contactOf(p,'EMAIL')||button.dataset.editDonor;edit.elements.telefono.value=contactOf(p,'SMS')||contactOf(p,'WHATSAPP');edit.elements.calle.value=p.direccion?.calle1||p.direccion?.calle||'';edit.elements.altura.value=p.direccion?.altura||'';document.querySelector('#edit-human-fields').hidden=!human;document.querySelector('#edit-legal-fields').hidden=human;edit.elements.nombre.required=human;edit.elements.apellido.required=human;edit.elements.dni.required=human;edit.elements.razonSocial.required=!human;edit.elements.nombre.value=p.nombre||'';edit.elements.apellido.value=p.apellido||'';edit.elements.dni.value=p.nroDocumento||'';edit.elements.razonSocial.value=p.razonSocial||'';edit.elements.tipo.value=p.tipo||'ONG';edit.elements.rubro.value=p.rubro||'';dialog.showModal();}catch(e){alert(message(e,'No se pudo cargar el donante.'));}}));
-  document.querySelector('[data-close-dialog]')?.addEventListener('click',()=>dialog.close());
-  edit?.addEventListener('submit',async event=>{event.preventDefault();const fd=new FormData(edit),human=edit.dataset.kind==='humano',email=String(fd.get('email')||'').trim(),phone=String(fd.get('telefono')||'').trim(),medium=phone?{medio:'SMS',valor:phone}:null,body={ ...(human?{nombre:fd.get('nombre'),apellido:fd.get('apellido'),nroDocumento:fd.get('dni')}:{razonSocial:fd.get('razonSocial'),tipo:fd.get('tipo'),rubro:fd.get('rubro')}), mediosDeContacto:[{medio:'EMAIL',valor:email},...(medium?[medium]:[])], medioPredeterminado:{medio:'EMAIL',valor:email}, direccion:fd.get('calle')||fd.get('altura')?{calle:String(fd.get('calle')||''),calle1:String(fd.get('calle')||''),altura:Number(fd.get('altura'))||0}:undefined};try{await api.put(`/donantes/${encodeURIComponent(fd.get('originalEmail'))}/${edit.dataset.kind}`,body);dialog.close();location.reload();}catch(e){showResult('edit-error',message(e,'No se pudo actualizar el donante.'),true);}});
-  const create=document.querySelector('#donor-create'); if(create){const kind=create.elements.tipo;kind.addEventListener('change',()=>{const legal=kind.value==='juridico';document.querySelector('#human-fields').hidden=legal;document.querySelector('#legal-fields').hidden=!legal;create.elements.nombre.required=!legal;create.elements.apellido.required=!legal;create.elements.dni.required=!legal;create.elements.razonSocial.required=legal;create.elements.cuit.required=legal;});create.addEventListener('submit',async event=>{event.preventDefault();const fd=new FormData(create),legal=fd.get('tipo')==='juridico',email=String(fd.get('email')||''),phone=String(fd.get('telefono')||''),address=fd.get('calle')||fd.get('altura')?{calle:String(fd.get('calle')||''),calle1:String(fd.get('calle')||''),altura:Number(fd.get('altura'))||0}:undefined,common={mediosDeContacto:[{medio:'EMAIL',valor:email},...(phone?[{medio:'SMS',valor:phone}]:[])],medioPredeterminado:{medio:'EMAIL',valor:email},direccion:address},body=legal?{...common,razonSocial:fd.get('razonSocial'),tipo:fd.get('organizacion'),rubro:fd.get('rubro'),representantes:fd.get('representanteNombre')&&fd.get('representanteApellido')?[{nombre:fd.get('representanteNombre'),apellido:fd.get('representanteApellido'),nroDocumento:Number(fd.get('representanteDni'))||0}]:undefined}:{...common,nombre:fd.get('nombre'),apellido:fd.get('apellido'),nroDocumento:fd.get('dni'),genero:fd.get('genero')||undefined,fechaNacimiento:fd.get('fechaNacimiento')||undefined};try{await api.post(`/donantes/${legal?'juridico':'humano'}`,body);location.assign('/portal/admin-donantes-lista.html');}catch(e){showResult('resource-error',message(e,'No se pudo guardar el donante.'),true);}});}
-  document.querySelector('#donor-import')?.addEventListener('submit',async event=>{event.preventDefault();const file=new FormData(event.currentTarget).get('file');const body=new FormData();body.append('file',file);try{const {data}=await api.post('/donantes/importar',body,{headers:{'Content-Type':undefined},timeout:180000});showResult('resource-result',data.message||'Importación completada.');}catch(e){showResult('resource-result',message(e,'No se pudo importar el archivo.'),true);}});
+  document.querySelector('#donor-filter')?.addEventListener('input', e => document.querySelectorAll('[data-donor-row]').forEach(row => row.hidden = !row.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
+  document.querySelectorAll('[data-delete-donor]').forEach(button => button.addEventListener('click', async () => { if (confirm(`¿Eliminar el registro de ${button.dataset.deleteDonor}?`)) { try { await api.delete(`/donantes/${encodeURIComponent(button.dataset.deleteDonor)}`); button.closest('tr').remove(); } catch (e) { alert(message(e, 'No se pudo eliminar.')); } } }));
+  const dialog = document.querySelector('#edit-donor-dialog'), edit = document.querySelector('#donor-edit');
+  document.querySelectorAll('[data-edit-donor]').forEach(button => button.addEventListener('click', async () => { try { const { data } = await api.get(`/donantes/${encodeURIComponent(button.dataset.editDonor)}`); const p = data.persona || data; const human = p.tipoPersona === 'HUMANA' || Boolean(p.nombre); edit.dataset.kind = human ? 'humano' : 'juridico'; edit.elements.originalEmail.value = button.dataset.editDonor; edit.elements.email.value = contactOf(p, 'EMAIL') || button.dataset.editDonor; edit.elements.telefono.value = contactOf(p, 'SMS') || contactOf(p, 'WHATSAPP'); edit.elements.calle.value = p.direccion?.calle1 || p.direccion?.calle || ''; edit.elements.altura.value = p.direccion?.altura || ''; document.querySelector('#edit-human-fields').hidden = !human; document.querySelector('#edit-legal-fields').hidden = human; edit.elements.nombre.required = human; edit.elements.apellido.required = human; edit.elements.dni.required = human; edit.elements.razonSocial.required = !human; edit.elements.nombre.value = p.nombre || ''; edit.elements.apellido.value = p.apellido || ''; edit.elements.dni.value = p.nroDocumento || ''; edit.elements.razonSocial.value = p.razonSocial || ''; edit.elements.tipo.value = p.tipo || 'ONG'; edit.elements.rubro.value = p.rubro || ''; dialog.showModal(); } catch (e) { alert(message(e, 'No se pudo cargar el donante.')); } }));
+  document.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
+  edit?.addEventListener('submit', async event => { event.preventDefault(); const fd = new FormData(edit), human = edit.dataset.kind === 'humano', email = String(fd.get('email') || '').trim(), phone = String(fd.get('telefono') || '').trim(), medium = phone ? { medio: 'SMS', valor: phone } : null, body = { ...(human ? { nombre: fd.get('nombre'), apellido: fd.get('apellido'), nroDocumento: fd.get('dni') } : { razonSocial: fd.get('razonSocial'), tipo: fd.get('tipo'), rubro: fd.get('rubro') }), mediosDeContacto: [{ medio: 'EMAIL', valor: email }, ...(medium ? [medium] : [])], medioPredeterminado: { medio: 'EMAIL', valor: email }, direccion: fd.get('calle') || fd.get('altura') ? { calle: String(fd.get('calle') || ''), calle1: String(fd.get('calle') || ''), altura: Number(fd.get('altura')) || 0 } : undefined }; try { await api.put(`/donantes/${encodeURIComponent(fd.get('originalEmail'))}/${edit.dataset.kind}`, body); dialog.close(); location.reload(); } catch (e) { showResult('edit-error', message(e, 'No se pudo actualizar el donante.'), true); } });
+  const create = document.querySelector('#donor-create'); if (create) { const kind = create.elements.tipo; kind.addEventListener('change', () => { const legal = kind.value === 'juridico'; document.querySelector('#human-fields').hidden = legal; document.querySelector('#legal-fields').hidden = !legal; create.elements.nombre.required = !legal; create.elements.apellido.required = !legal; create.elements.dni.required = !legal; create.elements.razonSocial.required = legal; create.elements.cuit.required = legal; }); create.addEventListener('submit', async event => { event.preventDefault(); const fd = new FormData(create), legal = fd.get('tipo') === 'juridico', email = String(fd.get('email') || ''), phone = String(fd.get('telefono') || ''), address = fd.get('calle') || fd.get('altura') ? { calle: String(fd.get('calle') || ''), calle1: String(fd.get('calle') || ''), altura: Number(fd.get('altura')) || 0 } : undefined, common = { mediosDeContacto: [{ medio: 'EMAIL', valor: email }, ...(phone ? [{ medio: 'SMS', valor: phone }] : [])], medioPredeterminado: { medio: 'EMAIL', valor: email }, direccion: address }, body = legal ? { ...common, razonSocial: fd.get('razonSocial'), tipo: fd.get('organizacion'), rubro: fd.get('rubro'), representantes: fd.get('representanteNombre') && fd.get('representanteApellido') ? [{ nombre: fd.get('representanteNombre'), apellido: fd.get('representanteApellido'), nroDocumento: Number(fd.get('representanteDni')) || 0 }] : undefined } : { ...common, nombre: fd.get('nombre'), apellido: fd.get('apellido'), nroDocumento: fd.get('dni'), genero: fd.get('genero') || undefined, fechaNacimiento: fd.get('fechaNacimiento') || undefined }; try { await api.post(`/donantes/${legal ? 'juridico' : 'humano'}`, body); location.assign('/portal/admin-donantes-lista.html'); } catch (e) { showResult('resource-error', message(e, 'No se pudo guardar el donante.'), true); } }); }
+  document.querySelector('#donor-import')?.addEventListener('submit', async event => { event.preventDefault(); const file = new FormData(event.currentTarget).get('file'); const body = new FormData(); body.append('file', file); try { const { data } = await api.post('/donantes/importar', body, { headers: { 'Content-Type': undefined }, timeout: 180000 }); showResult('resource-result', data.message || 'Importación completada.'); } catch (e) { showResult('resource-result', message(e, 'No se pudo importar el archivo.'), true); } });
 }
 
-function bindEntities(){document.querySelectorAll('[data-access-form]').forEach(form=>form.addEventListener('submit',async event=>{event.preventDefault();try{await api.post('/api/users/entidades',{entidadId:Number(form.dataset.accessForm),email:new FormData(form).get('email')});alert('Acceso habilitado.');}catch(e){alert(message(e,'No se pudo habilitar el acceso.'));}}));document.querySelectorAll('[data-needs]').forEach(button=>button.addEventListener('click',async()=>{const box=document.querySelector(`[data-needs-result="${button.dataset.needs}"]`);try{const {data}=await api.get(`/api/necesidades/entidad/${button.dataset.needs}`);box.textContent=(data||[]).map(n=>`${n.descripcion||n.categoria||'Necesidad'} · ${n.cantidad||''}`).join(' | ')||'La entidad no tiene necesidades publicadas.';}catch(e){box.textContent=message(e,'No se pudieron cargar las necesidades.');}}));}
-function bindSupervisors(){document.querySelector('#supervisor-create')?.addEventListener('submit',async event=>{event.preventDefault();try{const {data}=await api.post('/api/users/supervisores',{email:new FormData(event.currentTarget).get('email')});showResult('resource-result',data.message||'Supervisor creado.');}catch(e){showResult('resource-result',message(e,'No se pudo crear el supervisor.'),true);}});}
+function bindEntities() { document.querySelectorAll('[data-access-form]').forEach(form => form.addEventListener('submit', async event => { event.preventDefault(); try { await api.post('/api/users/entidades', { entidadId: Number(form.dataset.accessForm), email: new FormData(form).get('email') }); alert('Acceso habilitado.'); } catch (e) { alert(message(e, 'No se pudo habilitar el acceso.')); } })); document.querySelectorAll('[data-needs]').forEach(button => button.addEventListener('click', async () => { const box = document.querySelector(`[data-needs-result="${button.dataset.needs}"]`); try { const { data } = await api.get(`/api/necesidades/entidad/${button.dataset.needs}`); box.textContent = (data || []).map(n => `${n.descripcion || n.categoria || 'Necesidad'} · ${n.cantidad || ''}`).join(' | ') || 'La entidad no tiene necesidades publicadas.'; } catch (e) { box.textContent = message(e, 'No se pudieron cargar las necesidades.'); } })); }
+function bindSupervisors() { document.querySelector('#supervisor-create')?.addEventListener('submit', async event => { event.preventDefault(); try { const { data } = await api.post('/api/users/supervisores', { email: new FormData(event.currentTarget).get('email') }); showResult('resource-result', data.message || 'Supervisor creado.'); } catch (e) { showResult('resource-result', message(e, 'No se pudo crear el supervisor.'), true); } }); }
 function bindLogistica() {
   const list = document.querySelector('#logistics-accounts');
   const status = document.querySelector('#logistics-accounts-result');
@@ -130,47 +206,71 @@ function bindLogistica() {
   document.querySelector('[data-refresh-logistics]')?.addEventListener('click', load);
   load();
 }
-function showResult(id,text,error=false){const box=document.getElementById(id);box.textContent=text;box.hidden=false;if(error)box.setAttribute('role','alert');}
-function contactOf(person,medium){const values=person?.mediosDeContacto;if(Array.isArray(values))return values.find(item=>(item.medio||item.tipoNotificador)===medium)?.valor||'';const legacy=person?.medioDeContacto;return Array.isArray(legacy?.[medium])?legacy[medium][0]||'':'';}
-function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showResult(id, text, error = false) { const box = document.getElementById(id); box.textContent = text; box.hidden = false; if (error) box.setAttribute('role', 'alert'); }
+function contactOf(person, medium) { const values = person?.mediosDeContacto; if (Array.isArray(values)) return values.find(item => (item.medio || item.tipoNotificador) === medium)?.valor || ''; const legacy = person?.medioDeContacto; return Array.isArray(legacy?.[medium]) ? legacy[medium][0] || '' : ''; }
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 async function loadDonationsData() {
-  const container = document.querySelector('#donations-grid-body');
   try {
     const { data = [] } = await api.get('/donaciones');
     const items = Array.isArray(data) ? data : data.content || [];
-    const rows = items.map((item) => ({
-      ...item,
-      destinations: [...new Set((item.donacionesSegmentadas || []).map((s) => s.entidadNombre || s.entidadBeneficiariaNombre).filter(Boolean))].join(', ') || 'Sin asignar',
-      donacionesSegmentadas: (item.donacionesSegmentadas || []).map((s) => ({ ...s, unit: s.unidad || '', entity: s.entidadNombre || s.entidadBeneficiariaNombre })),
-    }));
-    const fullHtml = Handlebars.compile(donationsSource)({ donations: rows, loading: false });
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = fullHtml;
-    const newBody = tempDiv.querySelector('#donations-grid-body');
-    if (newBody && container) {
-      container.innerHTML = newBody.innerHTML;
-    }
-    bindMatchmaking();
-    bindDeletes();
+    const rows = items.map(mapDonation);
+    renderGridBodyState({ donations: rows, loading: false });
+    bindDonationRows(document.querySelector('#donations-grid-body'));
   } catch (err) {
     const errorMsg = message(err, 'Ocurrió un error al consultar las donaciones.');
-    const fullHtml = Handlebars.compile(donationsSource)({ error: errorMsg, loading: false });
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = fullHtml;
-    const newBody = tempDiv.querySelector('#donations-grid-body');
-    if (newBody && container) {
-      container.innerHTML = newBody.innerHTML;
-    }
+    renderGridBodyState({ error: errorMsg, loading: false });
     document.querySelector('#btn-retry-donations')?.addEventListener('click', () => {
-      container.innerHTML = Handlebars.compile(donationsSource)({ loading: true, skeletons: SKELETON_ROWS });
-      const tempDiv2 = document.createElement('div');
-      tempDiv2.innerHTML = container.innerHTML;
-      const skelBody = tempDiv2.querySelector('#donations-grid-body');
-      if (skelBody) container.innerHTML = skelBody.innerHTML;
+      renderGridBodyState({ loading: true, skeletons: SKELETON_ROWS });
       loadDonationsData();
     });
   }
+}
+
+async function fetchSingleDonation(donationId) {
+  try {
+    const { data } = await api.get(`/donaciones/${encodeURIComponent(donationId)}`);
+    if (data && Array.isArray(data.donacionesSegmentadas)) return data;
+  } catch {
+    /* Si el endpoint individual no trae segmentos completos, se busca en el listado. */
+  }
+  const { data = [] } = await api.get('/donaciones');
+  const items = Array.isArray(data) ? data : data.content || [];
+  return items.find((item) => String(item.id) === String(donationId)) || null;
+}
+
+async function refreshDonationBlock(donationId) {
+  const existingRow = document.querySelector(`[data-donation-row="${CSS.escape(String(donationId))}"]`);
+  if (!existingRow) {
+    await loadDonationsData();
+    return;
+  }
+
+  const skeletonRow = parseSingleElement(renderDonationSkeleton({ ...SKELETON_ROWS[0], id: donationId }));
+  existingRow.replaceWith(skeletonRow);
+
+  try {
+    const updated = await fetchSingleDonation(donationId);
+    if (!updated) {
+      skeletonRow.remove();
+      if (!document.querySelector('#donations-grid-body [data-donation-row]')) {
+        renderGridBodyState({ donations: [], loading: false });
+      }
+      return;
+    }
+    const freshRow = parseSingleElement(renderDonationRow(mapDonation(updated)));
+    skeletonRow.replaceWith(freshRow);
+    bindDonationRows(freshRow);
+  } catch (error) {
+    skeletonRow.replaceWith(existingRow);
+    alert(message(error, 'La operación se completó, pero no pudimos actualizar esta donación.'));
+  }
+}
+
+function bindDonationRows(scope) {
+  if (!scope) return;
+  bindMatchmaking(scope);
+  bindDeletes(scope);
 }
 
 async function donationFormPage(page) {
@@ -199,39 +299,106 @@ function bindShell() {
   if (session.user.role !== 'ADMIN') document.querySelector('[data-admin-only]')?.remove();
 }
 
-function bindDeletes() {
-  document.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', async () => {
+function setupMatchmakingModal() {
+  const modal = document.querySelector('#matchmaking-modal');
+  if (!modal) return;
+  modal.querySelector('[data-close-matchmaking]')?.addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) modal.close();
+  });
+}
+
+function bindDeletes(scope = document) {
+  scope.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', async () => {
     if (!confirm(`¿Eliminar la donación “${button.dataset.description}”?`)) return;
-    button.disabled = true;
-    try { await api.delete(`/donaciones/${encodeURIComponent(button.dataset.delete)}`); location.reload(); }
-    catch (error) { alert(message(error, 'No se pudo eliminar la donación.')); button.disabled = false; }
+    const donationId = button.dataset.delete;
+    const row = button.closest('[data-donation-row]');
+    if (!row) return;
+    const skeletonRow = parseSingleElement(renderDonationSkeleton({ ...SKELETON_ROWS[0], id: donationId }));
+    row.replaceWith(skeletonRow);
+    try {
+      await api.delete(`/donaciones/${encodeURIComponent(donationId)}`);
+      skeletonRow.remove();
+      if (!document.querySelector('#donations-grid-body [data-donation-row]')) {
+        renderGridBodyState({ donations: [], loading: false });
+      }
+    } catch (error) {
+      skeletonRow.replaceWith(row);
+      alert(message(error, 'No se pudo eliminar la donación.'));
+    }
   }));
 }
 
-function bindMatchmaking() {
-  document.querySelectorAll('[data-match]').forEach((button) => button.addEventListener('click', async () => {
-    const box = document.querySelector(`[data-match-result="${button.dataset.match}"]`);
-    button.disabled = true; button.textContent = 'Calculando…';
-    try {
-      const { data } = await api.get('/matchmaking/ranking', { params: { donacionSegmentadaId: Number(button.dataset.match) } });
-      const candidates = data.huboCoincidencias ? data.coincidencias : [...new Map([...(data.rankingCompatibilidad || []), ...(data.rankingSubAtendidos || [])].map((entity) => [entity.id, entity])).values()];
-      box.replaceChildren();
-      const title = document.createElement('p'); title.textContent = `${data.subCategoria || 'Bien'} · ${data.huboCoincidencias ? 'Entidades compatibles' : 'Ranking sugerido'}`; box.append(title);
-      if (!candidates.length) { const empty = document.createElement('p'); empty.textContent = 'No hay entidades con una necesidad compatible.'; box.append(empty); return; }
-      candidates.forEach((entity) => {
-        const row = document.createElement('div'); row.className = 'match-candidate';
-        const label = document.createElement('span'); label.textContent = `${entity.razonSocial} · ${entity.cantNecesidadesActivas} necesidades activas`;
-        const assign = document.createElement('button'); assign.type = 'button'; assign.className = 'button button-outline'; assign.textContent = 'Asignar';
-        assign.addEventListener('click', async () => {
-          assign.disabled = true;
-          try { await api.post('/matchmaking/asignar', { donacionSegmentadaId: Number(button.dataset.match), entidadBeneficiariaId: entity.id }); location.reload(); }
-          catch (error) { alert(message(error, 'No se pudo asignar esta entidad.')); assign.disabled = false; }
-        });
-        row.append(label, assign); box.append(row);
-      });
-    } catch (error) { box.textContent = message(error, 'No se pudo calcular el ranking. Revisá que el segmento siga en depósito.'); }
-    finally { button.disabled = false; button.textContent = 'Actualizar sugerencias'; }
+function bindMatchmaking(scope = document) {
+  scope.querySelectorAll('[data-match]').forEach((button) => button.addEventListener('click', () => {
+    openMatchmakingModal({
+      segmentId: button.dataset.match,
+      donationId: button.dataset.donationId,
+      segmentLabel: button.dataset.segmentLabel || 'Donacion Segmentada',
+    });
   }));
+}
+
+async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
+  const modal = document.querySelector('#matchmaking-modal');
+  const info = document.querySelector('#matchmaking-segment-info');
+  const body = document.querySelector('#matchmaking-modal-body');
+  if (!modal || !body) return;
+
+  const requestId = ++activeMatchmakingRequest;
+  if (info) info.textContent = `${segmentLabel} · Donacion Segmentada #${segmentId}`;
+  body.innerHTML = renderMatchmakingResults({ loading: true });
+  if (!modal.open) modal.showModal();
+
+  try {
+    const { data } = await api.get('/matchmaking/ranking', { params: { donacionSegmentadaId: Number(segmentId) } });
+    if (requestId !== activeMatchmakingRequest) return;
+
+    const productName = data.subCategoria || segmentLabel.split(' · ')[0] || 'este producto';
+    const rawCandidates = data.huboCoincidencias ? (data.coincidencias || []) : [];
+
+    const candidates = rawCandidates.map((entity) => ({
+      id: entity.id,
+      razonSocial: entity.razonSocial,
+      needsLabel: `${entity.cantNecesidadesActivas ?? 0} ${entity.cantNecesidadesActivas === 1 ? 'necesidad activa' : 'necesidades activas'}`,
+    }));
+
+    body.innerHTML = renderMatchmakingResults({
+      loading: false,
+      heading: `${productName} · Entidades compatibles`,
+      productName,
+      candidates,
+    });
+
+    body.querySelectorAll('[data-assign-entity]').forEach((assignButton) => {
+      assignButton.addEventListener('click', async () => {
+        const allButtons = [...body.querySelectorAll('[data-assign-entity]')];
+        allButtons.forEach((btn) => { btn.disabled = true; });
+        assignButton.textContent = 'Asignando…';
+        try {
+          await api.post('/matchmaking/asignar', {
+            donacionSegmentadaId: Number(segmentId),
+            entidadBeneficiariaId: Number(assignButton.dataset.assignEntity),
+          });
+          modal.close();
+          await refreshDonationBlock(donationId);
+        } catch (error) {
+          alert(message(error, 'No se pudo asignar esta entidad.'));
+          allButtons.forEach((btn) => { btn.disabled = false; });
+          assignButton.textContent = 'Asignar';
+        }
+      });
+    });
+  } catch (error) {
+    if (requestId !== activeMatchmakingRequest) return;
+    body.innerHTML = renderMatchmakingResults({
+      loading: false,
+      error: message(error, 'No se pudo calcular el ranking. Revisá que el Donacion Segmentada siga en depósito.'),
+    });
+    body.querySelector('[data-retry-matchmaking]')?.addEventListener('click', () => {
+      openMatchmakingModal({ segmentId, donationId, segmentLabel });
+    });
+  }
 }
 
 function bindNewForm() {
