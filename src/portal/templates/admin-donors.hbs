@@ -1,0 +1,186 @@
+<header class="page-heading">
+  <div>
+    <h1>Donantes</h1>
+    <p>Directorio de donantes registrados.</p>
+  </div>
+  <a class="button button-primary" href="/portal/admin-donantes-nuevo.html">Nuevo donante</a>
+</header>
+
+<section class="dashboard-panel donor-filters-panel" aria-labelledby="donor-filters-title">
+  <div class="donor-filters-header">
+    <div>
+      <h2 id="donor-filters-title">Filtros</h2>
+      <p class="donor-filters-subtitle">Elegí un criterio de búsqueda (los criterios son excluyentes entre sí).</p>
+    </div>
+  </div>
+
+  <form id="donor-filter-form" class="donor-filter-form" method="get" action="/portal/admin-donantes-lista.html">
+    <fieldset class="filter-mode-group">
+      <legend class="filter-mode-legend">Buscar por</legend>
+      <div class="segmented-control">
+        {{#each filters}}
+        <label class="segmented-option">
+          <input type="radio" name="filtro" value="{{key}}" {{#if selected}}checked{{/if}}>
+          <span class="segmented-label">{{label}}</span>
+        </label>
+        {{/each}}
+      </div>
+    </fieldset>
+
+    <div class="donor-search-row">
+      <label class="field donor-search-field" for="donor-search-term">
+        <span id="donor-filter-field-label">{{activeFilter.fieldLabel}}</span>
+        <input
+          id="donor-search-term"
+          name="termino"
+          type="{{activeFilter.inputType}}"
+          inputmode="{{activeFilter.inputMode}}"
+          value="{{termino}}"
+          minlength="{{activeFilter.minLength}}"
+          maxlength="{{activeFilter.maxLength}}"
+          required
+          placeholder="{{activeFilter.placeholder}}"
+          aria-describedby="donor-filter-hint"
+        >
+      </label>
+
+      <div class="donor-search-actions">
+        <button class="button button-primary" type="submit">Buscar</button>
+        <a class="button button-outline" href="/portal/admin-donantes-lista.html">Limpiar filtros</a>
+      </div>
+    </div>
+
+    <p id="donor-filter-hint" class="field-hint donor-filter-hint">{{activeFilter.hint}}</p>
+  </form>
+</section>
+
+<section class="dashboard-panel table-wrap">
+  <table class="data-table donors-table" aria-label="Directorio de donantes">
+    <thead>
+      <tr>
+        <th scope="col" class="col-donor-name">Nombre</th>
+        <th scope="col" class="col-donor-email">Correo</th>
+        <th scope="col" class="col-donor-type">Tipo</th>
+        <th scope="col" class="col-donor-doc">Documento</th>
+        <th scope="col" class="col-donor-actions">Acción</th>
+      </tr>
+    </thead>
+    <tbody id="donors-table-body">
+      {{#if loading}}
+        {{#each skeletons}}
+        <tr class="skeleton-row" aria-hidden="true">
+          <td class="col-donor-name">
+            <div class="skeleton-box skeleton-text {{nameClass}}"></div>
+          </td>
+          <td class="col-donor-email">
+            <div class="skeleton-box skeleton-text {{emailClass}}"></div>
+          </td>
+          <td class="col-donor-type">
+            <div class="skeleton-box skeleton-pill-sm"></div>
+          </td>
+          <td class="col-donor-doc">
+            <div class="skeleton-box skeleton-text {{docClass}}"></div>
+          </td>
+          <td class="col-donor-actions">
+            <div class="skeleton-actions-inline">
+              <div class="skeleton-box skeleton-btn-sm"></div>
+              <div class="skeleton-box skeleton-btn-sm"></div>
+            </div>
+          </td>
+        </tr>
+        {{/each}}
+      {{else if error}}
+        <tr class="table-feedback-row">
+          <td colspan="5">
+            <div class="table-feedback-content" role="alert">
+              <span class="grid-feedback-icon" aria-hidden="true">⚠️</span>
+              <h3>No se pudieron cargar los donantes</h3>
+              <p>{{error}}</p>
+              <button id="btn-retry-donors" class="button button-outline" type="button">Reintentar</button>
+            </div>
+          </td>
+        </tr>
+      {{else if donors.length}}
+        {{#each donors}}
+        <tr data-donor-row>
+          <td class="col-donor-name"><strong>{{name}}</strong></td>
+          <td class="col-donor-email">{{email}}</td>
+          <td class="col-donor-type">
+            {{#if kind}}
+              <span class="status-badge{{#if isMutedKind}} status-muted{{/if}}">{{kind}}</span>
+            {{else}}
+              <span class="empty-cell">—</span>
+            {{/if}}
+          </td>
+          <td class="col-donor-doc">{{#if document}}{{document}}{{else}}<span class="empty-cell">—</span>{{/if}}</td>
+          <td class="col-donor-actions">
+            <div class="table-actions">
+              <button class="button button-quiet button-sm" type="button" data-edit-donor="{{rawEmail}}" {{#unless rawEmail}}disabled{{/unless}}>Editar</button>
+              <button class="button button-quiet button-sm danger-text" type="button" data-delete-donor="{{rawEmail}}" {{#unless rawEmail}}disabled{{/unless}}>Eliminar</button>
+            </div>
+          </td>
+        </tr>
+        {{/each}}
+      {{else}}
+        <tr class="table-feedback-row">
+          <td colspan="5">
+            <div class="table-feedback-content">
+              <span class="grid-feedback-icon" aria-hidden="true">👥</span>
+              {{#if termino}}
+                <h3>No se encontraron donantes</h3>
+                <p>No hay coincidencias para “{{termino}}” en {{activeFilter.label}}.</p>
+                <a class="button button-outline" href="/portal/admin-donantes-lista.html">Limpiar filtros</a>
+              {{else}}
+                <h3>No hay donantes en esta página</h3>
+                <p>Podés volver a la página anterior o registrar un nuevo donante.</p>
+                <a class="button button-primary" href="/portal/admin-donantes-nuevo.html">Nuevo donante</a>
+              {{/if}}
+            </div>
+          </td>
+        </tr>
+      {{/if}}
+    </tbody>
+  </table>
+</section>
+
+<div id="donors-pagination">
+  {{#if showPagination}}
+  <nav class="pagination-bar" aria-label="Paginación de donantes">
+    <span class="pagination-info">Página {{pagina}}</span>
+    <div class="pagination-actions">
+      {{#if hasPrev}}
+      <a class="button button-outline" href="?pagina={{prevPage}}">Anterior</a>
+      {{/if}}
+      {{#if hasNext}}
+      <a class="button button-outline" href="?pagina={{nextPage}}">Siguiente</a>
+      {{/if}}
+    </div>
+  </nav>
+  {{/if}}
+</div>
+
+<dialog id="edit-donor-dialog" class="native-dialog">
+  <form id="donor-edit" class="registration-form">
+    <h2>Editar donante</h2>
+    <input type="hidden" name="originalEmail">
+    <div id="edit-human-fields">
+      <label class="field"><span>Nombre *</span><input name="nombre" required></label>
+      <label class="field"><span>Apellido *</span><input name="apellido" required></label>
+      <label class="field"><span>DNI *</span><input name="dni" required></label>
+    </div>
+    <div id="edit-legal-fields" hidden>
+      <label class="field"><span>Razón social *</span><input name="razonSocial"></label>
+      <label class="field"><span>Tipo de organización</span><select name="tipo"><option>ONG</option><option>EMPRESA</option><option>INSTITUCION</option><option>GUBERNAMENTAL</option></select></label>
+      <label class="field"><span>Rubro</span><input name="rubro"></label>
+    </div>
+    <label class="field"><span>Correo electrónico *</span><input name="email" type="email" required></label>
+    <label class="field"><span>Teléfono</span><input name="telefono" type="tel"></label>
+    <label class="field"><span>Calle</span><input name="calle"></label>
+    <label class="field"><span>Altura</span><input name="altura" type="number" min="0"></label>
+    <p id="edit-error" class="form-error" hidden></p>
+    <div class="form-actions">
+      <button class="button button-outline" type="button" data-close-dialog>Cancelar</button>
+      <button class="button button-primary" type="submit">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
