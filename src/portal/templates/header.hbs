@@ -9,10 +9,10 @@
       <a href="#donaciones">Donaciones</a>
       <a href="#mapa">Mapa</a>
       {{#if authenticated}}
-        <a class="button button-primary" href="{{dashboardUrl}}">Ir a mi panel</a>
+        <a class="button button-primary" href="/portal/login.html">Iniciar sesión</a>
       {{else}}
-        <a class="button button-quiet" href="/portal/login.html">Iniciar sesión</a>
-        <a class="button button-primary" href="/portal/registro-donante.html">Registrarse</a>
+        <a class="button button-primary" href="/portal/login.html">Iniciar sesión</a>
+        {{!-- <a class="button button-primary" href="/portal/registro-donante.html">Registrarse</a> --}}
       {{/if}}
     </nav>
   </div>

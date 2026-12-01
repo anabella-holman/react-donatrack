@@ -2,14 +2,53 @@
 <section class="dashboard-panel">
   <h2>Cargar necesidad</h2>
   <form id="need-form" class="form-stack">
-    <label class="field"><span>Subcategoría del bien</span><input name="subCategoriaNombre" placeholder="Ej. Leche larga vida" required /></label>
-    <div class="form-grid">
-      <label class="field"><span>Cantidad solicitada</span><input name="cantidad" type="number" min="1" required /></label>
-      <label class="field"><span>Tipo de necesidad</span><select name="tipoNecesidad"><option value="RECURRENTE">Recurrente</option><option value="EXTRAORDINARIA">Extraordinaria</option></select></label>
-      <label class="field"><span id="deadline-label">Fecha del próximo período</span><input name="fechaLimite" type="date" required /></label>
+    <label class="field">
+      <span>Subcategoría del bien</span>
+      <input name="subCategoriaNombre" placeholder="Ej. Leche larga vida" required />
+    </label>
+    {{> numberStepper
+      id="need-cantidad"
+      name="cantidad"
+      label="Cantidad solicitada"
+      min="1"
+      value=cantidad
+      required=true
+      decrementLabel="Disminuir cantidad solicitada"
+      incrementLabel="Aumentar cantidad solicitada"
+    }}
+    <div class="need-type-tabs">
+      <input type="hidden" name="tipoNecesidad" value="{{tipoNecesidad}}" />
+      <div class="need-tabs" role="tablist" aria-label="Tipo de necesidad">
+        <button
+          id="tab-extraordinaria"
+          class="need-tab"
+          type="button"
+          role="tab"
+          aria-selected="{{#if isRecurring}}false{{else}}true{{/if}}"
+          aria-controls="need-type-panel"
+          tabindex="{{#if isRecurring}}-1{{else}}0{{/if}}"
+          data-need-type="EXTRAORDINARIA"
+        >Extraordinaria</button>
+        <button
+          id="tab-recurrente"
+          class="need-tab"
+          type="button"
+          role="tab"
+          aria-selected="{{#if isRecurring}}true{{else}}false{{/if}}"
+          aria-controls="need-type-panel"
+          tabindex="{{#if isRecurring}}0{{else}}-1{{/if}}"
+          data-need-type="RECURRENTE"
+        >Ordinaria</button>
+      </div>
+      <div
+        id="need-type-panel"
+        class="need-tab-panel"
+        role="tabpanel"
+        aria-labelledby="{{#if isRecurring}}tab-recurrente{{else}}tab-extraordinaria{{/if}}"
+      >
+        {{> needTypeFields}}
+      </div>
     </div>
-    <label class="field" data-extra="recurrence"><span>Frecuencia en días</span><input name="diasRecurrencia" type="number" min="1" required /></label>
-    <label class="field" data-extra="cause" hidden><span>Motivo extraordinario</span><input name="causa" placeholder="Describí brevemente la necesidad" /></label>
     <p id="need-error" class="form-error" role="alert" hidden></p>
     <button class="button button-primary" type="submit">Guardar necesidad</button>
   </form>

@@ -17,10 +17,8 @@ function renderPage() {
   Handlebars.registerPartial('header', headerTemplate);
   Handlebars.registerPartial('footer', footerTemplate);
   const template = Handlebars.compile(landingTemplate);
-  const currentSession = readSession();
   document.querySelector('#app').innerHTML = template({
     authenticated: hasSession(),
-    dashboardUrl: currentSession?.user?.role === 'DONANTE' ? '/portal/donante-actividad.html' : '/dashboard',
     year: new Date().getFullYear(),
   });
 }
