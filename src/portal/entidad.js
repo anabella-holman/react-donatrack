@@ -1,6 +1,7 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
 import { clearSession, readSession } from './shared/session.js';
+import { bindSteppers } from './shared/stepper.js';
 import shellSource from './templates/entity-shell.hbs?raw';
 import needsSource from './templates/entity-needs.hbs?raw';
 import needTypeFieldsSource from './templates/entity-need-type-fields.hbs?raw';
@@ -108,36 +109,6 @@ async function confirmReception(button) {
     const feedback = document.querySelector('#alerts-feedback');
     if (feedback) { feedback.textContent = 'No se pudo confirmar la recepción. Actualizá e intentá de nuevo.'; feedback.hidden = false; }
   }
-}
-
-function bindSteppers(root) {
-  root.querySelectorAll('[data-stepper]').forEach((stepper) => {
-    const input = stepper.querySelector('input[type="number"]');
-    const decrement = stepper.querySelector('[data-stepper-action="decrement"]');
-    const increment = stepper.querySelector('[data-stepper-action="increment"]');
-    const min = Number(input.min) || 1;
-    const sync = () => {
-      const current = parseInt(input.value, 10);
-      decrement.disabled = !Number.isNaN(current) && current <= min;
-    };
-    const updateBy = (delta) => {
-      const current = parseInt(input.value, 10);
-      const base = Number.isNaN(current) ? min : current;
-      const next = Math.max(min, base + delta);
-      input.value = String(next);
-      sync();
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    decrement.addEventListener('click', () => updateBy(-1));
-    increment.addEventListener('click', () => updateBy(1));
-    input.addEventListener('input', sync);
-    input.addEventListener('change', () => {
-      const current = parseInt(input.value, 10);
-      if (!Number.isNaN(current) && current < min) input.value = String(min);
-      sync();
-    });
-    sync();
-  });
 }
 
 function bindForm() {

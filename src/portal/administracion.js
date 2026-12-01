@@ -1,6 +1,7 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
 import { clearSession, hasRole, readSession } from './shared/session.js';
+import { bindSteppers } from './shared/stepper.js';
 import shellSource from './templates/admin-shell.hbs?raw';
 import donationsSource from './templates/admin-donations.hbs?raw';
 import donationRowSource from './templates/admin-donation-row.hbs?raw';
@@ -8,10 +9,12 @@ import donationSkeletonSource from './templates/admin-donation-skeleton.hbs?raw'
 import matchmakingResultsSource from './templates/admin-matchmaking-results.hbs?raw';
 import formSource from './templates/admin-donation-form.hbs?raw';
 import itemSource from './templates/donation-item.hbs?raw';
+import numberStepperSource from './templates/number-stepper.hbs?raw';
 import './styles.css';
 
 Handlebars.registerPartial('adminDonationRow', donationRowSource);
 Handlebars.registerPartial('adminDonationSkeleton', donationSkeletonSource);
+Handlebars.registerPartial('numberStepper', numberStepperSource);
 
 const renderDonationsTemplate = Handlebars.compile(donationsSource);
 const renderDonationRow = Handlebars.compile(donationRowSource);
@@ -41,7 +44,7 @@ function statusMeta(rawStatus) {
     .replace(/[\s-]+/g, '_');
   const statusLabel = raw ? raw.replaceAll('_', ' ') : 'Sin estado';
 
-  if (normalized.includes('CANCEL') || normalized.includes('RECHAZ') || normalized.includes('NO_RECIB') || normalized.includes('VENCID')) {
+  if (normalized.includes('CANCEL') || normalized.includes('RECHAZ') || normalized.includes('NO_RECIB') || normalized.includes('VENCID') || normalized.includes('FALLID')) {
     return { statusLabel, statusClass: 'status-danger' };
   }
   if (normalized.includes('ENTREGAD') || normalized.includes('COMPLETAD') || normalized.includes('FINALIZAD')) {
@@ -50,7 +53,10 @@ function statusMeta(rawStatus) {
   if (normalized.includes('TRASLADO') || normalized.includes('CAMINO') || normalized.includes('ENVIAD') || normalized.includes('RUTA') || normalized.includes('DESPACH')) {
     return { statusLabel, statusClass: 'status-transit' };
   }
-  if (normalized.includes('ADJUDIC') || normalized.includes('ASIGNAD') || normalized.includes('PARCIAL')) {
+  if (normalized.includes('LISTA') || normalized.includes('LISTO')) {
+    return { statusLabel, statusClass: 'status-ready' };
+  }
+  if (normalized.includes('ADJUDIC') || normalized.includes('ASIGNAD') || normalized.includes('ASIGNACION') || normalized.includes('PARCIAL')) {
     return { statusLabel, statusClass: 'status-assigned' };
   }
   if (normalized.includes('DEPOSITO') || normalized.includes('INGRESAD') || normalized.includes('DISPONIBLE')) {
@@ -71,7 +77,6 @@ function mapDonation(item) {
   }));
   return {
     ...item,
-    ...statusMeta(item.estado),
     destinations: [...new Set(segments.map((segment) => segment.entity).filter(Boolean))].join(', ') || 'Sin asignar',
     donacionesSegmentadas: segments,
   };
@@ -409,7 +414,30 @@ function bindNewForm() {
   const items = document.querySelector('#donation-items');
   let donor = null, nextId = 1, timer;
   const item = Handlebars.compile(itemSource);
-  const addItem = () => { items.insertAdjacentHTML('beforeend', item({ id: nextId, number: nextId })); nextId++; bindItem(items.lastElementChild); };
+  const syncItemsMeta = () => {
+    const nodes = [...items.querySelectorAll('.donation-item')];
+    nodes.forEach((node, index) => {
+      const title = node.querySelector('[data-item-title]');
+      if (title) title.textContent = `Bien ${index + 1}`;
+      node.setAttribute('aria-label', `Bien ${index + 1}`);
+      const removeButton = node.querySelector('[data-remove-item]');
+      if (removeButton) {
+        removeButton.disabled = nodes.length <= 1;
+        removeButton.setAttribute('aria-label', `Quitar bien ${index + 1}`);
+      }
+    });
+  };
+  const addItem = () => {
+    const id = nextId++;
+    items.insertAdjacentHTML('beforeend', item({
+      id,
+      number: items.querySelectorAll('.donation-item').length + 1,
+      cantidadId: `bien-${id}-cantidad`,
+      cantidadName: `bien-${id}-cantidad`,
+    }));
+    bindItem(items.lastElementChild, syncItemsMeta);
+    syncItemsMeta();
+  };
   addItem();
   document.querySelector('#add-item').addEventListener('click', addItem);
   donorSearch.addEventListener('input', () => {
@@ -433,11 +461,82 @@ function bindNewForm() {
   });
 }
 
-function bindItem(node) {
-  node.querySelector('[data-remove-item]')?.addEventListener('click', () => { if (document.querySelectorAll('.donation-item').length > 1) node.remove(); });
-  node.querySelector('[data-type-select]')?.addEventListener('change', (event) => {
-    const perishable = event.target.value === 'PERECEDERO'; node.querySelector('[data-perishable]').hidden = !perishable; node.querySelector('[data-durable]').hidden = perishable;
-    node.querySelector('[data-perishable] input').required = perishable; node.querySelector('[data-durable] select').required = !perishable;
+function bindOptionGroup(buttons, { attribute, valueKey, onSelect }) {
+  const select = (index, focus = false) => {
+    const chosen = buttons[index];
+    if (!chosen) return;
+    buttons.forEach((button, idx) => {
+      const active = idx === index;
+      button.setAttribute(attribute, String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    if (focus) chosen.focus();
+    onSelect(chosen.dataset[valueKey], chosen);
+  };
+
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => select(index));
+    button.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      let nextIndex = index;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % buttons.length;
+      if (event.key === 'ArrowLeft') nextIndex = (index - 1 + buttons.length) % buttons.length;
+      if (event.key === 'Home') nextIndex = 0;
+      if (event.key === 'End') nextIndex = buttons.length - 1;
+      select(nextIndex, true);
+    });
+  });
+}
+
+function bindItem(node, onItemsChange) {
+  bindSteppers(node);
+
+  node.querySelector('[data-remove-item]')?.addEventListener('click', () => {
+    if (document.querySelectorAll('.donation-item').length > 1) {
+      node.remove();
+      onItemsChange?.();
+    }
+  });
+
+  const unitInput = node.querySelector('[data-unit-input]');
+  const unitLabel = node.querySelector('[data-unit-label]');
+  const unitButtons = [...node.querySelectorAll('[data-unit-value]')];
+  bindOptionGroup(unitButtons, {
+    attribute: 'aria-checked',
+    valueKey: 'unitValue',
+    onSelect: (value, button) => {
+      if (unitInput) unitInput.value = value;
+      if (unitLabel && button?.dataset.unitText) unitLabel.textContent = button.dataset.unitText;
+    },
+  });
+
+  const conditionInput = node.querySelector('[data-condition-input]');
+  const conditionButtons = [...node.querySelectorAll('[data-condition-value]')];
+  bindOptionGroup(conditionButtons, {
+    attribute: 'aria-checked',
+    valueKey: 'conditionValue',
+    onSelect: (value) => { if (conditionInput) conditionInput.value = value; },
+  });
+
+  const typeInput = node.querySelector('[data-type-input]');
+  const typeTabs = [...node.querySelectorAll('[data-good-type]')];
+  const typePanel = node.querySelector('.donation-type-slot');
+  const perishableBlock = node.querySelector('[data-perishable]');
+  const durableBlock = node.querySelector('[data-durable]');
+  const expirationInput = perishableBlock?.querySelector('input');
+
+  bindOptionGroup(typeTabs, {
+    attribute: 'aria-selected',
+    valueKey: 'goodType',
+    onSelect: (value, tab) => {
+      if (typeInput) typeInput.value = value;
+      if (typePanel && tab?.id) typePanel.setAttribute('aria-labelledby', tab.id);
+      const perishable = value === 'PERECEDERO';
+      if (perishableBlock) perishableBlock.hidden = !perishable;
+      if (durableBlock) durableBlock.hidden = perishable;
+      if (expirationInput) expirationInput.required = perishable;
+    },
   });
 }
 
