@@ -1,0 +1,34 @@
+# Mantiene este fork sincronizado con lautaro-corfield/react-donatrack.
+# Cada push que hace este workflow sobre main dispara el deploy automatico en Vercel.
+#
+# Solo existe en el fork (anabella-holman/react-donatrack), no en el repo del equipo.
+name: Sincronizar con el repo del equipo
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # cada 15 minutos
+  workflow_dispatch:          # boton "Run workflow" para sincronizar a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer cambios de main del repo del equipo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          resultado=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/merge-upstream" \
+            -f branch=main 2>&1) || {
+            echo "::error::No se pudo sincronizar: $resultado"
+            echo "Si hay conflicto, en GitHub usar 'Sync fork' > 'Discard commits' en el fork."
+            exit 1
+          }
+          echo "$resultado"
