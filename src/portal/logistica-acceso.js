@@ -1,5 +1,6 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
+import { errorMessage } from './shared/ui.js';
 import template from './templates/logistica-activacion.hbs?raw';
 import './styles.css';
 
@@ -23,10 +24,7 @@ form.addEventListener('submit', async event => {
     });
     location.assign(`/portal/login.html?staff=true&email=${encodeURIComponent(email)}`);
   } catch (error) {
-    const body = error?.response?.data;
-    message.textContent = (typeof body === 'string' && body.trim() ? body : body?.detail || body?.message)
-      || error?.message
-      || 'No se pudo activar la cuenta. Verificá que administración haya autorizado tu correo.';
+    message.textContent = errorMessage(error, 'No se pudo activar la cuenta. Verificá que administración haya autorizado tu correo.');
     message.hidden = false;
     message.setAttribute('role', 'alert');
     submit.disabled = false;

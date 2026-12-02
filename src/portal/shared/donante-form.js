@@ -1,3 +1,5 @@
+import { bindOptionGroup } from './ui.js';
+
 const REQUIRED_HUMAN_FIELDS = ['nombre', 'apellido', 'documento', 'edad'];
 const REQUIRED_LEGAL_FIELDS = ['razonSocial', 'cuit', 'rubro'];
 
@@ -16,15 +18,8 @@ export function bindDonorFormControls(form, { onTypeChange } = {}) {
     if (genderOtherInput) genderOtherInput.required = isOther;
   };
 
-  const selectType = (nextType, { focusTab = false } = {}) => {
+  const applyType = (nextType) => {
     if (typeInput) typeInput.value = nextType;
-    tabs.forEach((tab) => {
-      const active = tab.dataset.donorType === nextType;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      if (active && focusTab) tab.focus();
-    });
-
     const requiredNames = nextType === 'humano' ? REQUIRED_HUMAN_FIELDS : REQUIRED_LEGAL_FIELDS;
     groups.forEach((group) => {
       const active = group.dataset.kind === nextType;
@@ -34,31 +29,26 @@ export function bindDonorFormControls(form, { onTypeChange } = {}) {
         control.required = active && requiredNames.includes(control.name);
       });
     });
-
     syncGender();
     onTypeChange?.(nextType);
   };
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectType(tab.dataset.donorType));
-    tab.addEventListener('keydown', (event) => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      let nextIndex = index;
-      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-      if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-      if (event.key === 'Home') nextIndex = 0;
-      if (event.key === 'End') nextIndex = tabs.length - 1;
-      selectType(tabs[nextIndex].dataset.donorType, { focusTab: true });
-    });
+  const { select } = bindOptionGroup(tabs, {
+    attribute: 'aria-selected',
+    valueKey: 'donorType',
+    onSelect: applyType,
   });
 
   genderSelect?.addEventListener('change', syncGender);
-  selectType(typeInput?.value || 'humano');
+  const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.dataset.donorType === (typeInput?.value || 'humano')));
+  select(initialIndex);
 
   return {
     getType: () => typeInput?.value || 'humano',
-    selectType,
+    selectType: (nextType) => {
+      const idx = tabs.findIndex((tab) => tab.dataset.donorType === nextType);
+      if (idx >= 0) select(idx);
+    },
   };
 }
 

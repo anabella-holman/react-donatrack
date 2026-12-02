@@ -1,18 +1,26 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
-import { clearSession, readSession } from './shared/session.js';
+import { readSession } from './shared/session.js';
 import { bindSteppers } from './shared/stepper.js';
-import shellSource from './templates/entity-shell.hbs?raw';
-import needsSource from './templates/entity-needs.hbs?raw';
-import needTypeFieldsSource from './templates/entity-need-type-fields.hbs?raw';
+import { bindDashboardShell, bindOptionGroup } from './shared/ui.js';
+import shellSource from './templates/entidad-beneficiaria-shell.hbs?raw';
+import needsSource from './templates/entidad-beneficiaria-necesidades.hbs?raw';
+import needTypeFieldsSource from './templates/entidad-beneficiaria-necesidad-campos.hbs?raw';
 import numberStepperSource from './templates/number-stepper.hbs?raw';
-import alertsSource from './templates/entity-alerts.hbs?raw';
-import alertItemsSource from './templates/entity-alert-items.hbs?raw';
+import alertsSource from './templates/entidad-beneficiaria-avisos.hbs?raw';
+import alertItemsSource from './templates/entidad-beneficiaria-aviso-items.hbs?raw';
 import './styles.css';
 
 Handlebars.registerPartial('numberStepper', numberStepperSource);
 Handlebars.registerPartial('needTypeFields', needTypeFieldsSource);
+const renderShell = Handlebars.compile(shellSource);
+const renderNeeds = Handlebars.compile(needsSource);
+const renderAlerts = Handlebars.compile(alertsSource);
+const renderAlertItems = Handlebars.compile(alertItemsSource);
 const renderNeedTypeFields = Handlebars.compile(needTypeFieldsSource);
+const renderNeedsHistory = Handlebars.compile(
+  '{{#each needs}}<article class="dashboard-panel"><div class="segment-heading"><div><h3>{{subCategoriaNombre}}</h3><p>{{cantidadCubierta}} de {{cantidadSolicitada}} cubiertas · {{frequency}}</p></div><span class="status-badge {{#unless activa}}status-muted{{/unless}}">{{status}}</span></div></article>{{/each}}',
+);
 
 const DEFAULT_QUANTITY = 1;
 const DEFAULT_RECURRENCE_DAYS = 7;
@@ -40,30 +48,14 @@ function render() {
     diasRecurrencia: DEFAULT_RECURRENCE_DAYS,
     causa: '',
   };
-  document.querySelector('#app').innerHTML = Handlebars.compile(shellSource)({
+  document.querySelector('#app').innerHTML = renderShell({
     user: { name: session.user.name || 'Usuario', email: session.user.email || '' },
     active: { needs: !alertsPage, alerts: alertsPage },
-    content: Handlebars.compile(alertsPage ? alertsSource : needsSource)(templateData),
+    content: alertsPage ? renderAlerts({}) : renderNeeds(templateData),
   });
-  bindShell(alertsPage ? loadAlerts : loadNeeds);
+  bindDashboardShell({ onRefresh: alertsPage ? loadAlerts : loadNeeds });
   if (alertsPage) loadAlerts();
   else { bindForm(); loadNeeds(); }
-}
-
-function bindShell(refresh) {
-  const toggle = document.querySelector('.menu-toggle');
-  const sidebar = document.querySelector('#dashboard-nav');
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-    sidebar.classList.toggle('is-open', open);
-  });
-  document.querySelector('[data-logout]').addEventListener('click', async () => {
-    try { await api.post('/api/auth/logout'); } catch { /* Se limpia la sesión local incluso si el servidor no responde. */ }
-    clearSession();
-    location.assign('/portal/login.html');
-  });
-  document.querySelector('[data-refresh]')?.addEventListener('click', refresh);
 }
 
 async function loadAlerts() {
@@ -77,16 +69,22 @@ async function loadAlerts() {
       const sid = String(alert.segmentoId ?? '');
       const donation = (Array.isArray(donations) ? donations : []).find((d) => d.segmentos?.some((s) => String(s.id) === sid));
       const segment = donation?.segmentos?.find((s) => String(s.id) === sid);
-      return { ...alert, donationId: donation?.id, segmentId: sid,
+      return {
+        ...alert,
+        donationId: donation?.id,
+        segmentId: sid,
         fechaLabel: alert.fecha ? new Date(alert.fecha).toLocaleString('es-AR') : '',
-        donationDescription: donation?.descripcion || 'Donación recibida', donor: donation?.donante || 'Donante',
+        donationDescription: donation?.descripcion || 'Donación recibida',
+        donor: donation?.donante || 'Donante',
         itemDescription: [segment?.subcategoria, segment?.categoria].filter(Boolean).join(' · '),
         quantity: segment ? `${segment.cantidad} ${segment.unidad || 'unidades'}` : '',
         state: segment?.estado?.replaceAll('_', ' ') || '',
         canConfirm: segment?.puedeConfirmarRecepcion && segment.estado === 'EN_TRASLADO',
-        confirmed: segment?.estado === 'ENTREGADA', hasDelivery: Boolean(donation && segment) };
+        confirmed: segment?.estado === 'ENTREGADA',
+        hasDelivery: Boolean(donation && segment),
+      };
     });
-    container.innerHTML = Handlebars.compile(alertItemsSource)({ alerts: items });
+    container.innerHTML = renderAlertItems({ alerts: items });
     container.querySelectorAll('[data-confirm-reception]').forEach((button) => button.addEventListener('click', () => confirmReception(button)));
   } catch {
     container.innerHTML = '<p class="form-error" role="alert">No se pudieron cargar tus avisos. <button class="button button-quiet" data-retry>Reintentar</button></p>';
@@ -135,21 +133,12 @@ function bindForm() {
     }
   };
 
-  const selectType = (nextType, { preserveDraft = true, focusTab = false } = {}) => {
+  const renderPanelFor = (nextType, activeTab, { preserveDraft = true } = {}) => {
     if (preserveDraft) saveCurrentDraft();
     typeInput.value = nextType;
-    const isRecurring = nextType === 'RECURRENTE';
-    tabs.forEach((tab) => {
-      const active = tab.dataset.needType === nextType;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      if (active) {
-        panel.setAttribute('aria-labelledby', tab.id);
-        if (focusTab) tab.focus();
-      }
-    });
+    if (activeTab?.id) panel.setAttribute('aria-labelledby', activeTab.id);
     panel.innerHTML = renderNeedTypeFields({
-      isRecurring,
+      isRecurring: nextType === 'RECURRENTE',
       minDate: todayIso(),
       fechaLimite: draft[nextType].fechaLimite,
       diasRecurrencia: draft.RECURRENTE.diasRecurrencia,
@@ -158,20 +147,12 @@ function bindForm() {
     bindSteppers(panel);
   };
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => {
-      if (tab.dataset.needType !== typeInput.value) selectType(tab.dataset.needType);
-    });
-    tab.addEventListener('keydown', (event) => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      let nextIndex = index;
-      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-      if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-      if (event.key === 'Home') nextIndex = 0;
-      if (event.key === 'End') nextIndex = tabs.length - 1;
-      selectType(tabs[nextIndex].dataset.needType, { focusTab: true });
-    });
+  const { select } = bindOptionGroup(tabs, {
+    attribute: 'aria-selected',
+    valueKey: 'needType',
+    onSelect: (nextType, tab) => {
+      if (nextType !== typeInput.value) renderPanelFor(nextType, tab);
+    },
   });
 
   bindSteppers(form);
@@ -197,7 +178,11 @@ function bindForm() {
       form.elements.cantidad.value = String(DEFAULT_QUANTITY);
       form.elements.cantidad.dispatchEvent(new Event('input', { bubbles: true }));
       draft = createDraft();
-      selectType('RECURRENTE', { preserveDraft: false });
+      const recurringIndex = tabs.findIndex((tab) => tab.dataset.needType === 'RECURRENTE');
+      if (recurringIndex >= 0) {
+        select(recurringIndex);
+        renderPanelFor('RECURRENTE', tabs[recurringIndex], { preserveDraft: false });
+      }
       await loadNeeds();
     } catch {
       showError('No se pudo guardar la necesidad. Revisá los datos e intentá de nuevo.');
@@ -214,12 +199,13 @@ async function loadNeeds() {
       container.innerHTML = '<p class="empty-message">Todavía no cargaste necesidades.</p>';
       return;
     }
-    const template = Handlebars.compile(`{{#each needs}}<article class="dashboard-panel"><div class="segment-heading"><div><h3>{{subCategoriaNombre}}</h3><p>{{cantidadCubierta}} de {{cantidadSolicitada}} cubiertas · {{frequency}}</p></div><span class="status-badge {{#unless activa}}status-muted{{/unless}}">{{status}}</span></div></article>{{/each}}`);
-    container.innerHTML = template({ needs: data.map((need) => ({
-      ...need,
-      status: need.activa ? 'Activa' : need.estado,
-      frequency: need.tipoNecesidad === 'RECURRENTE' ? `cada ${need.diasRecurrencia} días` : need.causa,
-    })) });
+    container.innerHTML = renderNeedsHistory({
+      needs: data.map((need) => ({
+        ...need,
+        status: need.activa ? 'Activa' : need.estado,
+        frequency: need.tipoNecesidad === 'RECURRENTE' ? `cada ${need.diasRecurrencia} días` : need.causa,
+      })),
+    });
   } catch {
     container.innerHTML = '<p class="form-error" role="alert">No se pudieron cargar tus necesidades. <button class="button button-quiet" data-retry>Reintentar</button></p>';
     container.querySelector('[data-retry]').addEventListener('click', loadNeeds);

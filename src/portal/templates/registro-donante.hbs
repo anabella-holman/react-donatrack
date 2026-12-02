@@ -21,7 +21,7 @@
 
       <form id="donor-form" class="registration-form" novalidate>
         <div id="donor-step-1" class="wizard-pane">
-          {{> donorFields
+          {{> donanteCampos
             typeSectionTitle="1. Tipo de donante"
             contactSectionTitle="2. Contacto y domicilio"
             humanLabel="Persona física"
@@ -33,38 +33,11 @@
         </div>
 
         <div id="donor-step-2" class="wizard-pane" hidden>
-          <section class="form-section donor-form-section account-step-card" aria-labelledby="account-heading">
-            <h2 id="account-heading" class="donor-section-title">Tu cuenta</h2>
-            <p class="field-hint">Ingresá un correo y contraseña para crear tu cuenta, o accedé directamente con Google.</p>
-
-            <div class="google-step-block">
-              <div id="google-registration" class="google-login"></div>
-            </div>
-
-            <div class="auth-divider"><span>o creá tu cuenta con correo y contraseña</span></div>
-
-            <label class="field" for="email">
-              <span>Correo electrónico *</span>
-              <input id="email" name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" />
-            </label>
-            <div class="form-grid donor-fields-grid">
-              <label class="field" for="password">
-                <span>Contraseña *</span>
-                <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Al menos 8 caracteres" />
-              </label>
-              <label class="field" for="confirmacion">
-                <span>Confirmar contraseña *</span>
-                <input id="confirmacion" name="confirmacion" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" />
-              </label>
-            </div>
-          </section>
-
-          <p id="registration-error" class="form-error" role="alert" hidden></p>
-
-          <div class="wizard-actions">
-            <button id="edit-registration" class="button button-outline" type="button">Volver</button>
-            <button id="password-registration" class="button button-primary" type="submit">Crear cuenta</button>
-          </div>
+          {{> accountStep
+            hint="Ingresá un correo y contraseña para crear tu cuenta, o accedé directamente con Google."
+            emailLabel="Correo electrónico *"
+            emailPlaceholder="donante@ejemplo.com"
+          }}
         </div>
       </form>
       <p class="field-hint registration-note">Solo se crean cuentas con rol de donante.</p>

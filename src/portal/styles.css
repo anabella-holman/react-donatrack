@@ -719,19 +719,6 @@ a:focus-visible {
   min-height: 2.9rem;
 }
 
-.choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-
-.choice-row label {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  color: #334155;
-}
-
 .field-hint {
   color: var(--color-text-muted);
   font-size: .875rem;
@@ -740,20 +727,6 @@ a:focus-visible {
 
 .form-section>.field-hint {
   margin-bottom: 0;
-}
-
-.registration-options {
-  display: grid;
-  justify-items: center;
-  gap: .75rem;
-  padding: 1rem;
-  border: 1px solid #99f6e4;
-  border-radius: .9rem;
-  background: var(--color-primary-soft);
-}
-
-.registration-options>.button {
-  width: min(100%, 22rem);
 }
 
 .registration-note {
@@ -1413,31 +1386,6 @@ a:focus-visible {
 
 .inline-form .field {
   flex: 1 1 14rem;
-}
-
-.table-subrow {
-  display: grid;
-  margin-block: .25rem;
-}
-
-.table-subrow span {
-  color: var(--color-text-muted);
-  font-size: .88rem;
-}
-
-.match-candidate {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  padding-block: .5rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.match-candidate span {
-  color: #334155;
-  font-size: .9rem;
 }
 
 .native-dialog {

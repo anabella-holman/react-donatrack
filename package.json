@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint src/portal vite.config.ts",
+    "test": "node --test src/portal/shared/helpers.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

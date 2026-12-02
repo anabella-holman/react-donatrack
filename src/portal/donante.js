@@ -1,11 +1,12 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
-import { clearSession, readSession } from './shared/session.js';
-import shellSource from './templates/donor-shell.hbs?raw';
-import activitySource from './templates/donor-activity.hbs?raw';
-import donationsSource from './templates/donor-donations.hbs?raw';
-import missionsSource from './templates/donor-missions.hbs?raw';
-import alertsSource from './templates/donor-alerts.hbs?raw';
+import { readSession } from './shared/session.js';
+import { bindDashboardShell } from './shared/ui.js';
+import shellSource from './templates/donante-shell.hbs?raw';
+import activitySource from './templates/donante-actividad.hbs?raw';
+import donationsSource from './templates/donante-donaciones.hbs?raw';
+import missionsSource from './templates/donante-misiones.hbs?raw';
+import alertsSource from './templates/donante-avisos.hbs?raw';
 import './styles.css';
 
 const session = readSession();
@@ -32,7 +33,7 @@ async function start() {
     active: { [kind]: true },
     content: '<p class="status-message" role="status">Cargando tu información…</p>',
   });
-  bindShell();
+  bindDashboardShell();
 
   async function load() {
     const data = await loadData(kind);
@@ -41,8 +42,8 @@ async function start() {
     renderContent();
   }
 
-  function renderContent() {
-    const view = prepareView(kind, appData, missionData);
+  function renderContent(viewOverride) {
+    const view = viewOverride || prepareView(kind, appData, missionData);
     document.querySelector('.dashboard-content').innerHTML = contentTemplate(view);
     bindPage();
   }
@@ -50,7 +51,7 @@ async function start() {
   try { await load(); } catch { showLoadError(); }
 
   function bindPage() {
-    document.querySelector('[data-refresh]').addEventListener('click', async (event) => {
+    document.querySelector('[data-refresh]')?.addEventListener('click', async (event) => {
       const button = event.currentTarget;
       button.disabled = true;
       try { await load(); } catch { showLoadError(); }
@@ -78,14 +79,17 @@ async function start() {
       const values = [...document.querySelectorAll('[data-filter]')].map((control) => control.value);
       const [estado, category, subcategory] = values;
       const filtered = appData.flatMap((donation) => {
-        const segments = donation.segmentos.filter((segment) =>
-          (!estado || segment.estado === estado) && (!category || segment.categoria === category) && (!subcategory || segment.subcategoria === subcategory));
+        const segments = donation.segmentos.filter((segment) => (
+          (!estado || segment.estado === estado)
+          && (!category || segment.categoria === category)
+          && (!subcategory || segment.subcategoria === subcategory)
+        ));
         return segments.length ? [{ ...donation, segmentos: segments }] : [];
       });
-      const current = { ...prepareView('donations', appData), donations: filtered };
-      document.querySelector('.dashboard-content').innerHTML = contentTemplate(current);
+      const fullView = prepareView('donations', appData);
+      const filteredView = prepareView('donations', filtered);
+      renderContent({ ...fullView, donations: filteredView.donations });
       [...document.querySelectorAll('[data-filter]')].forEach((control, index) => { control.value = values[index]; });
-      bindDonationFilters();
     };
     controls.forEach((control) => control.addEventListener('change', (event) => {
       if (event.currentTarget.dataset.filter === 'category') {
@@ -98,21 +102,6 @@ async function start() {
       update();
     }));
     if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start' });
-  }
-
-  function bindShell() {
-    const toggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('#dashboard-nav');
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', String(open));
-      nav.classList.toggle('is-open', open);
-    });
-    document.querySelector('[data-logout]').addEventListener('click', async () => {
-      try { await api.post('/api/auth/logout'); } catch { /* La sesión local se limpia aunque el servidor no responda. */ }
-      clearSession();
-      location.assign('/portal/login.html');
-    });
   }
 
   function showLoadError() {

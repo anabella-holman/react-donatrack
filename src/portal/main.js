@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import { api } from './shared/api.js';
 import { readSession } from './shared/session.js';
+import { escapeHtml } from './shared/ui.js';
 import headerTemplate from './templates/header.hbs?raw';
 import footerTemplate from './templates/footer.hbs?raw';
 import landingTemplate from './templates/landing.hbs?raw';
@@ -81,12 +82,6 @@ async function loadDeliveriesMap() {
     caption.textContent = 'No pudimos cargar el mapa en este momento. Probá recargar la página en unos minutos.';
     caption.setAttribute('role', 'alert');
   }
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character]);
 }
 
 renderPage();

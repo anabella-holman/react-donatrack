@@ -1,9 +1,11 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
-import { clearSession, hasRole, readSession } from './shared/session.js';
+import { hasRole, readSession } from './shared/session.js';
+import { bindDashboardShell, errorMessage, escapeHtml } from './shared/ui.js';
 import template from './templates/logistica-panel.hbs?raw';
 import './styles.css';
 
+const renderPanel = Handlebars.compile(template);
 const session = readSession();
 const app = document.querySelector('#app');
 const pendingKey = `donatrack:ruta-pendiente:${session?.user?.email || 'logistica'}`;
@@ -12,7 +14,7 @@ let feedback = null;
 if (!hasRole(session, ['ADMIN_LOGISTICA'])) {
   location.replace('/portal/login.html?staff=true');
 } else {
-  loadPanel().catch(error => renderFatal(error));
+  loadPanel().catch((error) => renderFatal(error));
 }
 
 async function loadPanel() {
@@ -30,7 +32,7 @@ async function loadPanel() {
       : [key, { items: [], error: errorMessage(result.reason, `No se pudieron cargar ${key}.`) }];
   }));
   const pending = readPending();
-  app.innerHTML = Handlebars.compile(template)({
+  app.innerHTML = renderPanel({
     user: session.user,
     camiones: data.camiones.items,
     choferes: data.choferes.items,
@@ -46,27 +48,29 @@ async function loadPanel() {
 function prepararRecorridos(recorridos) {
   const etapas = ['Ruta preparada', 'En traslado', 'En destino', 'Entrega confirmada'];
   return recorridos.map(({ ruta, segmentos = [] }) => {
-    const pasoActual = Donacion Segmentada => Donacion Segmentada.estado === 'ENTREGADA' ? 3 : Donacion Segmentada.llegada ? 2 : Donacion Segmentada.estado === 'EN_TRASLADO' ? 1 : 0;
+    const pasoActual = (segmento) => (segmento.estado === 'ENTREGADA' ? 3 : segmento.llegada ? 2 : segmento.estado === 'EN_TRASLADO' ? 1 : 0);
     return {
       ruta: {
         ...ruta,
-        tieneSegmentosPendientes: segmentos.some(Donacion Segmentada => Donacion Segmentada.estado === 'EN_PLANIFICACION'),
-        paradas: (ruta.paradas || []).map(parada => ({
+        tieneSegmentosPendientes: segmentos.some((segmento) => segmento.estado === 'EN_PLANIFICACION'),
+        paradas: (ruta.paradas || []).map((parada) => ({
           ...parada,
-          envios: segmentos.filter(Donacion Segmentada => parada.enviosIds?.includes(`${ruta.id}-${Donacion Segmentada.id}`)).map(Donacion Segmentada => {
-            const actual = pasoActual(Donacion Segmentada);
-            return {
-              ...Donacion Segmentada,
-              pasos: etapas.map((etapa, indice) => ({
-                nombre: etapa,
-                clase: indice <= actual ? `is - complete${ indice === actual ? ' is-current' : ''}` : '',
-                actual: indice === actual,
-              })),
-              recepcionReclamada: Donacion Segmentada.estado === 'NO_RECIBIDA',
-              registrarLlegada: Donacion Segmentada.estado === 'EN_TRASLADO' && !Donacion Segmentada.llegada,
-              esperandoConfirmacion: Donacion Segmentada.estado === 'EN_TRASLADO' && Boolean(Donacion Segmentada.llegada),
-            };
-          }),
+          envios: segmentos
+            .filter((segmento) => parada.enviosIds?.includes(`${ruta.id}-${segmento.id}`))
+            .map((segmento) => {
+              const actual = pasoActual(segmento);
+              return {
+                ...segmento,
+                pasos: etapas.map((etapa, indice) => ({
+                  nombre: etapa,
+                  clase: indice <= actual ? `is-complete${indice === actual ? ' is-current' : ''}` : '',
+                  actual: indice === actual,
+                })),
+                recepcionReclamada: segmento.estado === 'NO_RECIBIDA',
+                registrarLlegada: segmento.estado === 'EN_TRASLADO' && !segmento.llegada,
+                esperandoConfirmacion: segmento.estado === 'EN_TRASLADO' && Boolean(segmento.llegada),
+              };
+            }),
         })),
       },
     };
@@ -82,31 +86,32 @@ function readPending() {
 }
 
 function bindPanel() {
-  const toggle = document.querySelector('.menu-toggle');
-  toggle?.addEventListener('click', () => {
-    const nav = document.querySelector('#logistics-nav');
-    const expanded = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!expanded));
-    nav.classList.toggle('is-open', !expanded);
+  bindDashboardShell({
+    navSelector: '#logistics-nav',
+    loginUrl: '/portal/login.html?staff=true',
+    onRefresh: () => loadPanel().catch(renderFatal),
   });
-  document.querySelector('[data-logout]')?.addEventListener('click', () => {
-    clearSession();
-    location.assign('/portal/login.html?staff=true');
-  });
-  document.querySelector('[data-refresh]')?.addEventListener('click', () => loadPanel().catch(renderFatal));
-  document.querySelectorAll('[data-resource-form]').forEach(form => {
-    form.addEventListener('submit', event => submitResource(event, form));
+  document.querySelectorAll('[data-resource-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => submitResource(event, form));
   });
   document.querySelector('#route-form')?.addEventListener('submit', submitRoute);
-  document.querySelectorAll('[data-route-start]').forEach(button => {
-    button.addEventListener('click', () => operateRoute(button, () => api.post(`/ api / logistica / panel / rutas / ${ encodeURIComponent(button.dataset.routeStart) }/iniciar`), 'Recorrido iniciado.'));
-});
-document.querySelectorAll('[data-route-arrival]').forEach(button => {
-  button.addEventListener('click', () => {
-    const { routeId, segmentId } = button.dataset;
-    return operateRoute(button, () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(routeId)}/segmentos/${encodeURIComponent(segmentId)}/llegada`), 'Llegada registrada.');
+  document.querySelectorAll('[data-route-start]').forEach((button) => {
+    button.addEventListener('click', () => operateRoute(
+      button,
+      () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(button.dataset.routeStart)}/iniciar`),
+      'Recorrido iniciado.',
+    ));
   });
-});
+  document.querySelectorAll('[data-route-arrival]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const { routeId, segmentId } = button.dataset;
+      return operateRoute(
+        button,
+        () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(routeId)}/segmentos/${encodeURIComponent(segmentId)}/llegada`),
+        'Llegada registrada.',
+      );
+    });
+  });
 }
 
 async function submitResource(event, form) {
@@ -139,10 +144,10 @@ async function submitRoute(event) {
     solicitudId: crypto.randomUUID(),
     camionId: String(values.get('camionId') || ''),
     choferId: String(values.get('choferId') || ''),
-    segmentoIds: values.getAll('Donacion Segmentada').map(Number),
+    segmentoIds: values.getAll('segmento').map(Number),
   };
   if (!route.camionId || !route.choferId) return showNotice('Seleccioná un chofer y un camión.', true);
-  if (!route.segmentoIds.length) return showNotice('Seleccioná al menos un Donacion Segmentada.', true);
+  if (!route.segmentoIds.length) return showNotice('Seleccioná al menos una donación segmentada.', true);
   localStorage.setItem(pendingKey, JSON.stringify(route));
   const button = form.querySelector('[type="submit"]');
   setBusy(button, true, 'Preparando ruta…');
@@ -160,7 +165,7 @@ async function submitRoute(event) {
 
 async function operateRoute(button, action, success) {
   setBusy(button, true, 'Procesando…');
-  document.querySelectorAll('[data-route-start], [data-route-arrival]').forEach(control => { control.disabled = true; });
+  document.querySelectorAll('[data-route-start], [data-route-arrival]').forEach((control) => { control.disabled = true; });
   try {
     await action();
     feedback = { text: success, error: false };
@@ -168,7 +173,7 @@ async function operateRoute(button, action, success) {
   } catch (error) {
     showNotice(errorMessage(error, 'No se pudo completar la operación. Volvé a intentar.'), true);
     setBusy(button, false);
-    document.querySelectorAll('[data-route-start], [data-route-arrival]').forEach(control => { control.disabled = false; });
+    document.querySelectorAll('[data-route-start], [data-route-arrival]').forEach((control) => { control.disabled = false; });
   }
 }
 
@@ -195,14 +200,4 @@ function showNotice(text, error = false) {
 
 function renderFatal(error) {
   app.innerHTML = `<main class="auth-page"><section class="auth-card"><h1>No se pudo abrir logística</h1><p class="form-error" role="alert">${escapeHtml(errorMessage(error, 'Intentá recargar la página.'))}</p><a class="back-link" href="/portal/login.html?staff=true">Volver al ingreso del equipo</a></section></main>`;
-}
-
-function errorMessage(error, fallback) {
-  const body = error?.response?.data;
-  if (typeof body === 'string' && body.trim()) return body;
-  return body?.detail || body?.message || error?.message || fallback;
-}
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }

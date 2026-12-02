@@ -97,8 +97,8 @@
             <legend>Segmentos disponibles</legend>
             {{#if errors.segmentos.error}}<p class="form-error" role="alert">{{errors.segmentos.error}}</p>{{else if
             segmentos.length}}
-            <ul class="segment-list">{{#each segmentos}}<li><label><input type="checkbox" name="Donacion Segmentada"
-                    value="{{id}}"><span><strong>Donacion Segmentada #{{id}}</strong><span>{{cantidad}} {{unidad}} ·
+            <ul class="segment-list">{{#each segmentos}}<li><label><input type="checkbox" name="segmento"
+                    value="{{id}}"><span><strong>Donación segmentada #{{id}}</strong><span>{{cantidad}} {{unidad}} ·
                       {{entidad}} · {{direccion}}</span></span></label></li>{{/each}}</ul>
             {{else}}<p class="empty-state">Las donaciones asignadas con dirección de entrega aparecerán acá.</p>{{/if}}
           </fieldset>{{/unless}}
