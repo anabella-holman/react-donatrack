@@ -1,5 +1,76 @@
-<header class="page-heading"><div><h1>Misiones e insignias</h1><p>Consultá tu nivel, tu progreso y las insignias que obtuviste.</p></div><button class="button button-outline" data-refresh>Actualizar</button></header>
-{{#if profile}}
-  <section class="dashboard-panel"><div class="segment-heading"><div><p class="step-number">Tu categoría</p><h2>{{profile.categoriaDonante}}</h2></div><label class="visibility-control"><input type="checkbox" data-visibility {{#if profile.visibilidadInsignia}}checked{{/if}} /> Mostrar insignia en mi perfil</label></div><p>{{#if profile.progreso}}Progreso actual: {{profile.progreso}}%{{else}}Seguí participando para avanzar a la próxima misión.{{/if}}</p></section>
-  {{#if missions.length}}<section class="mission-list" aria-label="Misiones disponibles">{{#each missions}}<article class="dashboard-panel"><p class="step-number">Nivel {{nivel}}</p><h2>{{titulo}}</h2><p>{{descripcion}}</p><p>Objetivo: {{objetivo}}{{#if progresoEnUnidades}} unidades{{else}} donaciones{{/if}}</p></article>{{/each}}</section>{{else}}<p class="empty-message">No hay misiones disponibles en este momento.</p>{{/if}}
-{{else}}<section class="dashboard-panel"><p>{{#if humana}}Tu perfil de incentivos todavía no está disponible.{{else}}Las misiones e insignias están disponibles para donantes que son personas humanas.{{/if}}</p></section>{{/if}}
+<header class="page-heading">
+  <div>
+    <h1>Misiones e insignias</h1>
+    <p>Consultá tu nivel, tu progreso y las insignias que obtuviste.</p>
+  </div>
+  <button class="button button-outline" data-refresh {{#if loading}}disabled{{/if}}>Actualizar</button>
+</header>
+
+{{#if loading}}
+  <section class="dashboard-panel mission-skeleton-hero" aria-hidden="true">
+    <div class="segment-heading">
+      <div class="entity-skeleton-stack">
+        <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+        <div class="skeleton-box skeleton-title skeleton-w-75"></div>
+      </div>
+      <div class="skeleton-box skeleton-switch-placeholder"></div>
+    </div>
+    <div class="skeleton-box skeleton-sub skeleton-w-60"></div>
+  </section>
+  <section class="mission-list" aria-hidden="true">
+    <article class="dashboard-panel mission-skeleton-card">
+      <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+      <div class="skeleton-box skeleton-title skeleton-w-75"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-85"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-60"></div>
+    </article>
+    <article class="dashboard-panel mission-skeleton-card">
+      <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+      <div class="skeleton-box skeleton-title skeleton-w-70"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-80"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-55"></div>
+    </article>
+    <article class="dashboard-panel mission-skeleton-card">
+      <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+      <div class="skeleton-box skeleton-title skeleton-w-65"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-85"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-60"></div>
+    </article>
+  </section>
+{{else if profile}}
+  <section class="dashboard-panel mission-profile-card">
+    <div class="segment-heading">
+      <div>
+        <p class="step-number">Tu categoría</p>
+        <h2>{{profile.categoriaDonante}}</h2>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" role="switch" data-visibility {{#if profile.visibilidadInsignia}}checked{{/if}} />
+        <span class="toggle-track" aria-hidden="true"></span>
+        <span>Mostrar insignia en mi perfil</span>
+      </label>
+    </div>
+    <p>{{#if profile.progreso}}Progreso actual: {{profile.progreso}}%{{else}}Seguí participando para avanzar a la próxima misión.{{/if}}</p>
+  </section>
+  {{#if missions.length}}
+    <section class="mission-list" aria-label="Misiones de tu nivel">
+      {{#each missions}}
+      <article class="dashboard-panel mission-card {{#if isCompleted}}is-completed{{/if}}">
+        <div class="segment-heading">
+          <p class="step-number">Nivel {{nivel}}</p>
+          <span class="status-badge {{statusClass}}">{{statusLabel}}</span>
+        </div>
+        <h2>{{titulo}}</h2>
+        <p>{{descripcion}}</p>
+        <p class="mission-goal">Objetivo: {{objetivo}}{{#if progresoEnUnidades}} unidades{{else}} donaciones{{/if}}</p>
+      </article>
+      {{/each}}
+    </section>
+  {{else}}
+    <p class="empty-message">No hay misiones disponibles para tu nivel en este momento.</p>
+  {{/if}}
+{{else}}
+  <section class="dashboard-panel">
+    <p>{{#if humana}}Tu perfil de incentivos todavía no está disponible.{{else}}Las misiones e insignias están disponibles para donantes que son personas humanas.{{/if}}</p>
+  </section>
+{{/if}}

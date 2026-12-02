@@ -1,55 +1,158 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
 import { hasRole, readSession } from './shared/session.js';
-import { bindDashboardShell, errorMessage, escapeHtml } from './shared/ui.js';
-import template from './templates/logistica-panel.hbs?raw';
+import { bindDashboardShell, errorMessage } from './shared/ui.js';
+import shellTemplate from './templates/logistica-panel.hbs?raw';
+import viewTemplate from './templates/logistica-view.hbs?raw';
 import './styles.css';
 
-const renderPanel = Handlebars.compile(template);
+const renderShell = Handlebars.compile(shellTemplate);
+const renderView = Handlebars.compile(viewTemplate);
+
+const SECTIONS = {
+  recorridos: { heading: 'Recorridos actuales', subheading: 'Prepará rutas y seguí las entregas en curso.' },
+  historial: { heading: 'Historial de recorridos', subheading: 'Rutas cuyas entregas ya fueron confirmadas.' },
+  choferes: { heading: 'Choferes', subheading: 'Administrá las personas habilitadas para conducir recorridos.' },
+  camiones: { heading: 'Camiones', subheading: 'Administrá la flota disponible para realizar entregas.' },
+};
+
+const ENDPOINTS = {
+  camiones: '/api/logistica/camiones',
+  choferes: '/api/logistica/choferes',
+  segmentos: '/api/logistica/panel/segmentos',
+  recorridos: '/api/logistica/panel/rutas',
+};
+
 const session = readSession();
 const app = document.querySelector('#app');
 const pendingKey = `donatrack:ruta-pendiente:${session?.user?.email || 'logistica'}`;
+
+const state = {
+  camiones: { loading: true, items: [], error: '' },
+  choferes: { loading: true, items: [], error: '' },
+  segmentos: { loading: true, items: [], error: '' },
+  recorridos: { loading: true, items: [], error: '' },
+};
+
+let currentSection = resolveSection();
 let feedback = null;
 
 if (!hasRole(session, ['ADMIN_LOGISTICA'])) {
   location.replace('/portal/login.html?staff=true');
 } else {
-  loadPanel().catch((error) => renderFatal(error));
+  mountShell();
+  renderCurrentView();
+  fetchAllResources();
 }
 
-async function loadPanel() {
-  const endpoints = [
-    ['camiones', '/api/logistica/camiones'],
-    ['choferes', '/api/logistica/choferes'],
-    ['segmentos', '/api/logistica/panel/segmentos'],
-    ['recorridos', '/api/logistica/panel/rutas'],
-  ];
-  const results = await Promise.allSettled(endpoints.map(([, path]) => api.get(path)));
-  const data = Object.fromEntries(results.map((result, index) => {
-    const key = endpoints[index][0];
-    return result.status === 'fulfilled'
-      ? [key, { items: Array.isArray(result.value.data) ? result.value.data : [], error: '' }]
-      : [key, { items: [], error: errorMessage(result.reason, `No se pudieron cargar ${key}.`) }];
-  }));
-  const pending = readPending();
-  app.innerHTML = renderPanel({
+function resolveSection() {
+  const param = new URLSearchParams(location.search).get('seccion');
+  return Object.hasOwn(SECTIONS, param) ? param : 'recorridos';
+}
+
+function mountShell() {
+  app.innerHTML = renderShell({
     user: session.user,
-    camiones: data.camiones.items,
-    choferes: data.choferes.items,
-    segmentos: data.segmentos.items,
-    recorridos: prepararRecorridos(data.recorridos.items),
-    pending,
-    errors: data,
+    active: {
+      recorridos: currentSection === 'recorridos',
+      historial: currentSection === 'historial',
+      choferes: currentSection === 'choferes',
+      camiones: currentSection === 'camiones',
+    },
+  });
+  bindDashboardShell({
+    navSelector: '#logistics-nav',
+    loginUrl: '/portal/login.html?staff=true',
+  });
+  app.querySelectorAll('[data-logistics-section]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const next = link.dataset.logisticsSection;
+      if (!Object.hasOwn(SECTIONS, next) || next === currentSection) return;
+      currentSection = next;
+      feedback = null;
+      history.pushState({}, '', `/portal/logistica-panel.html?seccion=${next}`);
+      syncActiveNav();
+      renderCurrentView();
+    });
+  });
+  window.addEventListener('popstate', () => {
+    currentSection = resolveSection();
+    feedback = null;
+    syncActiveNav();
+    renderCurrentView();
+  });
+}
+
+function syncActiveNav() {
+  app.querySelectorAll('[data-logistics-section]').forEach((link) => {
+    link.classList.toggle('is-active', link.dataset.logisticsSection === currentSection);
+  });
+  const nav = document.querySelector('#logistics-nav');
+  const toggle = document.querySelector('.menu-toggle');
+  nav?.classList.remove('is-open');
+  toggle?.setAttribute('aria-expanded', 'false');
+}
+
+function fetchAllResources() {
+  Object.keys(ENDPOINTS).forEach((key) => {
+    fetchResource(key);
+  });
+}
+
+async function fetchResource(key) {
+  state[key] = { ...state[key], loading: true, error: '' };
+  renderIfRelevant(key);
+  try {
+    const { data } = await api.get(ENDPOINTS[key]);
+    state[key] = { loading: false, items: Array.isArray(data) ? data : [], error: '' };
+  } catch (error) {
+    state[key] = { loading: false, items: [], error: errorMessage(error, `No se pudieron cargar ${key}.`) };
+  }
+  renderIfRelevant(key);
+}
+
+function renderIfRelevant(resourceKey) {
+  if (currentSection === 'choferes' && resourceKey === 'choferes') return renderCurrentView();
+  if (currentSection === 'camiones' && resourceKey === 'camiones') return renderCurrentView();
+  if (currentSection === 'historial' && resourceKey === 'recorridos') return renderCurrentView();
+  if (currentSection === 'recorridos') return renderCurrentView();
+}
+
+function renderCurrentView() {
+  const root = document.querySelector('#logistics-view-root');
+  if (!root) return;
+  const prepared = prepararRecorridos(state.recorridos.items);
+  const recorridosActuales = prepared.filter((item) => !item.completada);
+  const recorridosCompletados = prepared.filter((item) => item.completada);
+  const meta = SECTIONS[currentSection];
+
+  root.innerHTML = renderView({
+    heading: meta.heading,
+    subheading: meta.subheading,
+    isChoferes: currentSection === 'choferes',
+    isCamiones: currentSection === 'camiones',
+    isHistorial: currentSection === 'historial',
+    choferes: state.choferes,
+    camiones: state.camiones,
+    segmentos: state.segmentos,
+    recorridos: state.recorridos,
+    recorridosActuales,
+    recorridosCompletados,
+    routeFormLoading: state.choferes.loading || state.camiones.loading || state.segmentos.loading,
+    pending: readPending(),
     feedback,
   });
-  bindPanel();
+  bindViewEvents(root);
 }
 
 function prepararRecorridos(recorridos) {
   const etapas = ['Ruta preparada', 'En traslado', 'En destino', 'Entrega confirmada'];
   return recorridos.map(({ ruta, segmentos = [] }) => {
     const pasoActual = (segmento) => (segmento.estado === 'ENTREGADA' ? 3 : segmento.llegada ? 2 : segmento.estado === 'EN_TRASLADO' ? 1 : 0);
+    const completada = segmentos.length > 0 && segmentos.every((segmento) => segmento.estado === 'ENTREGADA');
     return {
+      completada,
       ruta: {
         ...ruta,
         tieneSegmentosPendientes: segmentos.some((segmento) => segmento.estado === 'EN_PLANIFICACION'),
@@ -85,24 +188,30 @@ function readPending() {
   }
 }
 
-function bindPanel() {
-  bindDashboardShell({
-    navSelector: '#logistics-nav',
-    loginUrl: '/portal/login.html?staff=true',
-    onRefresh: () => loadPanel().catch(renderFatal),
+function bindViewEvents(root) {
+  root.querySelector('[data-refresh]')?.addEventListener('click', () => {
+    feedback = null;
+    if (currentSection === 'choferes') fetchResource('choferes');
+    else if (currentSection === 'camiones') fetchResource('camiones');
+    else if (currentSection === 'historial') fetchResource('recorridos');
+    else fetchAllResources();
   });
-  document.querySelectorAll('[data-resource-form]').forEach((form) => {
+
+  root.querySelectorAll('[data-resource-form]').forEach((form) => {
     form.addEventListener('submit', (event) => submitResource(event, form));
   });
-  document.querySelector('#route-form')?.addEventListener('submit', submitRoute);
-  document.querySelectorAll('[data-route-start]').forEach((button) => {
+
+  root.querySelector('#route-form')?.addEventListener('submit', submitRoute);
+
+  root.querySelectorAll('[data-route-start]').forEach((button) => {
     button.addEventListener('click', () => operateRoute(
       button,
       () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(button.dataset.routeStart)}/iniciar`),
       'Recorrido iniciado.',
     ));
   });
-  document.querySelectorAll('[data-route-arrival]').forEach((button) => {
+
+  root.querySelectorAll('[data-route-arrival]').forEach((button) => {
     button.addEventListener('click', () => {
       const { routeId, segmentId } = button.dataset;
       return operateRoute(
@@ -117,6 +226,7 @@ function bindPanel() {
 async function submitResource(event, form) {
   event.preventDefault();
   const kind = form.dataset.resourceForm;
+  const resourceKey = kind === 'camion' ? 'camiones' : 'choferes';
   const payload = Object.fromEntries(new FormData(form));
   if (kind === 'camion') {
     for (const field of ['capacidadCarga', 'volumen', 'altura']) payload[field] = Number(payload[field]);
@@ -126,9 +236,9 @@ async function submitResource(event, form) {
   const button = form.querySelector('[type="submit"]');
   setBusy(button, true, 'Guardando…');
   try {
-    await api.post(`/api/logistica/${kind === 'camion' ? 'camiones' : 'choferes'}`, payload);
+    await api.post(ENDPOINTS[resourceKey], payload);
     feedback = { text: kind === 'camion' ? 'Camión registrado.' : 'Chofer registrado.', error: false };
-    await loadPanel();
+    await fetchResource(resourceKey);
   } catch (error) {
     showNotice(errorMessage(error, 'No se pudo guardar el recurso.'), true);
     setBusy(button, false);
@@ -155,7 +265,7 @@ async function submitRoute(event) {
     await api.post('/api/logistica/panel/rutas', route);
     localStorage.removeItem(pendingKey);
     feedback = { text: 'Ruta preparada.', error: false };
-    await loadPanel();
+    await Promise.all([fetchResource('segmentos'), fetchResource('recorridos')]);
   } catch (error) {
     if ([400, 409].includes(error?.response?.status)) localStorage.removeItem(pendingKey);
     showNotice(errorMessage(error, 'No se pudo preparar la ruta. Podés reintentar.'), true);
@@ -169,7 +279,7 @@ async function operateRoute(button, action, success) {
   try {
     await action();
     feedback = { text: success, error: false };
-    await loadPanel();
+    await Promise.all([fetchResource('segmentos'), fetchResource('recorridos')]);
   } catch (error) {
     showNotice(errorMessage(error, 'No se pudo completar la operación. Volvé a intentar.'), true);
     setBusy(button, false);
@@ -196,8 +306,4 @@ function showNotice(text, error = false) {
   notice.classList.toggle('form-error', error);
   notice.hidden = false;
   notice.setAttribute('role', error ? 'alert' : 'status');
-}
-
-function renderFatal(error) {
-  app.innerHTML = `<main class="auth-page"><section class="auth-card"><h1>No se pudo abrir logística</h1><p class="form-error" role="alert">${escapeHtml(errorMessage(error, 'Intentá recargar la página.'))}</p><a class="back-link" href="/portal/login.html?staff=true">Volver al ingreso del equipo</a></section></main>`;
 }

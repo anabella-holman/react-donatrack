@@ -1,5 +1,6 @@
 import Handlebars from 'handlebars';
 import { api } from './shared/api.js';
+import { statusMeta } from './shared/formatters.js';
 import { readSession } from './shared/session.js';
 import { bindDashboardShell } from './shared/ui.js';
 import shellSource from './templates/donante-shell.hbs?raw';
@@ -28,14 +29,21 @@ async function start() {
   let appData;
   let missionData = [];
 
+  const initialContent = kind === 'missions'
+    ? contentTemplate({ loading: true })
+    : '<p class="status-message" role="status">Cargando tu información…</p>';
+
   document.querySelector('#app').innerHTML = shellTemplate({
     user: { name: session.user.name || 'Usuario', email: session.user.email || '' },
     active: { [kind]: true },
-    content: '<p class="status-message" role="status">Cargando tu información…</p>',
+    content: initialContent,
   });
   bindDashboardShell();
 
   async function load() {
+    if (kind === 'missions') {
+      document.querySelector('.dashboard-content').innerHTML = contentTemplate({ loading: true });
+    }
     const data = await loadData(kind);
     if (kind === 'missions') missionData = await request('/incentivos/misiones');
     appData = data;
@@ -144,6 +152,7 @@ function prepareView(kind, data, missions = []) {
       fechaIngreso: dateTime(donation.fechaIngreso, false),
       segmentos: donation.segmentos.map((segment) => ({
         ...segment,
+        ...statusMeta(segment.estado),
         estado: stateLabel(segment.estado),
         subcategoria: segment.subcategoria || 'Bienes donados',
         eventos: (segment.eventos || []).map((event) => ({ ...event, estado: stateLabel(event.estado), fecha: dateTime(event.fecha) })),
@@ -151,8 +160,57 @@ function prepareView(kind, data, missions = []) {
       })),
     })),
   };
-  if (kind === 'missions') return { profile: data.perfil, humana: data.humana, missions };
+  if (kind === 'missions') {
+    return {
+      loading: false,
+      profile: data.perfil,
+      humana: data.humana,
+      missions: prepareLevelMissions(data.perfil, missions),
+    };
+  }
   return { alerts: data.map((alert) => ({ ...alert, fecha: dateTime(alert.fecha), donationId: alert.mensaje?.match(/#donacion-(\d+)/)?.[1] })) };
+}
+
+function normalizeLevel(value) {
+  return String(value || '')
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase();
+}
+
+function prepareLevelMissions(profile, missions = []) {
+  const list = Array.isArray(missions) ? missions : [];
+  if (!profile) return [];
+
+  const userLevel = normalizeLevel(profile.categoriaDonante);
+  const matchingLevel = userLevel
+    ? list.filter((mission) => normalizeLevel(mission.nivel) === userLevel)
+    : list;
+  const scoped = (matchingLevel.length ? matchingLevel : list)
+    .slice()
+    .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+
+  const currentId = profile.misionActualId;
+  const currentIndex = currentId === null || currentId === undefined
+    ? -1
+    : scoped.findIndex((mission) => (
+      String(mission.id ?? '') === String(currentId)
+      || String(mission.orden ?? '') === String(currentId)
+    ));
+  const allCompleted = currentId === null && (profile.progreso ?? 0) >= 100;
+
+  return scoped.map((mission, index) => {
+    const explicitDone = mission.completada === true || mission.cumplida === true;
+    const isCompleted = explicitDone || allCompleted || (currentIndex >= 0 && index < currentIndex);
+    const isCurrent = !isCompleted && currentIndex >= 0 && index === currentIndex;
+    return {
+      ...mission,
+      isCompleted,
+      statusLabel: isCompleted ? 'Cumplida ✓' : isCurrent ? 'En progreso' : 'Pendiente',
+      statusClass: isCompleted ? 'status-delivered' : isCurrent ? 'status-depot' : 'status-pending',
+    };
+  });
 }
 
 function unique(values) { return [...new Set(values)]; }

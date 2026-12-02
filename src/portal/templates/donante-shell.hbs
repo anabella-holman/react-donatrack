@@ -7,11 +7,26 @@
     <a class="brand dashboard-brand" href="/portal/donante-actividad.html"><span class="brand-mark">D</span><span>DonaTrack<small>Gestión de Donaciones</small></span></a>
     <div class="profile-summary"><strong>{{user.name}}</strong><span>{{user.email}}</span><span class="role-badge">DONANTE</span></div>
     <nav class="dashboard-nav" aria-label="Menú principal">
-      <a class="{{#if active.activity}}is-active{{/if}}" href="/portal/donante-actividad.html">Mi actividad</a>
-      <a class="{{#if active.donations}}is-active{{/if}}" href="/portal/donante-donaciones.html">Mis donaciones</a>
-      <a class="{{#if active.missions}}is-active{{/if}}" href="/portal/donante-misiones.html">Misiones e insignias</a>
-      <a class="{{#if active.alerts}}is-active{{/if}}" href="/portal/donante-avisos.html">Mis avisos</a>
-      <a href="/portal/">Ver sitio público</a>
+      <a class="{{#if active.activity}}is-active{{/if}}" href="/portal/donante-actividad.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></svg>
+        <span>Mi actividad</span>
+      </a>
+      <a class="{{#if active.donations}}is-active{{/if}}" href="/portal/donante-donaciones.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 9.4 7.55 4.24" /><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="M3.29 7 12 12l8.71-5" /><path d="M12 22V12" /></svg>
+        <span>Mis donaciones</span>
+      </a>
+      <a class="{{#if active.missions}}is-active{{/if}}" href="/portal/donante-misiones.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
+        <span>Misiones e insignias</span>
+      </a>
+      <a class="{{#if active.alerts}}is-active{{/if}}" href="/portal/donante-avisos.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        <span>Mis avisos</span>
+      </a>
+      <a href="/portal/">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+        <span>Ver sitio público</span>
+      </a>
     </nav>
     <button class="logout-button" type="button" data-logout>Cerrar sesión</button>
   </aside>
