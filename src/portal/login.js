@@ -86,7 +86,10 @@ function loadGoogleIdentity() {
           }
           acceptSession(data.token, data.user);
         } catch (error) {
-          showError(errorBox, errorMessage(error, 'No se pudo iniciar sesión con Google.'));
+          const fallback = error?.response?.status === 404
+            ? 'No encontramos una cuenta con ese correo de Google. Registrate primero como donante o entidad beneficiaria.'
+            : 'No se pudo iniciar sesión con Google.';
+          showError(errorBox, errorMessage(error, fallback));
         }
       },
     });

@@ -1,3 +1,22 @@
+export function extractGoogleEmail(credential) {
+  try {
+    const parts = String(credential || '').split('.');
+    if (parts.length < 2) return '';
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const json = decodeURIComponent(
+      atob(padded)
+        .split('')
+        .map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`)
+        .join(''),
+    );
+    const payload = JSON.parse(json);
+    return typeof payload?.email === 'string' ? payload.email.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 export function renderGoogleButton(target, { onCredential, onError, buttonText = 'signin_with' }) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   if (!clientId) {
@@ -7,8 +26,9 @@ export function renderGoogleButton(target, { onCredential, onError, buttonText =
 
   let initialized = false;
   const render = () => {
-    if (initialized || !window.google?.accounts?.id) return;
+    if (initialized || !window.google?.accounts?.id || !target) return;
     initialized = true;
+    target.replaceChildren();
     window.google.accounts.id.initialize({ client_id: clientId, callback: ({ credential }) => onCredential(credential) });
     window.google.accounts.id.renderButton(target, { theme: 'outline', size: 'large', shape: 'pill', text: buttonText, width: 320 });
   };

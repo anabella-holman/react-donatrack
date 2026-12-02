@@ -1,0 +1,101 @@
+<header class="page-heading">
+  <div>
+    <h1>Entidades beneficiarias</h1>
+    <p>Resumen de organizaciones registradas, su dirección y necesidades activas.</p>
+  </div>
+</header>
+<section class="donations-list-wrap table-wrap">
+  <div class="donations-table-grid entities-table-grid" role="table" aria-label="Listado de entidades beneficiarias">
+    <div class="entities-grid-header" role="row">
+      <div class="cell col-entity" role="columnheader">Entidad</div>
+      <div class="cell col-address" role="columnheader">Dirección</div>
+      <div class="cell col-needs" role="columnheader">Necesidades activas</div>
+    </div>
+    <div id="entities-grid-body" class="donations-grid-body" role="rowgroup">
+      {{#if loading}}
+        {{#each skeletons}}
+        <div class="entities-grid-row skeleton-row" role="row" aria-hidden="true">
+          <div class="cell col-entity" role="cell">
+            <div class="entity-skeleton-stack">
+              <div class="skeleton-box skeleton-title {{nameWidthClass}}"></div>
+              <div class="skeleton-box skeleton-sub {{metaWidthClass}}"></div>
+            </div>
+          </div>
+          <div class="cell col-address" role="cell">
+            <div class="entity-skeleton-stack">
+              <div class="skeleton-box skeleton-text {{addressWidthClass}}"></div>
+              <div class="skeleton-box skeleton-sub skeleton-w-55"></div>
+            </div>
+          </div>
+          <div class="cell col-needs" role="cell">
+            <div class="skeleton-segments">
+              <div class="skeleton-segment-block">
+                <div class="skeleton-box skeleton-title {{needTitleWidthClass}}"></div>
+                <div class="skeleton-box skeleton-sub {{needSubWidthClass}}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{/each}}
+      {{else if error}}
+        <div class="donations-grid-row error-row" role="row">
+          <div class="cell grid-feedback-cell" role="cell">
+            <div class="grid-error-content" role="alert">
+              <span class="grid-feedback-icon" aria-hidden="true">⚠️</span>
+              <h3>No se pudieron cargar las entidades</h3>
+              <p>{{error}}</p>
+              <button id="btn-retry-entities" class="button button-outline" type="button">Reintentar</button>
+            </div>
+          </div>
+        </div>
+      {{else if entities.length}}
+        {{#each entities}}
+        <div class="entities-grid-row" role="row" data-entity-row="{{id}}">
+          <div class="cell col-entity" role="cell">
+            <div class="entity-primary-info">
+              <strong class="donation-desc-text">{{name}}</strong>
+              {{#if meta}}<span class="segment-meta">{{meta}}</span>{{/if}}
+            </div>
+          </div>
+          <div class="cell col-address" role="cell">
+            {{#if address}}
+              <span class="entity-address-text">{{address}}</span>
+            {{else}}
+              <span class="empty-cell">Sin dirección registrada</span>
+            {{/if}}
+          </div>
+          <div class="cell col-needs" role="cell">
+            {{#if needsError}}
+              <span class="empty-cell">No se pudieron cargar las necesidades</span>
+            {{else if activeNeeds.length}}
+              <div class="segments-list">
+                {{#each activeNeeds}}
+                <div class="segment-item">
+                  <div class="segment-top">
+                    <strong class="segment-title">{{subCategoriaNombre}}</strong>
+                    <span class="status-badge status-badge-sm {{typeClass}}">{{typeLabel}}</span>
+                  </div>
+                  <span class="segment-meta">{{progress}} · {{detail}}</span>
+                </div>
+                {{/each}}
+              </div>
+            {{else}}
+              <span class="empty-cell">Sin necesidades activas</span>
+            {{/if}}
+          </div>
+        </div>
+        {{/each}}
+      {{else}}
+        <div class="donations-grid-row empty-row" role="row">
+          <div class="cell grid-feedback-cell" role="cell">
+            <div class="grid-empty-content">
+              <span class="grid-feedback-icon" aria-hidden="true">🏠</span>
+              <h3>No hay entidades registradas</h3>
+              <p>Todavía no se registraron entidades beneficiarias en la plataforma.</p>
+            </div>
+          </div>
+        </div>
+      {{/if}}
+    </div>
+  </div>
+</section>

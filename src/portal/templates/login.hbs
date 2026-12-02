@@ -24,7 +24,9 @@
     <div id="google-login" class="google-login" aria-label="Ingresar con Google"></div>
     <p id="google-error" class="form-error" role="alert" hidden></p>
     {{#if staff}}<p class="auth-register">¿Te autorizaron para Logística? <a href="/portal/registro-logistica.html">Activá tu cuenta</a></p>{{/if}}
-    <p class="auth-register">¿No tenés cuenta? <a href="/portal/registro-donante.html">Registrate</a></p>
+    {{#unless staff}}
+    <p class="auth-register">¿No tenés cuenta? <a href="/portal/registro-donante.html">Registrate como donante</a> · <a href="/portal/registro-entidad.html">Registrar mi entidad</a></p>
+    {{/unless}}
     <a class="back-link" href="/portal/">Volver al inicio</a>
   </section>
 </main>

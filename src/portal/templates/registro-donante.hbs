@@ -6,62 +6,65 @@
     </header>
     <section class="registration-card" aria-labelledby="registration-title">
       <h1 id="registration-title">Registro de donante</h1>
-      <p class="auth-intro">Completá tus datos y elegí cómo ingresar.</p>
-      <form id="donor-form" class="registration-form">
-        <fieldset class="form-section">
-          <legend>1. Tu cuenta</legend>
-          <label class="field" for="email"><span>Correo electrónico *</span><input id="email" name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" required /></label>
-          <div class="form-grid">
-            <label class="field" for="password"><span>Contraseña</span><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Al menos 8 caracteres" /></label>
-            <label class="field" for="confirmacion"><span>Confirmar contraseña</span><input id="confirmacion" name="confirmacion" type="password" autocomplete="new-password" /></label>
-          </div>
-          <p class="field-hint">Podés dejar la contraseña vacía y registrarte con Google.</p>
-        </fieldset>
+      <p class="auth-intro">Completá tus datos y luego elegí cómo crear tu acceso.</p>
 
-        <fieldset class="form-section">
-          <legend>2. Tipo de donante</legend>
-          <div class="choice-row">
-            <label><input type="radio" name="tipo" value="humano" checked /> Persona física</label>
-            <label><input type="radio" name="tipo" value="juridico" /> Persona jurídica</label>
-          </div>
-          <div class="form-grid" data-kind="humano">
-            <label class="field"><span>Nombre *</span><input name="nombre" required /></label>
-            <label class="field"><span>Apellido *</span><input name="apellido" required /></label>
-            <label class="field"><span>DNI / Documento *</span><input name="documento" required /></label>
-            <label class="field"><span>Edad *</span><input name="edad" type="number" min="1" max="120" required /></label>
-            <label class="field"><span>Género</span><input name="genero" /></label>
-          </div>
-          <div class="form-grid" data-kind="juridico" hidden>
-            <label class="field"><span>Razón social *</span><input name="razonSocial" /></label>
-            <label class="field"><span>CUIT *</span><input name="cuit" /></label>
-            <label class="field"><span>Rubro *</span><input name="rubro" /></label>
-            <label class="field"><span>Tipo de organización</span><select name="organizacion"><option value="EMPRESA">Empresa</option><option value="ONG">ONG</option><option value="GUBERNAMENTAL">Gubernamental</option><option value="INSTITUCION">Institución</option></select></label>
-            <label class="field"><span>Representante: nombre</span><input name="representanteNombre" /></label>
-            <label class="field"><span>Representante: apellido</span><input name="representanteApellido" /></label>
-            <label class="field"><span>Representante: documento</span><input name="representanteDocumento" inputmode="numeric" /></label>
-          </div>
-        </fieldset>
+      <ol class="wizard-steps" aria-label="Pasos del registro">
+        <li class="wizard-step" data-step-indicator="1" aria-current="step">
+          <span class="wizard-step-num">1</span>
+          <span>Tus datos</span>
+        </li>
+        <li class="wizard-step" data-step-indicator="2">
+          <span class="wizard-step-num">2</span>
+          <span>Tu cuenta</span>
+        </li>
+      </ol>
 
-        <fieldset class="form-section">
-          <legend>3. Contacto y domicilio</legend>
-          <div class="form-grid">
-            <label class="field"><span>Teléfono / Móvil</span><input name="telefono" type="tel" autocomplete="tel" /></label>
-            <label class="field"><span>Canal preferido</span><select name="canal"><option value="EMAIL">Correo electrónico</option><option value="WHATSAPP">WhatsApp</option><option value="SMS">Mensaje de texto (SMS)</option></select></label>
-            <label class="field"><span>Calle</span><input name="calle" /></label>
-            <label class="field"><span>Altura</span><input name="altura" type="number" min="1" /></label>
-            <label class="field"><span>Ciudad</span><input name="ciudad" /></label>
-            <label class="field"><span>Provincia</span><input name="provincia" /></label>
-            <label class="field"><span>País</span><input name="pais" /></label>
-          </div>
-        </fieldset>
+      <form id="donor-form" class="registration-form" novalidate>
+        <div id="donor-step-1" class="wizard-pane">
+          {{> donorFields
+            typeSectionTitle="1. Tipo de donante"
+            contactSectionTitle="2. Contacto y domicilio"
+            humanLabel="Persona física"
+            legalLabel="Persona jurídica"
+            includeEmail=false
+          }}
+          <p id="step-1-error" class="form-error" role="alert" hidden></p>
+          <button id="continue-registration" class="button button-primary submit-button" type="button">Continuar</button>
+        </div>
 
-        <p id="registration-error" class="form-error" role="alert" hidden></p>
-        <button id="continue-registration" class="button button-primary submit-button" type="button">Continuar</button>
-        <div id="registration-options" class="registration-options" hidden>
-          <button id="password-registration" class="button button-primary" type="button">Registrarme con contraseña</button>
-          <span class="field-hint">o completá el alta con tu cuenta de Google</span>
-          <div id="google-registration" class="google-login"></div>
-          <button id="edit-registration" class="button button-quiet" type="button">Editar mis datos</button>
+        <div id="donor-step-2" class="wizard-pane" hidden>
+          <section class="form-section donor-form-section account-step-card" aria-labelledby="account-heading">
+            <h2 id="account-heading" class="donor-section-title">Tu cuenta</h2>
+            <p class="field-hint">Ingresá un correo y contraseña para crear tu cuenta, o accedé directamente con Google.</p>
+
+            <div class="google-step-block">
+              <div id="google-registration" class="google-login"></div>
+            </div>
+
+            <div class="auth-divider"><span>o creá tu cuenta con correo y contraseña</span></div>
+
+            <label class="field" for="email">
+              <span>Correo electrónico *</span>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" />
+            </label>
+            <div class="form-grid donor-fields-grid">
+              <label class="field" for="password">
+                <span>Contraseña *</span>
+                <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Al menos 8 caracteres" />
+              </label>
+              <label class="field" for="confirmacion">
+                <span>Confirmar contraseña *</span>
+                <input id="confirmacion" name="confirmacion" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" />
+              </label>
+            </div>
+          </section>
+
+          <p id="registration-error" class="form-error" role="alert" hidden></p>
+
+          <div class="wizard-actions">
+            <button id="edit-registration" class="button button-outline" type="button">Volver</button>
+            <button id="password-registration" class="button button-primary" type="submit">Crear cuenta</button>
+          </div>
         </div>
       </form>
       <p class="field-hint registration-note">Solo se crean cuentas con rol de donante.</p>

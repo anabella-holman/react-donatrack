@@ -2530,6 +2530,227 @@ a:focus-visible {
   gap: 16px;
 }
 
+.form-grid[hidden],
+.field[hidden],
+.registration-form[hidden] {
+  display: none;
+}
+
+.donor-form-section {
+  display: grid;
+  gap: 1.35rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+.donor-form-section>.field,
+.donor-form-section>.form-grid {
+  margin-top: 0;
+}
+
+.donor-section-title {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.donor-fields-grid {
+  row-gap: 1.5rem;
+  column-gap: 1.25rem;
+  align-items: start;
+}
+
+.donor-type-tabs {
+  margin-top: -0.25rem;
+}
+
+.donor-skeleton-card {
+  gap: 1.35rem;
+}
+
+.donor-skeleton-tabs {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.donor-skeleton-tab {
+  width: 9rem;
+  height: 2.35rem;
+  border-radius: 0.5rem;
+}
+
+.donor-skeleton-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.donor-skeleton-input {
+  width: 100%;
+  height: 3rem;
+  border-radius: 0.5rem;
+}
+
+#edit-human-fields,
+#edit-legal-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+#edit-human-fields[hidden],
+#edit-legal-fields[hidden] {
+  display: none;
+}
+
+.field-subhint {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Resumen de entidades beneficiarias (estilo cards similar a admin-donaciones) */
+.entities-table-grid {
+  min-width: 760px;
+}
+
+.entities-grid-header,
+.entities-grid-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.3fr 2fr;
+  column-gap: 16px;
+  padding: 1rem 1.15rem;
+}
+
+.entities-grid-header {
+  padding-block: .45rem .65rem;
+  background-color: transparent;
+  font-weight: 700;
+  color: #475569;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  align-items: center;
+}
+
+.entities-grid-row {
+  align-items: start;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.entities-grid-row:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 7%);
+}
+
+.entity-primary-info,
+.entity-skeleton-stack {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.entity-address-text {
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Wizard de registro en 2 pasos */
+.wizard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.wizard-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #f8fafc;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.wizard-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.wizard-step[aria-current="step"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+.wizard-step[aria-current="step"] .wizard-step-num {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.wizard-step.is-complete {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+  color: var(--color-primary-dark);
+}
+
+.wizard-step.is-complete .wizard-step-num {
+  background: #0f766e;
+  color: #fff;
+}
+
+.wizard-pane {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.wizard-pane[hidden] {
+  display: none;
+}
+
+.google-step-block {
+  display: flex;
+  justify-content: center;
+  padding-block: 0.25rem;
+}
+
+.account-step-card .auth-divider {
+  margin: 0.25rem 0;
+}
+
+.wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wizard-actions>.button {
+  min-width: 9rem;
+}
+
 @media (max-width: 42rem) {
   .need-tab-panel {
     grid-template-columns: minmax(0, 1fr);
