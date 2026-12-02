@@ -1,7 +1,9 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
 import { statusMeta } from '../../models/formatters.js';
+import { addSubcategoryToCache, prefetchSubcategories, seedSubcategories } from '../../models/subcategorias.js';
 import { bindSteppers } from '../stepper.js';
+import { bindSubcategoryAutocomplete, createDebouncedSearch } from '../autocomplete.js';
 import { bindOptionGroup, errorMessage } from '../ui.js';
 import donationsSource from '../../views/templates/admin-donations.hbs?raw';
 import donationRowSource from '../../views/templates/admin-donation-row.hbs?raw';
@@ -78,6 +80,7 @@ export async function loadDonationsData() {
   try {
     const { data = [] } = await api.get('/donaciones');
     const items = Array.isArray(data) ? data : data.content || [];
+    seedSubcategories('ADMIN', { donations: items });
     const rows = items.map(mapDonation);
     renderGridBodyState({ donations: rows, loading: false });
     bindDonationRows(document.querySelector('#donations-grid-body'));
@@ -253,7 +256,6 @@ export function bindNewForm() {
   const items = document.querySelector('#donation-items');
   let donor = null;
   let nextId = 1;
-  let timer;
 
   const syncItemsMeta = () => {
     const nodes = [...items.querySelectorAll('.donation-item')];
@@ -282,39 +284,54 @@ export function bindNewForm() {
   };
 
   addItem();
+  prefetchSubcategories('ADMIN');
   document.querySelector('#add-item').addEventListener('click', addItem);
+
+  const donorSearcher = createDebouncedSearch({
+    delay: 300,
+    onSearch: async (query, signal) => {
+      const clean = query.replace(/[.\s-]/g, '');
+      const { data } = /^\d+$/.test(clean)
+        ? await api.get('/donantes/dni', { params: { dni: clean }, signal })
+        : await api.get('/donantes/buscar', { params: { email: query }, signal });
+      if (signal.aborted || donorSearch.value.trim() !== query) return;
+      const list = Array.isArray(data) ? data : data ? [data] : [];
+      if (!list.length) {
+        results.textContent = 'No encontramos ese donante.';
+        return;
+      }
+      results.replaceChildren(...list.map((person) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'search-result';
+        button.setAttribute('role', 'option');
+        button.textContent = `${person.nombre || person.razonSocial || 'Donante'} · ${person.email || person.dni || ''}`;
+        button.addEventListener('click', () => {
+          donorSearcher.cancel();
+          donor = person;
+          selected.textContent = `Donante: ${button.textContent}`;
+          selected.hidden = false;
+          donorSearch.value = button.textContent;
+          results.replaceChildren();
+        });
+        return button;
+      }));
+    },
+    onError: () => {
+      results.textContent = 'No encontramos ese donante.';
+    },
+  });
 
   donorSearch.addEventListener('input', () => {
     donor = null;
     selected.hidden = true;
-    clearTimeout(timer);
     const query = donorSearch.value.trim();
-    if (query.length < 3) { results.replaceChildren(); return; }
-    timer = setTimeout(async () => {
-      try {
-        const clean = query.replace(/[.\s-]/g, '');
-        const { data } = /^\d+$/.test(clean)
-          ? await api.get('/donantes/dni', { params: { dni: clean } })
-          : await api.get('/donantes/buscar', { params: { email: query } });
-        const list = Array.isArray(data) ? data : data ? [data] : [];
-        results.replaceChildren(...list.map((person) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'search-result';
-          button.textContent = `${person.nombre || person.razonSocial || 'Donante'} · ${person.email || person.dni || ''}`;
-          button.addEventListener('click', () => {
-            donor = person;
-            selected.textContent = `Donante: ${button.textContent}`;
-            selected.hidden = false;
-            donorSearch.value = button.textContent;
-            results.replaceChildren();
-          });
-          return button;
-        }));
-      } catch {
-        results.textContent = 'No encontramos ese donante.';
-      }
-    }, 300);
+    if (query.length < 3) {
+      donorSearcher.cancel();
+      results.replaceChildren();
+      return;
+    }
+    donorSearcher.run(query);
   });
 
   form.addEventListener('submit', async (event) => {
@@ -330,6 +347,7 @@ export function bindNewForm() {
     const goods = [...items.querySelectorAll('.donation-item')].map((node) => readGood(fd, node.dataset.item));
     try {
       await api.post('/donaciones', { descripcion: fd.get('descripcion'), donanteId: donor.id, bienes: goods });
+      goods.forEach((good) => addSubcategoryToCache('ADMIN', good.subCategoria?.descripcion, good.subCategoria?.categoria));
       location.assign('/portal/admin-donaciones.html');
     } catch (e) {
       error.textContent = errorMessage(e, 'No se pudo guardar la donación.');
@@ -341,8 +359,22 @@ export function bindNewForm() {
 function bindItem(node, onItemsChange) {
   bindSteppers(node);
 
+  const categorySelect = node.querySelector('select[name$="-categoria"]');
+  const subcategoryAutocomplete = bindSubcategoryAutocomplete(
+    node.querySelector('[data-subcategory-input]'),
+    node.querySelector('[data-subcategory-results]'),
+    {
+      role: 'ADMIN',
+      getCategory: () => categorySelect?.value || '',
+    },
+  );
+  categorySelect?.addEventListener('change', () => {
+    subcategoryAutocomplete.refresh();
+  });
+
   node.querySelector('[data-remove-item]')?.addEventListener('click', () => {
     if (document.querySelectorAll('.donation-item').length > 1) {
+      subcategoryAutocomplete.destroy();
       node.remove();
       onItemsChange?.();
     }

@@ -37,9 +37,23 @@
         <option value="HIGIENE">Higiene</option>
       </select>
     </label>
-    <label class="field">
+    <label class="field autocomplete-field">
       <span>Subcategoría *</span>
-      <input name="bien-{{id}}-subcategoria" required />
+      <input
+        id="bien-{{id}}-subcategoria"
+        name="bien-{{id}}-subcategoria"
+        autocomplete="off"
+        placeholder="Ej. Leche larga vida"
+        data-subcategory-input
+        required
+      />
+      <div
+        id="bien-{{id}}-subcategoria-results"
+        class="search-results autocomplete-results"
+        role="listbox"
+        data-subcategory-results
+        hidden
+      ></div>
     </label>
 
     {{> numberStepper

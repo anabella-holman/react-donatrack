@@ -1,7 +1,9 @@
 import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
 import { readSession } from '../models/session.js';
+import { addSubcategoryToCache, prefetchSubcategories, seedSubcategories } from '../models/subcategorias.js';
 import { bindSteppers } from './stepper.js';
+import { bindSubcategoryAutocomplete } from './autocomplete.js';
 import { bindDashboardShell, bindOptionGroup } from './ui.js';
 import shellSource from '../views/templates/entidad-beneficiaria-shell.hbs?raw';
 import needsSource from '../views/templates/entidad-beneficiaria-necesidades.hbs?raw';
@@ -65,6 +67,7 @@ async function loadAlerts() {
     const [{ data: alerts }, { data: donations }] = await Promise.all([
       api.get('/entidades/me/avisos'), api.get('/entidades/me/donaciones'),
     ]);
+    seedSubcategories('ENTIDAD_BENEFICIARIA', { entityDonations: donations });
     const items = (Array.isArray(alerts) ? alerts : []).map((alert) => {
       const sid = String(alert.segmentoId ?? '');
       const donation = (Array.isArray(donations) ? donations : []).find((d) => d.segmentos?.some((s) => String(s.id) === sid));
@@ -156,9 +159,16 @@ function bindForm() {
   });
 
   bindSteppers(form);
+  prefetchSubcategories('ENTIDAD_BENEFICIARIA');
+  const subcategoryAutocomplete = bindSubcategoryAutocomplete(
+    form.elements.subCategoriaNombre,
+    document.querySelector('#need-subcategory-results'),
+    { role: 'ENTIDAD_BENEFICIARIA' },
+  );
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    subcategoryAutocomplete.close();
     const submit = form.querySelector('[type="submit"]');
     submit.disabled = true;
     clearError();
@@ -174,6 +184,7 @@ function bindForm() {
     else payload.causa = values.get('causa').trim();
     try {
       await api.post('/api/necesidades/me', payload);
+      addSubcategoryToCache('ENTIDAD_BENEFICIARIA', payload.subCategoriaNombre);
       form.reset();
       form.elements.cantidad.value = String(DEFAULT_QUANTITY);
       form.elements.cantidad.dispatchEvent(new Event('input', { bubbles: true }));
@@ -195,6 +206,7 @@ async function loadNeeds() {
   container.innerHTML = '<p role="status">Cargando necesidades…</p>';
   try {
     const { data } = await api.get('/api/necesidades/me');
+    seedSubcategories('ENTIDAD_BENEFICIARIA', { needs: data });
     if (!data.length) {
       container.innerHTML = '<p class="empty-message">Todavía no cargaste necesidades.</p>';
       return;

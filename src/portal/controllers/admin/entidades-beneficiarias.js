@@ -1,6 +1,7 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
 import { formatEntityAddress } from '../../models/formatters.js';
+import { seedSubcategories } from '../../models/subcategorias.js';
 import { errorMessage } from '../ui.js';
 import adminEntitiesSource from '../../views/templates/admin-entidades-beneficiarias.hbs?raw';
 
@@ -42,6 +43,9 @@ export async function loadEntitiesData() {
       if (id !== undefined && id !== null) {
         try {
           const { data: needs = [] } = await api.get(`/api/necesidades/entidad/${encodeURIComponent(id)}`);
+          if (Array.isArray(needs) && needs.length) {
+            seedSubcategories('ADMIN', { needs });
+          }
           activeNeeds = (Array.isArray(needs) ? needs : [])
             .filter((need) => need.activa !== false)
             .map((need) => {

@@ -2,9 +2,10 @@
 <section class="dashboard-panel">
   <h2>Cargar necesidad</h2>
   <form id="need-form" class="form-stack">
-    <label class="field">
+    <label class="field autocomplete-field">
       <span>Subcategoría del bien</span>
-      <input name="subCategoriaNombre" placeholder="Ej. Leche larga vida" required />
+      <input id="need-subcategory" name="subCategoriaNombre" autocomplete="off" placeholder="Ej. Leche larga vida" required />
+      <div id="need-subcategory-results" class="search-results autocomplete-results" role="listbox" hidden></div>
     </label>
     {{> numberStepper
       id="need-cantidad"
