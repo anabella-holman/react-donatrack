@@ -140,10 +140,12 @@ export function bindDonantes(bindRows = true) {
 
   document.querySelectorAll('[data-delete-donante], [data-delete-donor]').forEach((button) => {
     button.addEventListener('click', async () => {
-      const email = button.dataset.deleteDonante || button.dataset.deleteDonor;
+      const id = button.dataset.deleteDonante || button.dataset.deleteDonor;
+      if (!id) return;
+      const email = button.dataset.email || id;
       if (!confirm(`¿Eliminar el registro de ${email}?`)) return;
       try {
-        await api.delete(`/donantes/${encodeURIComponent(email)}`);
+        await api.delete(`/donantes/${encodeURIComponent(id)}`);
         button.closest('tr').remove();
       } catch (e) {
         alert(errorMessage(e, 'No se pudo eliminar.'));
@@ -156,10 +158,13 @@ export function bindDonantes(bindRows = true) {
   document.querySelectorAll('[data-edit-donante], [data-edit-donor]').forEach((button) => {
     button.addEventListener('click', async () => {
       try {
-        const email = button.dataset.editDonante || button.dataset.editDonor;
-        const { data } = await api.get(`/donantes/${encodeURIComponent(email)}`);
+        const id = button.dataset.editDonante || button.dataset.editDonor;
+        const email = button.dataset.email || '';
+        if (!id) return;
+        const { data } = await api.get(`/donantes/${encodeURIComponent(id)}`);
         const p = data.persona || data;
         const human = p.tipoPersona === 'HUMANA' || Boolean(p.nombre);
+        edit.dataset.id = id;
         edit.dataset.kind = human ? 'humano' : 'juridico';
         edit.elements.originalEmail.value = email;
         edit.elements.email.value = contactOf(p, 'EMAIL') || email;
@@ -205,7 +210,7 @@ export function bindDonantes(bindRows = true) {
         : undefined,
     };
     try {
-      await api.put(`/donantes/${encodeURIComponent(fd.get('originalEmail'))}/${edit.dataset.kind}`, body);
+      await api.put(`/donantes/${encodeURIComponent(edit.dataset.id)}/${edit.dataset.kind}`, body);
       dialog.close();
       location.reload();
     } catch (e) {
@@ -239,7 +244,7 @@ async function loadDonantesFiltrados() {
       const rawEmail = contactOf(d.persona, 'EMAIL') || d.email || '';
       const name = d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : d.persona?.razonSocial || d.nombre || d.razonSocial || '—';
       const kind = d.persona?.tipoPersona || (d.persona?.razonSocial || d.razonSocial ? 'Jurídica' : d.persona?.nombre ? 'Humana' : d.tipoPersona || '');
-      return { rawEmail, name, email: rawEmail || '—', kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
+      return { id: d.id, rawEmail, name, email: rawEmail || '—', kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
     });
     const html = renderAdminDonors(donorViewModel({ donors, loading: false, hasNext: !termino && donors.length > 0, showPagination: !termino && (pagina > 1 || donors.length > 0) }));
     const temp = document.createElement('div'); temp.innerHTML = html;

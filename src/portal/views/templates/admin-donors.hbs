@@ -115,8 +115,8 @@
           <td class="col-donor-doc">{{#if document}}{{document}}{{else}}<span class="empty-cell">—</span>{{/if}}</td>
           <td class="col-donor-actions">
             <div class="table-actions">
-              <button class="button button-quiet button-sm" type="button" data-edit-donor="{{rawEmail}}" {{#unless rawEmail}}disabled{{/unless}}>Editar</button>
-              <button class="button button-quiet button-sm danger-text" type="button" data-delete-donor="{{rawEmail}}" {{#unless rawEmail}}disabled{{/unless}}>Eliminar</button>
+              <button class="button button-quiet button-sm" type="button" data-edit-donor="{{id}}" data-email="{{rawEmail}}" {{#unless id}}disabled{{/unless}}>Editar</button>
+              <button class="button button-quiet button-sm danger-text" type="button" data-delete-donor="{{id}}" data-email="{{rawEmail}}" {{#unless id}}disabled{{/unless}}>Eliminar</button>
             </div>
           </td>
         </tr>
