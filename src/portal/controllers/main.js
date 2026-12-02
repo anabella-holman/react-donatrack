@@ -1,14 +1,14 @@
 import Handlebars from 'handlebars';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import './styles.css';
-import { api } from './shared/api.js';
-import { readSession } from './shared/session.js';
-import { escapeHtml } from './shared/ui.js';
-import headerTemplate from './templates/header.hbs?raw';
-import footerTemplate from './templates/footer.hbs?raw';
-import landingTemplate from './templates/landing.hbs?raw';
-import donationCardTemplate from './templates/donation-card.hbs?raw';
+import '../views/styles/index.css';
+import { api } from '../models/api.js';
+import { readSession } from '../models/session.js';
+import { escapeHtml } from './ui.js';
+import headerTemplate from '../views/templates/header.hbs?raw';
+import footerTemplate from '../views/templates/footer.hbs?raw';
+import landingTemplate from '../views/templates/landing.hbs?raw';
+import donationCardTemplate from '../views/templates/donation-card.hbs?raw';
 
 function hasSession() {
   return Boolean(readSession());

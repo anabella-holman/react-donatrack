@@ -8,7 +8,7 @@
     <div class="profile-summary">
       <strong>{{user.name}}</strong>
       <span>{{user.email}}</span>
-      <span class="role-badge">{{user.role}}</span>
+      <span class="role-badge role-badge-logistica">{{user.role}}</span>
     </div>
     <nav class="dashboard-nav" aria-label="Navegación de logística">
       <a class="{{#if active.recorridos}}is-active{{/if}}" href="/portal/logistica-panel.html?seccion=recorridos" data-logistics-section="recorridos">
@@ -28,7 +28,10 @@
         <span>Camiones</span>
       </a>
     </nav>
-    <button class="logout-button" type="button" data-logout>Cerrar sesión</button>
+    <button class="logout-button" type="button" data-logout>
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+      <span>Cerrar sesión</span>
+    </button>
   </aside>
   <main id="panel" class="dashboard-main">
     <div id="logistics-view-root" class="dashboard-content logistics-content"></div>

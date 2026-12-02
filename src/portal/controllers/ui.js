@@ -1,7 +1,7 @@
-import { api } from './api.js';
-import { errorMessage, escapeHtml } from './formatters.js';
-import { renderGoogleButton } from './google.js';
-import { clearSession } from './session.js';
+import { api } from '../models/api.js';
+import { errorMessage, escapeHtml } from '../models/formatters.js';
+import { renderGoogleButton } from '../models/google.js';
+import { clearSession } from '../models/session.js';
 
 export { errorMessage, escapeHtml };
 

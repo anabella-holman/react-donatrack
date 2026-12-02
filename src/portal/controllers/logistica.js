@@ -1,10 +1,10 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { hasRole, readSession } from './shared/session.js';
-import { bindDashboardShell, errorMessage } from './shared/ui.js';
-import shellTemplate from './templates/logistica-panel.hbs?raw';
-import viewTemplate from './templates/logistica-view.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { hasRole, readSession } from '../models/session.js';
+import { bindDashboardShell, errorMessage } from './ui.js';
+import shellTemplate from '../views/templates/logistica-panel.hbs?raw';
+import viewTemplate from '../views/templates/logistica-view.hbs?raw';
+import '../views/styles/index.css';
 
 const renderShell = Handlebars.compile(shellTemplate);
 const renderView = Handlebars.compile(viewTemplate);

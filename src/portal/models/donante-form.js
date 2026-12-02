@@ -1,4 +1,4 @@
-import { bindOptionGroup } from './ui.js';
+import { bindOptionGroup } from '../controllers/ui.js';
 
 const REQUIRED_HUMAN_FIELDS = ['nombre', 'apellido', 'documento', 'edad'];
 const REQUIRED_LEGAL_FIELDS = ['razonSocial', 'cuit', 'rubro'];

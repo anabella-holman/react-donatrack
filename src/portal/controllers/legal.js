@@ -1,6 +1,6 @@
 import Handlebars from 'handlebars';
-import legalTemplate from './templates/legal.hbs?raw';
-import './styles.css';
+import legalTemplate from '../views/templates/legal.hbs?raw';
+import '../views/styles/index.css';
 
 const content = {
   legal: {

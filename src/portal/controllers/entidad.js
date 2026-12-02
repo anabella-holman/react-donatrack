@@ -1,15 +1,15 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { readSession } from './shared/session.js';
-import { bindSteppers } from './shared/stepper.js';
-import { bindDashboardShell, bindOptionGroup } from './shared/ui.js';
-import shellSource from './templates/entidad-beneficiaria-shell.hbs?raw';
-import needsSource from './templates/entidad-beneficiaria-necesidades.hbs?raw';
-import needTypeFieldsSource from './templates/entidad-beneficiaria-necesidad-campos.hbs?raw';
-import numberStepperSource from './templates/number-stepper.hbs?raw';
-import alertsSource from './templates/entidad-beneficiaria-avisos.hbs?raw';
-import alertItemsSource from './templates/entidad-beneficiaria-aviso-items.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { readSession } from '../models/session.js';
+import { bindSteppers } from './stepper.js';
+import { bindDashboardShell, bindOptionGroup } from './ui.js';
+import shellSource from '../views/templates/entidad-beneficiaria-shell.hbs?raw';
+import needsSource from '../views/templates/entidad-beneficiaria-necesidades.hbs?raw';
+import needTypeFieldsSource from '../views/templates/entidad-beneficiaria-necesidad-campos.hbs?raw';
+import numberStepperSource from '../views/templates/number-stepper.hbs?raw';
+import alertsSource from '../views/templates/entidad-beneficiaria-avisos.hbs?raw';
+import alertItemsSource from '../views/templates/entidad-beneficiaria-aviso-items.hbs?raw';
+import '../views/styles/index.css';
 
 Handlebars.registerPartial('numberStepper', numberStepperSource);
 Handlebars.registerPartial('needTypeFields', needTypeFieldsSource);

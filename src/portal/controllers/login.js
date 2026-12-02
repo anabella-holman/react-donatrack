@@ -1,10 +1,10 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { renderGoogleButton } from './shared/google.js';
-import { hasRole, readSession, saveSession } from './shared/session.js';
-import { errorMessage } from './shared/ui.js';
-import loginTemplate from './templates/login.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { renderGoogleButton } from '../models/google.js';
+import { hasRole, readSession, saveSession } from '../models/session.js';
+import { errorMessage } from './ui.js';
+import loginTemplate from '../views/templates/login.hbs?raw';
+import '../views/styles/index.css';
 
 const staff = new URLSearchParams(location.search).get('staff') === 'true';
 const allowedRoles = staff

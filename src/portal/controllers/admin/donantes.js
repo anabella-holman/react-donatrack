@@ -1,10 +1,10 @@
 import Handlebars from 'handlebars';
-import { api } from '../shared/api.js';
-import { bindDonorFormControls, buildDonorPayload, validateDonorExtraFields } from '../shared/donante-form.js';
-import { errorMessage } from '../shared/ui.js';
-import donanteCamposSource from '../templates/donante-campos.hbs?raw';
-import adminDonorNewSource from '../templates/admin-donante-nuevo.hbs?raw';
-import adminDonorsListSource from '../templates/admin-donantes-lista.hbs?raw';
+import { api } from '../../models/api.js';
+import { bindDonorFormControls, buildDonorPayload, validateDonorExtraFields } from '../../models/donante-form.js';
+import { errorMessage } from '../ui.js';
+import donanteCamposSource from '../../views/templates/donante-campos.hbs?raw';
+import adminDonorNewSource from '../../views/templates/admin-donante-nuevo.hbs?raw';
+import adminDonorsListSource from '../../views/templates/admin-donantes-lista.hbs?raw';
 
 Handlebars.registerPartial('donanteCampos', donanteCamposSource);
 const renderAdminDonorNew = Handlebars.compile(adminDonorNewSource);

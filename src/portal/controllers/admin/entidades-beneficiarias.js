@@ -1,8 +1,8 @@
 import Handlebars from 'handlebars';
-import { api } from '../shared/api.js';
-import { formatEntityAddress } from '../shared/formatters.js';
-import { errorMessage } from '../shared/ui.js';
-import adminEntitiesSource from '../templates/admin-entidades-beneficiarias.hbs?raw';
+import { api } from '../../models/api.js';
+import { formatEntityAddress } from '../../models/formatters.js';
+import { errorMessage } from '../ui.js';
+import adminEntitiesSource from '../../views/templates/admin-entidades-beneficiarias.hbs?raw';
 
 const renderAdminEntities = Handlebars.compile(adminEntitiesSource);
 

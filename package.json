@@ -7,12 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint src/portal vite.config.ts",
-    "test": "node --test src/portal/shared/helpers.test.mjs",
+    "test": "node --test src/portal/models/helpers.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "axios": "^1.21.0",
-    "donatrack-portal": "file:",
     "handlebars": "^4.7.10",
     "leaflet": "^1.9.4"
   },

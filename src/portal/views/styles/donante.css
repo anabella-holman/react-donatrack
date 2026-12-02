@@ -1,0 +1,284 @@
+.metric-grid,
+.mission-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.metric-card,
+.dashboard-panel {
+  padding: 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: .9rem;
+  background: #fff;
+}
+
+.metric-card {
+  display: grid;
+  gap: .8rem;
+}
+
+.metric-card span {
+  color: var(--color-text-muted);
+  font-size: .9rem;
+}
+
+.metric-card strong {
+  color: var(--color-primary-dark);
+  font-size: 2rem;
+}
+
+.dashboard-panel h2 {
+  margin: 0 0 .6rem;
+  color: #1e293b;
+  font-size: 1.25rem;
+}
+
+.dashboard-panel h3 {
+  margin: .1rem 0;
+  font-size: 1rem;
+}
+
+.dashboard-panel>p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.ranking-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.filter-grid select,
+.form-section select {
+  min-height: 2.9rem;
+  padding: .55rem .7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: .5rem;
+  background: #fff;
+  font: inherit;
+}
+
+.donation-history,
+.alerts-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.donation-record {
+  scroll-margin-top: 1rem;
+}
+
+.donation-segment {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.segment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.event-timeline {
+  display: grid;
+  gap: .8rem;
+  margin: 1rem 0 0;
+  padding-left: 1.2rem;
+  color: #475569;
+}
+
+.event-timeline p {
+  margin: .3rem 0 0;
+}
+
+.empty-message {
+  padding: 1rem;
+  color: var(--color-text-muted);
+}
+
+.visibility-control {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #475569;
+  font-size: .9rem;
+}
+
+.visibility-control input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-primary);
+}
+
+.mission-list {
+  margin-top: 1rem;
+}
+
+.needs-history {
+  display: grid;
+  gap: .9rem;
+  margin-top: 2rem;
+}
+
+.needs-history h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1.3rem;
+}
+
+/* Donante: Mi actividad */
+.metric-grid {
+  margin-bottom: 2rem;
+}
+
+/* Donante: Mis donaciones */
+.donor-filter-grid {
+  margin-block: 16px;
+  padding-block: 16px;
+}
+
+.donor-filter-grid select {
+  height: 3rem;
+  min-height: 3rem;
+}
+
+.donation-history {
+  gap: 1.5rem;
+}
+
+.donation-record-card {
+  border-radius: 13px;
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+.donation-record-date {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.donation-record .donation-segment {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+
+.donation-record .event-timeline {
+  display: grid;
+  gap: 0.65rem;
+}
+
+/* Donante: Misiones e insignias + Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #334155;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.18s ease;
+}
+
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 22%);
+  transition: transform 0.18s ease;
+}
+
+.toggle-switch input:checked + .toggle-track {
+  background: var(--color-primary);
+}
+
+.toggle-switch input:checked + .toggle-track::after {
+  transform: translateX(1.2rem);
+}
+
+.toggle-switch input:focus-visible + .toggle-track {
+  outline: 3px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+.toggle-switch input:disabled + .toggle-track {
+  opacity: 0.55;
+}
+
+.mission-profile-card,
+.mission-card {
+  border-radius: 13px;
+}
+
+.mission-list {
+  margin-top: 1.5rem;
+  gap: 1.25rem;
+}
+
+.mission-card {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.mission-card.is-completed {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.mission-goal {
+  margin-top: auto;
+  font-weight: 600;
+  color: #334155;
+}
+
+.mission-skeleton-hero,
+.mission-skeleton-card,
+.route-skeleton-card {
+  display: grid;
+  gap: 0.85rem;
+  border-radius: 13px;
+}
+
+.skeleton-switch-placeholder {
+  width: 12rem;
+  height: 1.65rem;
+  border-radius: 999px;
+}

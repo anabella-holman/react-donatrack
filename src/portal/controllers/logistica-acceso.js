@@ -1,8 +1,8 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { errorMessage } from './shared/ui.js';
-import template from './templates/logistica-activacion.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { errorMessage } from './ui.js';
+import template from '../views/templates/logistica-activacion.hbs?raw';
+import '../views/styles/index.css';
 
 document.querySelector('#app').innerHTML = Handlebars.compile(template)();
 

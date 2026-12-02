@@ -1,11 +1,11 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { extractGoogleEmail } from './shared/google.js';
-import { saveSession } from './shared/session.js';
-import { bindTwoStepWizard } from './shared/ui.js';
-import accountStepSource from './templates/account-step.hbs?raw';
-import templateSource from './templates/registro-entidad.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { extractGoogleEmail } from '../models/google.js';
+import { saveSession } from '../models/session.js';
+import { bindTwoStepWizard } from './ui.js';
+import accountStepSource from '../views/templates/account-step.hbs?raw';
+import templateSource from '../views/templates/registro-entidad.hbs?raw';
+import '../views/styles/index.css';
 
 Handlebars.registerPartial('accountStep', accountStepSource);
 document.querySelector('#app').innerHTML = Handlebars.compile(templateSource)({});

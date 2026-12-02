@@ -1,15 +1,15 @@
 import Handlebars from 'handlebars';
-import { api } from '../shared/api.js';
-import { statusMeta } from '../shared/formatters.js';
-import { bindSteppers } from '../shared/stepper.js';
-import { bindOptionGroup, errorMessage } from '../shared/ui.js';
-import donationsSource from '../templates/admin-donations.hbs?raw';
-import donationRowSource from '../templates/admin-donation-row.hbs?raw';
-import donationSkeletonSource from '../templates/admin-donation-skeleton.hbs?raw';
-import matchmakingResultsSource from '../templates/admin-matchmaking-results.hbs?raw';
-import formSource from '../templates/admin-donation-form.hbs?raw';
-import itemSource from '../templates/donation-item.hbs?raw';
-import numberStepperSource from '../templates/number-stepper.hbs?raw';
+import { api } from '../../models/api.js';
+import { statusMeta } from '../../models/formatters.js';
+import { bindSteppers } from '../stepper.js';
+import { bindOptionGroup, errorMessage } from '../ui.js';
+import donationsSource from '../../views/templates/admin-donations.hbs?raw';
+import donationRowSource from '../../views/templates/admin-donation-row.hbs?raw';
+import donationSkeletonSource from '../../views/templates/admin-donation-skeleton.hbs?raw';
+import matchmakingResultsSource from '../../views/templates/admin-matchmaking-results.hbs?raw';
+import formSource from '../../views/templates/admin-donation-form.hbs?raw';
+import itemSource from '../../views/templates/donation-item.hbs?raw';
+import numberStepperSource from '../../views/templates/number-stepper.hbs?raw';
 
 Handlebars.registerPartial('adminDonationRow', donationRowSource);
 Handlebars.registerPartial('adminDonationSkeleton', donationSkeletonSource);

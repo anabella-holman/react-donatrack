@@ -1,13 +1,13 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { extractGoogleEmail } from './shared/google.js';
-import { saveSession } from './shared/session.js';
-import { bindDonorFormControls, buildDonorPayload, validateDonorExtraFields } from './shared/donante-form.js';
-import { bindTwoStepWizard } from './shared/ui.js';
-import donanteCamposSource from './templates/donante-campos.hbs?raw';
-import accountStepSource from './templates/account-step.hbs?raw';
-import templateSource from './templates/registro-donante.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { extractGoogleEmail } from '../models/google.js';
+import { saveSession } from '../models/session.js';
+import { bindDonorFormControls, buildDonorPayload, validateDonorExtraFields } from '../models/donante-form.js';
+import { bindTwoStepWizard } from './ui.js';
+import donanteCamposSource from '../views/templates/donante-campos.hbs?raw';
+import accountStepSource from '../views/templates/account-step.hbs?raw';
+import templateSource from '../views/templates/registro-donante.hbs?raw';
+import '../views/styles/index.css';
 
 Handlebars.registerPartial('donanteCampos', donanteCamposSource);
 Handlebars.registerPartial('accountStep', accountStepSource);

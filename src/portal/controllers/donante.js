@@ -1,14 +1,14 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { statusMeta } from './shared/formatters.js';
-import { readSession } from './shared/session.js';
-import { bindDashboardShell } from './shared/ui.js';
-import shellSource from './templates/donante-shell.hbs?raw';
-import activitySource from './templates/donante-actividad.hbs?raw';
-import donationsSource from './templates/donante-donaciones.hbs?raw';
-import missionsSource from './templates/donante-misiones.hbs?raw';
-import alertsSource from './templates/donante-avisos.hbs?raw';
-import './styles.css';
+import { api } from '../models/api.js';
+import { statusMeta } from '../models/formatters.js';
+import { readSession } from '../models/session.js';
+import { bindDashboardShell } from './ui.js';
+import shellSource from '../views/templates/donante-shell.hbs?raw';
+import activitySource from '../views/templates/donante-actividad.hbs?raw';
+import donationsSource from '../views/templates/donante-donaciones.hbs?raw';
+import missionsSource from '../views/templates/donante-misiones.hbs?raw';
+import alertsSource from '../views/templates/donante-avisos.hbs?raw';
+import '../views/styles/index.css';
 
 const session = readSession();
 if (!session || session.user.role !== 'DONANTE') {

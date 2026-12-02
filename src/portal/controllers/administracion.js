@@ -1,12 +1,12 @@
 import Handlebars from 'handlebars';
-import { api } from './shared/api.js';
-import { hasRole, readSession } from './shared/session.js';
-import { bindDashboardShell, errorMessage, escapeHtml } from './shared/ui.js';
+import { api } from '../models/api.js';
+import { hasRole, readSession } from '../models/session.js';
+import { bindDashboardShell, errorMessage, escapeHtml } from './ui.js';
 import { bindEditForm, bindNewForm, donationFormPage, loadDonationsData, renderDonationsSkeleton, setupMatchmakingModal } from './admin/donaciones.js';
 import { bindDonors, mountAdminDonorNewForm, renderAdminDonorNewSkeleton, renderDonorsResourcePage } from './admin/donantes.js';
 import { loadEntitiesData, renderEntitiesSkeleton } from './admin/entidades-beneficiarias.js';
-import shellSource from './templates/admin-shell.hbs?raw';
-import './styles.css';
+import shellSource from '../views/templates/admin-shell.hbs?raw';
+import '../views/styles/index.css';
 
 const renderShell = Handlebars.compile(shellSource);
 const session = readSession();
