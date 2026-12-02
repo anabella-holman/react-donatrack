@@ -1,0 +1,29 @@
+<div class="donations-grid-row skeleton-row" role="row" aria-hidden="true"{{#if id}} data-donation-row="{{id}}"{{/if}}>
+  <div class="cell col-desc" role="cell">
+    <div class="skeleton-box skeleton-text {{descWidthClass}}"></div>
+  </div>
+  <div class="cell col-items" role="cell">
+    <div class="skeleton-segments">
+      <div class="skeleton-segment-block">
+        <div class="skeleton-box skeleton-title {{itemTitleWidthClass}}"></div>
+        <div class="skeleton-box skeleton-sub {{itemSubWidthClass}}"></div>
+      </div>
+      <div class="skeleton-segment-block">
+        <div class="skeleton-box skeleton-title skeleton-w-50"></div>
+        <div class="skeleton-box skeleton-sub skeleton-w-70"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cell col-donante" role="cell">
+    <div class="skeleton-box skeleton-text {{donanteWidthClass}}"></div>
+  </div>
+  <div class="cell col-dest" role="cell">
+    <div class="skeleton-box skeleton-text {{destWidthClass}}"></div>
+  </div>
+  <div class="cell col-actions" role="cell">
+    <div class="skeleton-actions">
+      <div class="skeleton-box skeleton-circle"></div>
+      <div class="skeleton-box skeleton-circle"></div>
+    </div>
+  </div>
+</div>

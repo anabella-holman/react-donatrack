@@ -1,0 +1,57 @@
+<header class="page-heading"><div><h1>Necesidades de mi entidad</h1><p>Registrá los bienes que necesitan. Las recurrentes se renuevan automáticamente cada período.</p></div><button class="button button-outline" type="button" data-refresh>Actualizar</button></header>
+<section class="dashboard-panel" aria-labelledby="cargar-necesidad-title">
+  <h2 id="cargar-necesidad-title">Cargar necesidad</h2>
+  <form id="need-form" class="form-stack">
+    <label class="field autocomplete-field">
+      <span>Subcategoría del bien</span>
+      <input id="need-subcategory" name="subCategoriaNombre" autocomplete="off" placeholder="Ej. Leche larga vida" required />
+      <div id="need-subcategory-results" class="search-results autocomplete-results" role="listbox" hidden></div>
+    </label>
+    {{> numberStepper
+      id="need-cantidad"
+      name="cantidad"
+      label="Cantidad solicitada"
+      min="1"
+      value=cantidad
+      required=true
+      decrementLabel="Disminuir cantidad solicitada"
+      incrementLabel="Aumentar cantidad solicitada"
+    }}
+    <div class="need-type-tabs">
+      <input type="hidden" name="tipoNecesidad" value="{{tipoNecesidad}}" />
+      <div class="need-tabs" role="tablist" aria-label="Tipo de necesidad">
+        <button
+          id="tab-extraordinaria"
+          class="need-tab"
+          type="button"
+          role="tab"
+          aria-selected="{{#if isRecurring}}false{{else}}true{{/if}}"
+          aria-controls="need-type-panel"
+          tabindex="{{#if isRecurring}}-1{{else}}0{{/if}}"
+          data-need-type="EXTRAORDINARIA"
+        >Extraordinaria</button>
+        <button
+          id="tab-recurrente"
+          class="need-tab"
+          type="button"
+          role="tab"
+          aria-selected="{{#if isRecurring}}true{{else}}false{{/if}}"
+          aria-controls="need-type-panel"
+          tabindex="{{#if isRecurring}}0{{else}}-1{{/if}}"
+          data-need-type="RECURRENTE"
+        >Ordinaria</button>
+      </div>
+      <div
+        id="need-type-panel"
+        class="need-tab-panel"
+        role="tabpanel"
+        aria-labelledby="{{#if isRecurring}}tab-recurrente{{else}}tab-extraordinaria{{/if}}"
+      >
+        {{> needTypeFields}}
+      </div>
+    </div>
+    <p id="need-error" class="form-error" role="alert" hidden></p>
+    <button class="button button-primary" type="submit">Guardar necesidad</button>
+  </form>
+</section>
+<section class="needs-history" aria-labelledby="historial-necesidades-title"><h2 id="historial-necesidades-title">Historial de necesidades</h2><div id="needs-list" class="alerts-list" aria-live="polite"><p role="status">Cargando necesidades…</p></div></section>

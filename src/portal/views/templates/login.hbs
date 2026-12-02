@@ -1,0 +1,32 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="login-title">
+    <a class="brand auth-brand" href="/portal/">
+      <img src="/donatrack.jpeg" alt="" width="36" height="36" />
+      <span>DonaTrack</span>
+    </a>
+    <h1 id="login-title">{{heading}}</h1>
+    <p class="auth-intro">{{description}}</p>
+
+    <form id="login-form" class="form-stack" aria-label="Formulario de inicio de sesión">
+      <label class="field" for="email">
+        <span>Correo electrónico</span>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+      </label>
+      <label class="field" for="password">
+        <span>Contraseña</span>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button class="button button-primary submit-button" type="submit">Iniciar sesión</button>
+    </form>
+
+    <div class="auth-divider" role="separator"><span>o continúa con</span></div>
+    <div id="google-login" class="google-login" aria-label="Ingresar con Google"></div>
+    <p id="google-error" class="form-error" role="alert" hidden></p>
+    {{#if staff}}<p class="auth-register">¿Te autorizaron para Logística? <a href="/portal/registro-logistica.html">Activá tu cuenta</a></p>{{/if}}
+    {{#unless staff}}
+    <p class="auth-register">¿No tenés cuenta? <a href="/portal/registro-donante.html">Registrate como donante</a> · <a href="/portal/registro-entidad.html">Registrar mi entidad</a></p>
+    {{/unless}}
+    <a class="back-link" href="/portal/">Volver al inicio</a>
+  </section>
+</main>

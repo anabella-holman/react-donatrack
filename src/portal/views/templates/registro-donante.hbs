@@ -1,0 +1,46 @@
+<main class="registration-page">
+  <div class="container registration-container">
+    <header class="registration-header">
+      <a class="brand" href="/portal/"><img src="/donatrack.jpeg" alt="" width="36" height="36" /><span>DonaTrack</span></a>
+      <a href="/portal/login.html">Ya tengo cuenta</a>
+    </header>
+    <section class="registration-card" aria-labelledby="registration-title">
+      <h1 id="registration-title">Registro de donante</h1>
+      <p class="auth-intro">Completá tus datos y luego elegí cómo crear tu acceso.</p>
+
+      <ol class="wizard-steps" aria-label="Pasos del registro">
+        <li class="wizard-step" data-step-indicator="1" aria-current="step">
+          <span class="wizard-step-num">1</span>
+          <span>Tus datos</span>
+        </li>
+        <li class="wizard-step" data-step-indicator="2">
+          <span class="wizard-step-num">2</span>
+          <span>Tu cuenta</span>
+        </li>
+      </ol>
+
+      <form id="donante-form" class="registration-form" aria-label="Formulario de registro de donante" novalidate>
+        <div id="donante-step-1" class="wizard-pane">
+          {{> donanteCampos
+            typeSectionTitle="1. Tipo de donante"
+            contactSectionTitle="2. Contacto y domicilio"
+            humanLabel="Persona física"
+            legalLabel="Persona jurídica"
+            includeEmail=false
+          }}
+          <p id="step-1-error" class="form-error" role="alert" hidden></p>
+          <button id="continue-registration" class="button button-primary submit-button" type="button">Continuar</button>
+        </div>
+
+        <div id="donante-step-2" class="wizard-pane" hidden>
+          {{> accountStep
+            hint="Ingresá un correo y contraseña para crear tu cuenta, o accedé directamente con Google."
+            emailLabel="Correo electrónico *"
+            emailPlaceholder="donante@ejemplo.com"
+          }}
+        </div>
+      </form>
+      <p class="field-hint registration-note">Solo se crean cuentas con rol de donante.</p>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,39 @@
+<div class="dashboard-layout logistics-layout">
+  <header class="dashboard-mobile-header">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="logistics-nav"><span aria-hidden="true">☰</span> Menú</button>
+    <a class="brand" href="/portal/logistica-panel.html">DonaTrack</a>
+  </header>
+  <aside id="logistics-nav" class="dashboard-sidebar" aria-label="Panel lateral de logística">
+    <a class="brand dashboard-brand" href="/portal/logistica-panel.html"><span class="brand-mark" aria-hidden="true">D</span><span>DonaTrack<small>Operaciones logísticas</small></span></a>
+    <div class="profile-summary">
+      <strong>{{user.name}}</strong>
+      <span>{{user.email}}</span>
+      <span class="role-badge role-badge-logistica">{{user.role}}</span>
+    </div>
+    <nav class="dashboard-nav" aria-label="Navegación de logística">
+      <a class="{{#if active.recorridos}}is-active{{/if}}"{{#if active.recorridos}} aria-current="page"{{/if}} href="/portal/logistica-panel.html?seccion=recorridos" data-logistics-section="recorridos">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>
+        <span>Recorridos actuales</span>
+      </a>
+      <a class="{{#if active.historial}}is-active{{/if}}"{{#if active.historial}} aria-current="page"{{/if}} href="/portal/logistica-panel.html?seccion=historial" data-logistics-section="historial">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>
+        <span>Historial de recorridos</span>
+      </a>
+      <a class="{{#if active.choferes}}is-active{{/if}}"{{#if active.choferes}} aria-current="page"{{/if}} href="/portal/logistica-panel.html?seccion=choferes" data-logistics-section="choferes">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+        <span>Choferes</span>
+      </a>
+      <a class="{{#if active.camiones}}is-active{{/if}}"{{#if active.camiones}} aria-current="page"{{/if}} href="/portal/logistica-panel.html?seccion=camiones" data-logistics-section="camiones">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3" /><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5" /><path d="M14 17h1" /><circle cx="7.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></svg>
+        <span>Camiones</span>
+      </a>
+    </nav>
+    <button class="logout-button" type="button" data-logout>
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+      <span>Cerrar sesión</span>
+    </button>
+  </aside>
+  <main id="panel" class="dashboard-main">
+    <div id="logistics-view-root" class="dashboard-content logistics-content" aria-live="polite"></div>
+  </main>
+</div>

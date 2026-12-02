@@ -1,0 +1,48 @@
+{{#if loading}}
+<div class="matchmaking-skeleton-list" aria-hidden="true">
+  <div class="matchmaking-skeleton-card">
+    <div class="matchmaking-skeleton-info">
+      <div class="skeleton-box skeleton-title skeleton-w-65"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+    </div>
+    <div class="skeleton-box skeleton-action-btn"></div>
+  </div>
+  <div class="matchmaking-skeleton-card">
+    <div class="matchmaking-skeleton-info">
+      <div class="skeleton-box skeleton-title skeleton-w-75"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-55"></div>
+    </div>
+    <div class="skeleton-box skeleton-action-btn"></div>
+  </div>
+  <div class="matchmaking-skeleton-card">
+    <div class="matchmaking-skeleton-info">
+      <div class="skeleton-box skeleton-title skeleton-w-60"></div>
+      <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+    </div>
+    <div class="skeleton-box skeleton-action-btn"></div>
+  </div>
+</div>
+{{else if error}}
+<div class="matchmaking-feedback" role="alert">
+  <p>{{error}}</p>
+  <button class="button button-outline" type="button" data-retry-matchmaking>Reintentar</button>
+</div>
+{{else if candidates.length}}
+<p class="matchmaking-results-heading">{{heading}}</p>
+<ul class="matchmaking-candidate-list">
+  {{#each candidates}}
+  <li class="matchmaking-candidate-item">
+    <div class="matchmaking-candidate-info">
+      <strong>{{razonSocial}}</strong>
+      <span>{{needsLabel}}</span>
+    </div>
+    <button class="button button-primary matchmaking-assign-btn" type="button"
+      data-assign-entidad-beneficiaria="{{id}}" aria-label="Asignar a {{razonSocial}}">Asignar</button>
+  </li>
+  {{/each}}
+</ul>
+{{else}}
+  <div class="matchmaking-feedback">
+    <p>Sin coincidencias. Ninguna entidad beneficiaria necesita {{productName}}</p>
+  </div>
+{{/if}}

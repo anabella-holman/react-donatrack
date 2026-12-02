@@ -1,0 +1,29 @@
+<div class="field">
+  <label class="field-label" for="{{id}}">{{label}}</label>
+  <div class="number-stepper" data-stepper>
+    <button
+      class="stepper-button"
+      type="button"
+      data-stepper-action="decrement"
+      aria-label="{{decrementLabel}}"
+    >−</button>
+    <input
+      id="{{id}}"
+      class="stepper-input"
+      name="{{name}}"
+      type="number"
+      inputmode="numeric"
+      min="{{min}}"
+      {{#if max}}max="{{max}}"{{/if}}
+      step="1"
+      value="{{value}}"
+      {{#if required}}required{{/if}}
+    />
+    <button
+      class="stepper-button"
+      type="button"
+      data-stepper-action="increment"
+      aria-label="{{incrementLabel}}"
+    >+</button>
+  </div>
+</div>

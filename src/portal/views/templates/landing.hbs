@@ -1,0 +1,81 @@
+{{> header}}
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-content">
+      <h1 id="hero-title">Cada donación cuenta.<br />Cada entrega se rastrea.</h1>
+      <p>DonaTrack conecta personas donantes con entidades beneficiarias y da transparencia a todo el proceso.</p>
+      <div class="hero-actions">
+        <a class="button button-primary button-large" href="/portal/registro-donante.html">Quiero donar</a>
+        <a class="button button-outline button-large" href="/portal/registro-entidad.html">Soy entidad beneficiaria</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="como-funciona" aria-labelledby="como-funciona-title">
+    <div class="section-heading">
+      <h2 id="como-funciona-title">¿Cómo funciona DonaTrack?</h2>
+      <p>Un proceso simple y transparente de principio a fin</p>
+    </div>
+    <div class="journey">
+      <svg class="journey-road" viewBox="0 0 1000 1600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="road-shadow" d="M 500 0 C 500 90, 290 70, 290 180 C 290 310, 710 350, 710 480 C 710 610, 290 670, 290 800 C 290 930, 710 990, 710 1120 C 710 1250, 290 1300, 290 1420 C 290 1510, 500 1500, 500 1580" />
+        <path class="road-line" d="M 500 0 C 500 90, 290 70, 290 180 C 290 310, 710 350, 710 480 C 710 610, 290 670, 290 800 C 290 930, 710 990, 710 1120 C 710 1250, 290 1300, 290 1420 C 290 1510, 500 1500, 500 1580" />
+        <path class="road-center" d="M 500 0 C 500 90, 290 70, 290 180 C 290 310, 710 350, 710 480 C 710 610, 290 670, 290 800 C 290 930, 710 990, 710 1120 C 710 1250, 290 1300, 290 1420 C 290 1510, 500 1500, 500 1580" />
+      </svg>
+      <ol class="journey-steps">
+        <li class="journey-step journey-step-one"><article class="step-card">
+          <span class="step-icon" aria-hidden="true">📦</span><p class="step-number">Paso 1</p>
+          <h3>Donás en el depósito</h3><p>Acercate con tus bienes. Un administrador registra la donación y el sistema la segmenta automáticamente.</p>
+        </article></li>
+        <li class="journey-step journey-step-two"><article class="step-card">
+          <span class="step-icon" aria-hidden="true">🤝</span><p class="step-number">Paso 2</p>
+          <h3>La asignamos a quien la necesita</h3><p>Vinculamos cada donación con la entidad beneficiaria que más la necesita, según sus necesidades registradas.</p>
+        </article></li>
+        <li class="journey-step journey-step-three"><article class="step-card">
+          <span class="step-icon" aria-hidden="true">🔔</span><p class="step-number">Paso 3</p>
+          <h3>Seguís su recorrido</h3><p>Recibís avisos cuando tu donación es asignada, enviada y entregada. Podés seguir cada etapa.</p>
+        </article></li>
+        <li class="journey-step journey-step-four"><article class="step-card">
+          <span class="step-icon" aria-hidden="true">📋</span><p class="step-number">Paso 4</p>
+          <h3>Las entidades piden lo que necesitan</h3><p>Comedores, escuelas y hogares registran necesidades concretas para recibir lo que realmente necesitan.</p>
+        </article></li>
+        <li class="journey-step journey-step-five"><article class="step-card">
+          <span class="step-icon" aria-hidden="true">🏆</span><p class="step-number">Paso 5</p>
+          <h3>Donar tiene recompensas</h3><p>Completá misiones, ganá insignias y subí de categoría mientras ayudás a tu comunidad.</p>
+        </article></li>
+      </ol>
+      <div class="journey-truck" aria-hidden="true">🚚</div>
+      <div class="journey-destination"><span class="journey-home" aria-hidden="true">🏠</span><strong>Entidad beneficiaria</strong></div>
+    </div>
+  </section>
+
+  <section class="section section-muted" id="donaciones" aria-labelledby="donaciones-title">
+    <div class="container">
+      <div class="section-heading">
+        <h2 id="donaciones-title">Donaciones del último mes</h2>
+        <p>Entregas reales gestionadas por DonaTrack en los últimos 30 días</p>
+      </div>
+      <div id="donations" class="donations-grid" aria-live="polite" aria-busy="true">
+        <p class="status-message">Cargando donaciones…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="mapa" aria-labelledby="mapa-title">
+    <div class="section-heading">
+      <h2 id="mapa-title">Mapa de entregas realizadas</h2>
+      <p>Tocá cada marcador para ver los detalles de la donación entregada</p>
+    </div>
+    <div id="deliveries-map" class="deliveries-map" role="region" aria-label="Mapa de donaciones entregadas"></div>
+    <p id="map-caption" class="map-caption" aria-live="polite">Cargando el mapa de entregas…</p>
+  </section>
+
+  <section class="closing-cta" aria-labelledby="closing-cta-title">
+    <div class="container closing-content">
+      <h2 id="closing-cta-title">¿Listo para hacer la diferencia?</h2>
+      <p>Unite a DonaTrack y ayudá a que cada donación llegue a quien más la necesita.</p>
+      <a class="button button-light button-large" href="/portal/registro-donante.html">Crear mi cuenta</a>
+    </div>
+  </section>
+</main>
+{{> footer}}

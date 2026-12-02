@@ -1,0 +1,132 @@
+<section class="form-section donation-item donation-card-block" data-item="{{id}}" aria-label="Bien {{number}}">
+  <div class="donation-item-header">
+    <h3 class="donation-item-title" data-item-title>Bien {{number}}</h3>
+    <button
+      class="icon-circle-btn icon-circle-delete"
+      type="button"
+      data-remove-item
+      aria-label="Quitar bien {{number}}"
+      title="Quitar bien"
+    >
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 6h18" />
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="form-grid">
+    <label class="field">
+      <span>Nombre *</span>
+      <input name="bien-{{id}}-nombre" placeholder="Ej. Paquetes de arroz" required />
+    </label>
+    <label class="field">
+      <span>Descripción del bien *</span>
+      <input name="bien-{{id}}-descripcion" placeholder="Ej. Paquetes cerrados de 1 kg" required />
+    </label>
+    <label class="field">
+      <span>Categoría *</span>
+      <select name="bien-{{id}}-categoria" required>
+        <option value="" disabled selected>Elegí una categoría</option>
+        <option value="ALIMENTOS">Alimentos</option>
+        <option value="MOBILIARIO">Mobiliario</option>
+        <option value="VESTIMENTA">Vestimenta</option>
+        <option value="HIGIENE">Higiene</option>
+      </select>
+    </label>
+    <label class="field autocomplete-field">
+      <span>Subcategoría *</span>
+      <input
+        id="bien-{{id}}-subcategoria"
+        name="bien-{{id}}-subcategoria"
+        autocomplete="off"
+        placeholder="Ej. Leche larga vida"
+        data-subcategory-input
+        required
+      />
+      <div
+        id="bien-{{id}}-subcategoria-results"
+        class="search-results autocomplete-results"
+        role="listbox"
+        data-subcategory-results
+        hidden
+      ></div>
+    </label>
+
+    {{> numberStepper
+      id=cantidadId
+      name=cantidadName
+      label="Cantidad *"
+      min="1"
+      max="10000"
+      value="1"
+      required=true
+      decrementLabel="Disminuir cantidad"
+      incrementLabel="Aumentar cantidad"
+    }}
+
+    <div class="field">
+      <span class="field-label" id="unit-label-{{id}}">Unidad de medida *</span>
+      <input type="hidden" name="bien-{{id}}-unidad" value="UNIDADES" data-unit-input />
+      <div class="unit-selector-row">
+        <div class="unit-circle-group" role="radiogroup" aria-labelledby="unit-label-{{id}}">
+          <button class="unit-circle-btn" type="button" role="radio" aria-checked="true" tabindex="0" data-unit-value="UNIDADES" data-unit-text="Unidades" title="Unidades" aria-label="Unidades">U</button>
+          <button class="unit-circle-btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-unit-value="KG" data-unit-text="Kilogramos" title="Kilogramos" aria-label="Kilogramos">Kg</button>
+          <button class="unit-circle-btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-unit-value="METROS" data-unit-text="Metros" title="Metros" aria-label="Metros">Mt</button>
+          <button class="unit-circle-btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-unit-value="LITROS" data-unit-text="Litros" title="Litros" aria-label="Litros">L</button>
+        </div>
+        <span class="unit-selected-label" data-unit-label aria-live="polite">Unidades</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="type-label-{{id}}">Tipo de bien *</span>
+      <input type="hidden" name="bien-{{id}}-tipo" value="DURADERO" data-type-input />
+      <div class="need-tabs donation-inline-tabs" role="tablist" aria-labelledby="type-label-{{id}}">
+        <button
+          id="tab-duradero-{{id}}"
+          class="need-tab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-tipo-{{id}}"
+          tabindex="0"
+          data-good-type="DURADERO"
+        >Duradero</button>
+        <button
+          id="tab-perecedero-{{id}}"
+          class="need-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-tipo-{{id}}"
+          tabindex="-1"
+          data-good-type="PERECEDERO"
+        >Perecedero</button>
+      </div>
+    </div>
+
+    <div id="panel-tipo-{{id}}" class="donation-type-slot" role="tabpanel" aria-labelledby="tab-duradero-{{id}}">
+      <div class="field" data-durable>
+        <span class="field-label" id="condition-label-{{id}}">Condición *</span>
+        <input type="hidden" name="bien-{{id}}-estado" value="NUEVO" data-condition-input />
+        <div class="need-tabs donation-inline-tabs" role="radiogroup" aria-labelledby="condition-label-{{id}}">
+          <button class="need-tab" type="button" role="radio" aria-checked="true" tabindex="0" data-condition-value="NUEVO">Nuevo</button>
+          <button class="need-tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-condition-value="USADO">Usado</button>
+        </div>
+      </div>
+      <label class="field" data-perishable hidden>
+        <span>Fecha de vencimiento *</span>
+        <input name="bien-{{id}}-vencimiento" type="date" />
+      </label>
+    </div>
+  </div>
+
+  <label class="field donation-photo-field">
+    <span>Enlace a la foto (opcional)</span>
+    <input name="bien-{{id}}-foto" type="url" placeholder="https://…" />
+  </label>
+</section>

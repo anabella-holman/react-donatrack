@@ -1,0 +1,232 @@
+import Handlebars from 'handlebars';
+import { api } from '../models/api.js';
+import { readSession } from '../models/session.js';
+import { addSubcategoryToCache, prefetchSubcategories, seedSubcategories } from '../models/subcategorias.js';
+import { bindSteppers } from './stepper.js';
+import { bindSubcategoryAutocomplete } from './autocomplete.js';
+import { bindDashboardShell, bindOptionGroup } from './ui.js';
+import shellSource from '../views/templates/entidad-beneficiaria-shell.hbs?raw';
+import needsSource from '../views/templates/entidad-beneficiaria-necesidades.hbs?raw';
+import needTypeFieldsSource from '../views/templates/entidad-beneficiaria-necesidad-campos.hbs?raw';
+import numberStepperSource from '../views/templates/number-stepper.hbs?raw';
+import alertsSource from '../views/templates/entidad-beneficiaria-avisos.hbs?raw';
+import alertItemsSource from '../views/templates/entidad-beneficiaria-aviso-items.hbs?raw';
+import '../views/styles/index.css';
+
+Handlebars.registerPartial('numberStepper', numberStepperSource);
+Handlebars.registerPartial('needTypeFields', needTypeFieldsSource);
+const renderShell = Handlebars.compile(shellSource);
+const renderNeeds = Handlebars.compile(needsSource);
+const renderAlerts = Handlebars.compile(alertsSource);
+const renderAlertItems = Handlebars.compile(alertItemsSource);
+const renderNeedTypeFields = Handlebars.compile(needTypeFieldsSource);
+const renderNeedsHistory = Handlebars.compile(
+  '{{#each needs}}<article class="dashboard-panel"><div class="segment-heading"><div><h3>{{subCategoriaNombre}}</h3><p>{{cantidadCubierta}} de {{cantidadSolicitada}} cubiertas · {{frequency}}</p></div><span class="status-badge {{#unless activa}}status-muted{{/unless}}">{{status}}</span></div></article>{{/each}}',
+);
+
+const DEFAULT_QUANTITY = 1;
+const DEFAULT_RECURRENCE_DAYS = 7;
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+const session = readSession();
+if (!session || session.user.role !== 'ENTIDAD_BENEFICIARIA') {
+  const returnTo = `${location.pathname}${location.search}${location.hash}`;
+  location.replace(`/portal/login.html?returnTo=${encodeURIComponent(returnTo)}`);
+} else {
+  render();
+}
+
+function render() {
+  const alertsPage = location.pathname.endsWith('/entidad-avisos.html');
+  const templateData = alertsPage ? {} : {
+    cantidad: DEFAULT_QUANTITY,
+    tipoNecesidad: 'RECURRENTE',
+    isRecurring: true,
+    minDate: todayIso(),
+    fechaLimite: '',
+    diasRecurrencia: DEFAULT_RECURRENCE_DAYS,
+    causa: '',
+  };
+  document.querySelector('#app').innerHTML = renderShell({
+    user: { name: session.user.name || 'Usuario', email: session.user.email || '' },
+    active: { needs: !alertsPage, alerts: alertsPage },
+    content: alertsPage ? renderAlerts({}) : renderNeeds(templateData),
+  });
+  bindDashboardShell({ onRefresh: alertsPage ? loadAlerts : loadNeeds });
+  if (alertsPage) loadAlerts();
+  else { bindForm(); loadNeeds(); }
+}
+
+async function loadAlerts() {
+  const container = document.querySelector('#entidad-beneficiaria-alerts');
+  container.innerHTML = '<p role="status">Cargando avisos…</p>';
+  try {
+    const [{ data: alerts }, { data: donations }] = await Promise.all([
+      api.get('/entidades/me/avisos'), api.get('/entidades/me/donaciones'),
+    ]);
+    seedSubcategories('ENTIDAD_BENEFICIARIA', { donacionesEntidadBeneficiaria: donations });
+    const items = (Array.isArray(alerts) ? alerts : []).map((alert) => {
+      const sid = String(alert.segmentoId ?? '');
+      const donation = (Array.isArray(donations) ? donations : []).find((d) => d.segmentos?.some((s) => String(s.id) === sid));
+      const segment = donation?.segmentos?.find((s) => String(s.id) === sid);
+      return {
+        ...alert,
+        donationId: donation?.id,
+        segmentId: sid,
+        fechaLabel: alert.fecha ? new Date(alert.fecha).toLocaleString('es-AR') : '',
+        donationDescription: donation?.descripcion || 'Donación recibida',
+        donante: donation?.donante || 'Donante',
+        itemDescription: [segment?.subcategoria, segment?.categoria].filter(Boolean).join(' · '),
+        quantity: segment ? `${segment.cantidad} ${segment.unidad || 'unidades'}` : '',
+        state: segment?.estado?.replaceAll('_', ' ') || '',
+        canConfirm: segment?.puedeConfirmarRecepcion && segment.estado === 'EN_TRASLADO',
+        confirmed: segment?.estado === 'ENTREGADA',
+        hasDelivery: Boolean(donation && segment),
+      };
+    });
+    container.innerHTML = renderAlertItems({ alerts: items });
+    container.querySelectorAll('[data-confirm-reception]').forEach((button) => button.addEventListener('click', () => confirmReception(button)));
+  } catch {
+    container.innerHTML = '<p class="form-error" role="alert">No se pudieron cargar tus avisos. <button class="button button-quiet" data-retry>Reintentar</button></p>';
+    container.querySelector('[data-retry]').addEventListener('click', loadAlerts);
+  }
+}
+
+async function confirmReception(button) {
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Confirmando…';
+  try {
+    await api.post(`/entidades/me/donaciones/${button.dataset.donationId}/segmentos/${button.dataset.segmentId}/recepcion`, new FormData(), { headers: { 'Content-Type': 'multipart/form-data' } });
+    await loadAlerts();
+    const feedback = document.querySelector('#alerts-feedback');
+    if (feedback) { feedback.textContent = 'Recepción confirmada. Se notificó al donante.'; feedback.hidden = false; }
+  } catch {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    const feedback = document.querySelector('#alerts-feedback');
+    if (feedback) { feedback.textContent = 'No se pudo confirmar la recepción. Actualizá e intentá de nuevo.'; feedback.hidden = false; }
+  }
+}
+
+function bindForm() {
+  const form = document.querySelector('#need-form');
+  const typeInput = form.elements.tipoNecesidad;
+  const tabs = [...form.querySelectorAll('[role="tab"][data-need-type]')];
+  const panel = document.querySelector('#need-type-panel');
+  const createDraft = () => ({
+    RECURRENTE: { fechaLimite: '', diasRecurrencia: DEFAULT_RECURRENCE_DAYS },
+    EXTRAORDINARIA: { fechaLimite: '', causa: '' },
+  });
+  let draft = createDraft();
+
+  const saveCurrentDraft = () => {
+    const currentType = typeInput.value;
+    const deadlineInput = panel.querySelector('[name="fechaLimite"]');
+    if (deadlineInput) draft[currentType].fechaLimite = deadlineInput.value;
+    if (currentType === 'RECURRENTE') {
+      const daysInput = panel.querySelector('[name="diasRecurrencia"]');
+      if (daysInput) draft.RECURRENTE.diasRecurrencia = daysInput.value;
+    } else {
+      const causeInput = panel.querySelector('[name="causa"]');
+      if (causeInput) draft.EXTRAORDINARIA.causa = causeInput.value;
+    }
+  };
+
+  const renderPanelFor = (nextType, activeTab, { preserveDraft = true } = {}) => {
+    if (preserveDraft) saveCurrentDraft();
+    typeInput.value = nextType;
+    if (activeTab?.id) panel.setAttribute('aria-labelledby', activeTab.id);
+    panel.innerHTML = renderNeedTypeFields({
+      isRecurring: nextType === 'RECURRENTE',
+      minDate: todayIso(),
+      fechaLimite: draft[nextType].fechaLimite,
+      diasRecurrencia: draft.RECURRENTE.diasRecurrencia,
+      causa: draft.EXTRAORDINARIA.causa,
+    });
+    bindSteppers(panel);
+  };
+
+  const { select } = bindOptionGroup(tabs, {
+    attribute: 'aria-selected',
+    valueKey: 'needType',
+    onSelect: (nextType, tab) => {
+      if (nextType !== typeInput.value) renderPanelFor(nextType, tab);
+    },
+  });
+
+  bindSteppers(form);
+  prefetchSubcategories('ENTIDAD_BENEFICIARIA');
+  const subcategoryAutocomplete = bindSubcategoryAutocomplete(
+    form.elements.subCategoriaNombre,
+    document.querySelector('#need-subcategory-results'),
+    { role: 'ENTIDAD_BENEFICIARIA' },
+  );
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    subcategoryAutocomplete.close();
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    clearError();
+    const values = new FormData(form);
+    const payload = {
+      entidadBeneficiariaId: 0,
+      subCategoriaNombre: values.get('subCategoriaNombre').trim(),
+      cantidad: Number(values.get('cantidad')),
+      fechaLimite: values.get('fechaLimite'),
+      tipoNecesidad: values.get('tipoNecesidad'),
+    };
+    if (payload.tipoNecesidad === 'RECURRENTE') payload.diasRecurrencia = Number(values.get('diasRecurrencia'));
+    else payload.causa = values.get('causa').trim();
+    try {
+      await api.post('/api/necesidades/me', payload);
+      addSubcategoryToCache('ENTIDAD_BENEFICIARIA', payload.subCategoriaNombre);
+      form.reset();
+      form.elements.cantidad.value = String(DEFAULT_QUANTITY);
+      form.elements.cantidad.dispatchEvent(new Event('input', { bubbles: true }));
+      draft = createDraft();
+      const recurringIndex = tabs.findIndex((tab) => tab.dataset.needType === 'RECURRENTE');
+      if (recurringIndex >= 0) {
+        select(recurringIndex);
+        renderPanelFor('RECURRENTE', tabs[recurringIndex], { preserveDraft: false });
+      }
+      await loadNeeds();
+    } catch {
+      showError('No se pudo guardar la necesidad. Revisá los datos e intentá de nuevo.');
+    } finally { submit.disabled = false; }
+  });
+}
+
+async function loadNeeds() {
+  const container = document.querySelector('#needs-list');
+  container.innerHTML = '<p role="status">Cargando necesidades…</p>';
+  try {
+    const { data } = await api.get('/api/necesidades/me');
+    seedSubcategories('ENTIDAD_BENEFICIARIA', { needs: data });
+    if (!data.length) {
+      container.innerHTML = '<p class="empty-message">Todavía no cargaste necesidades.</p>';
+      return;
+    }
+    container.innerHTML = renderNeedsHistory({
+      needs: data.map((need) => ({
+        ...need,
+        status: need.activa ? 'Activa' : need.estado,
+        frequency: need.tipoNecesidad === 'RECURRENTE' ? `cada ${need.diasRecurrencia} días` : need.causa,
+      })),
+    });
+  } catch {
+    container.innerHTML = '<p class="form-error" role="alert">No se pudieron cargar tus necesidades. <button class="button button-quiet" data-retry>Reintentar</button></p>';
+    container.querySelector('[data-retry]').addEventListener('click', loadNeeds);
+  }
+}
+
+function showError(message) {
+  const error = document.querySelector('#need-error');
+  error.textContent = message;
+  error.hidden = false;
+}
+function clearError() { document.querySelector('#need-error').hidden = true; }

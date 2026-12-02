@@ -1,0 +1,104 @@
+<main class="registration-page">
+  <div class="container registration-container">
+    <header class="registration-header">
+      <a class="brand" href="/portal/"><img src="/donatrack.jpeg" alt="" width="36" height="36" /><span>DonaTrack</span></a>
+      <a href="/portal/login.html">Ya tengo cuenta</a>
+    </header>
+    <section class="registration-card" aria-labelledby="registration-title">
+      <h1 id="registration-title">Creá la cuenta de tu entidad</h1>
+      <p class="auth-intro">Completá los datos de tu organización y luego elegí cómo crear tu acceso.</p>
+
+      <ol class="wizard-steps" aria-label="Pasos del registro">
+        <li class="wizard-step" data-step-indicator="1" aria-current="step">
+          <span class="wizard-step-num">1</span>
+          <span>Datos de tu entidad</span>
+        </li>
+        <li class="wizard-step" data-step-indicator="2">
+          <span class="wizard-step-num">2</span>
+          <span>Tu cuenta</span>
+        </li>
+      </ol>
+
+      <form id="entidad-beneficiaria-form" class="registration-form" aria-label="Formulario de registro de entidad beneficiaria" novalidate>
+        <div id="entidad-beneficiaria-step-1" class="wizard-pane">
+          <section class="form-section donante-form-section" aria-labelledby="entidad-beneficiaria-org-heading">
+            <h2 id="entidad-beneficiaria-org-heading" class="donante-section-title">1. Datos de la organización</h2>
+            <div class="form-grid donante-fields-grid">
+              <label class="field">
+                <span>Razón social *</span>
+                <input name="razonSocial" placeholder="Ej. Asociación Esperanza" required />
+              </label>
+              <label class="field">
+                <span>CUIT *</span>
+                <input name="cuit" placeholder="Ej. 30-12345678-9" required />
+              </label>
+              <label class="field">
+                <span>Tipo de organización *</span>
+                <select name="tipo" required>
+                  <option value="ONG">ONG</option>
+                  <option value="GUBERNAMENTAL">Gubernamental</option>
+                  <option value="EMPRESA">Empresa</option>
+                  <option value="INSTITUCION">Institución</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Rubro o población atendida *</span>
+                <input name="rubro" placeholder="Ej. Comedor comunitario" required />
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section donante-form-section" aria-labelledby="entidad-beneficiaria-address-heading">
+            <h2 id="entidad-beneficiaria-address-heading" class="donante-section-title">2. Contacto y domicilio</h2>
+            <div class="form-grid donante-fields-grid">
+              <label class="field">
+                <span>Teléfono / Móvil</span>
+                <input name="telefono" type="tel" autocomplete="tel" placeholder="Ej. +54 11 4444-4444" />
+              </label>
+              <label class="field">
+                <span>Calle *</span>
+                <input name="calle" autocomplete="street-address" placeholder="Ej. Av. Rivadavia" required />
+              </label>
+              <label class="field">
+                <span>Altura *</span>
+                <input name="altura" type="number" min="1" placeholder="Ej. 4500" required />
+              </label>
+              <label class="field">
+                <span>Ciudad *</span>
+                <input name="ciudad" autocomplete="address-level2" placeholder="Ej. CABA" required />
+              </label>
+              <label class="field">
+                <span>Provincia *</span>
+                <input name="provincia" autocomplete="address-level1" placeholder="Ej. Buenos Aires" required />
+              </label>
+              <label class="field">
+                <span>País *</span>
+                <input name="pais" value="Argentina" autocomplete="country-name" placeholder="Ej. Argentina" required />
+              </label>
+              <label class="field">
+                <span>Latitud (opcional)</span>
+                <input name="latitud" inputmode="decimal" placeholder="-34.6037" />
+              </label>
+              <label class="field">
+                <span>Longitud (opcional)</span>
+                <input name="longitud" inputmode="decimal" placeholder="-58.3816" />
+              </label>
+            </div>
+            <p class="field-hint">La ubicación permite mostrar las entregas de tu entidad en el mapa público.</p>
+          </section>
+
+          <p id="step-1-error" class="form-error" role="alert" hidden></p>
+          <button id="continue-registration" class="button button-primary submit-button" type="button">Continuar</button>
+        </div>
+
+        <div id="entidad-beneficiaria-step-2" class="wizard-pane" hidden>
+          {{> accountStep
+            hint="Ingresá un correo institucional y contraseña, o accedé directamente con Google."
+            emailLabel="Correo institucional *"
+            emailPlaceholder="contacto@entidad.org"
+          }}
+        </div>
+      </form>
+    </section>
+  </div>
+</main>

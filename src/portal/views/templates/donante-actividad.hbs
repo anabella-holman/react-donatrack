@@ -1,0 +1,7 @@
+<header class="page-heading"><div><h1>Mi actividad</h1><p>{{summary.nombre}}</p></div><button class="button button-outline" type="button" data-refresh>Actualizar</button></header>
+<section class="metric-grid" aria-label="Resumen de actividad">
+  <article class="metric-card"><span>Donaciones este mes</span><strong>{{summary.metricas.donacionesMesActual}}</strong></article>
+  <article class="metric-card"><span>Donaciones entregadas</span><strong>{{summary.metricas.totalDonacionesExitosas}}</strong></article>
+  <article class="metric-card"><span>Entidades ayudadas</span><strong>{{summary.metricas.entidadesAyudadasCount}}</strong></article>
+</section>
+<section class="dashboard-panel" aria-labelledby="participacion-heading"><h2 id="participacion-heading">Tu participación</h2><p>Tu aporte ayuda a que los bienes lleguen a quienes los necesitan.</p><p class="ranking-value">Puesto {{summary.ranking}}</p><a class="button button-primary" href="/portal/donante-donaciones.html">Seguir mis donaciones</a></section>

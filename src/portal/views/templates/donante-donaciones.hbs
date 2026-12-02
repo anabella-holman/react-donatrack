@@ -1,0 +1,60 @@
+<header class="page-heading">
+  <div>
+    <h1>Mis donaciones</h1>
+    <p>Consultá el estado y el recorrido de tus aportes.</p>
+  </div>
+  <button class="button button-outline" type="button" data-refresh>Actualizar</button>
+</header>
+<section class="filter-grid donante-filter-grid" aria-label="Filtros de donaciones">
+  <label class="field">
+    <span>Estado</span>
+    <select data-filter="estado">
+      <option value="">Todos los estados</option>
+      {{#each filters.states}}<option value="{{this}}">{{this}}</option>{{/each}}
+    </select>
+  </label>
+  <label class="field">
+    <span>Categoría</span>
+    <select data-filter="category">
+      <option value="">Todas las categorías</option>
+      {{#each filters.categories}}<option value="{{this}}">{{this}}</option>{{/each}}
+    </select>
+  </label>
+  <label class="field">
+    <span>Subcategoría</span>
+    <select data-filter="subcategory">
+      <option value="">Todas las subcategorías</option>
+      {{#each filters.subcategories}}<option value="{{this}}">{{this}}</option>{{/each}}
+    </select>
+  </label>
+</section>
+{{#if donations.length}}
+  <div class="donation-history" role="region" aria-label="Listado de mis donaciones" aria-live="polite">
+    {{#each donations}}
+    <article class="dashboard-panel donation-record donation-record-card" id="donacion-{{id}}">
+      <h2>{{descripcion}}</h2>
+      {{#if fechaIngreso}}<p class="donation-record-date">Ingreso: {{fechaIngreso}}</p>{{/if}}
+      {{#each segmentos}}
+      <section class="donation-segment">
+        <div class="segment-heading">
+          <h3>{{subcategoria}}</h3>
+          <span class="status-badge {{statusClass}}">{{estado}}</span>
+        </div>
+        {{#if eventos.length}}
+        <ol class="event-timeline">
+          {{#each eventos}}
+          <li><strong>{{estado}} · {{fecha}}</strong>{{#if descripcion}}<p>{{descripcion}}</p>{{/if}}</li>
+          {{/each}}
+        </ol>
+        {{/if}}
+        {{#if comprobante}}
+        <p>Entregada a {{comprobante.nombreEntidad}} el {{comprobante.fechaEntrega}}. {{comprobante.detallesLogistica}}</p>
+        {{/if}}
+      </section>
+      {{/each}}
+    </article>
+    {{/each}}
+  </div>
+{{else}}
+  <p class="empty-message">No hay donaciones que coincidan con la búsqueda.</p>
+{{/if}}

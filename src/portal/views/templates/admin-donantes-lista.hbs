@@ -1,0 +1,74 @@
+<header class="page-heading">
+  <div>
+    <h1>Donantes</h1>
+    <p>Directorio de donantes registrados.</p>
+  </div>
+  <input id="donante-filter" class="search-input" type="search" placeholder="Buscar por nombre o correo" aria-label="Filtrar donantes por nombre o correo" />
+</header>
+<section class="dashboard-panel table-wrap" aria-label="Listado de donantes">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Nombre</th>
+        <th scope="col">Correo</th>
+        <th scope="col">Tipo</th>
+        <th scope="col">Documento</th>
+        <th scope="col">Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#if donantes.length}}
+        {{#each donantes}}
+        <tr data-donante-row>
+          <td>{{name}}</td>
+          <td>{{email}}</td>
+          <td>{{type}}</td>
+          <td>{{document}}</td>
+          <td>
+            <div class="table-actions">
+              <button class="button button-quiet" type="button" data-edit-donante="{{email}}" aria-label="Editar donante {{name}}">Editar</button>
+              <button class="button button-quiet danger-text" type="button" data-delete-donante="{{email}}" aria-label="Eliminar donante {{name}}">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+        {{/each}}
+      {{else}}
+        <tr><td colspan="5">No hay donantes.</td></tr>
+      {{/if}}
+    </tbody>
+  </table>
+</section>
+
+<dialog id="edit-donante-dialog" class="native-dialog" aria-modal="true" aria-labelledby="edit-donante-title">
+  <form id="donante-edit" class="registration-form">
+    <h2 id="edit-donante-title">Editar donante</h2>
+    <input type="hidden" name="originalEmail" />
+    <div id="edit-human-fields">
+      <label class="field"><span>Nombre *</span><input name="nombre" required /></label>
+      <label class="field"><span>Apellido *</span><input name="apellido" required /></label>
+      <label class="field"><span>DNI *</span><input name="dni" required /></label>
+    </div>
+    <div id="edit-legal-fields" hidden>
+      <label class="field"><span>Razón social *</span><input name="razonSocial" /></label>
+      <label class="field">
+        <span>Tipo de organización</span>
+        <select name="tipo">
+          <option>ONG</option>
+          <option>EMPRESA</option>
+          <option>INSTITUCION</option>
+          <option>GUBERNAMENTAL</option>
+        </select>
+      </label>
+      <label class="field"><span>Rubro</span><input name="rubro" /></label>
+    </div>
+    <label class="field"><span>Correo electrónico *</span><input name="email" type="email" required /></label>
+    <label class="field"><span>Teléfono</span><input name="telefono" type="tel" /></label>
+    <label class="field"><span>Calle</span><input name="calle" /></label>
+    <label class="field"><span>Altura</span><input name="altura" type="number" min="0" /></label>
+    <p id="edit-error" class="form-error" hidden></p>
+    <div class="form-actions">
+      <button class="button button-outline" type="button" data-close-dialog>Cancelar</button>
+      <button class="button button-primary" type="submit">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
