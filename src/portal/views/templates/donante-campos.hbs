@@ -1,0 +1,140 @@
+<section class="form-section donante-form-section" aria-labelledby="donante-type-heading">
+  <h2 id="donante-type-heading" class="donante-section-title">{{typeSectionTitle}}</h2>
+  <input type="hidden" name="tipo" value="humano" data-donante-type-input />
+  <div class="need-tabs donante-type-tabs" role="tablist" aria-labelledby="donante-type-heading">
+    <button
+      id="tab-donante-humano"
+      class="need-tab"
+      type="button"
+      role="tab"
+      aria-selected="true"
+      aria-controls="donante-human-fields"
+      tabindex="0"
+      data-donante-type="humano"
+    >{{humanLabel}}</button>
+    <button
+      id="tab-donante-juridico"
+      class="need-tab"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="donante-legal-fields"
+      tabindex="-1"
+      data-donante-type="juridico"
+    >{{legalLabel}}</button>
+  </div>
+
+  <div id="donante-human-fields" class="form-grid donante-fields-grid" role="tabpanel" aria-labelledby="tab-donante-humano" data-kind="humano">
+    <label class="field">
+      <span>Nombre *</span>
+      <input name="nombre" autocomplete="given-name" placeholder="Ej. Ana" required />
+    </label>
+    <label class="field">
+      <span>Apellido *</span>
+      <input name="apellido" autocomplete="family-name" placeholder="Ej. Pérez" required />
+    </label>
+    <label class="field">
+      <span>DNI / Documento *</span>
+      <input name="documento" inputmode="numeric" placeholder="Ej. 38456789" required />
+    </label>
+    <label class="field">
+      <span>Edad *</span>
+      <input name="edad" type="number" min="1" max="120" placeholder="Ej. 28" required />
+    </label>
+    <label class="field">
+      <span>Género</span>
+      <select name="genero" data-gender-select>
+        <option value="">Seleccioná una opción</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Femenino">Femenino</option>
+        <option value="No binarie">No binarie</option>
+        <option value="OTRO">Otro</option>
+      </select>
+    </label>
+    <label class="field" data-gender-other hidden>
+      <span>Especificá tu género *</span>
+      <input name="generoOtro" placeholder="Escribí tu género" />
+    </label>
+  </div>
+
+  <div id="donante-legal-fields" class="form-grid donante-fields-grid" role="tabpanel" aria-labelledby="tab-donante-juridico" data-kind="juridico" hidden>
+    <label class="field">
+      <span>Razón social *</span>
+      <input name="razonSocial" autocomplete="organization" placeholder="Ej. Arcos Plateados S.A." />
+    </label>
+    <label class="field">
+      <span>CUIT *</span>
+      <input name="cuit" placeholder="Ej. 30-12345678-9" />
+    </label>
+    <label class="field">
+      <span>Rubro *</span>
+      <input name="rubro" placeholder="Ej. Alimentos y logística" />
+    </label>
+    <label class="field">
+      <span>Tipo de organización</span>
+      <select name="organizacion">
+        <option value="EMPRESA">Empresa</option>
+        <option value="ONG">ONG</option>
+        <option value="GUBERNAMENTAL">Gubernamental</option>
+        <option value="INSTITUCION">Institución</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Representante: nombre</span>
+      <input name="representanteNombre" placeholder="Ej. Carlos" />
+    </label>
+    <label class="field">
+      <span>Representante: apellido</span>
+      <input name="representanteApellido" placeholder="Ej. Gómez" />
+    </label>
+    <label class="field">
+      <span>Representante: documento</span>
+      <input name="representanteDocumento" inputmode="numeric" placeholder="Ej. 30123456" />
+    </label>
+  </div>
+</section>
+
+<section class="form-section donante-form-section" aria-labelledby="donante-contact-heading">
+  <h2 id="donante-contact-heading" class="donante-section-title">{{contactSectionTitle}}</h2>
+  <div class="form-grid donante-fields-grid">
+    {{#if includeEmail}}
+    <label class="field">
+      <span>Correo electrónico *</span>
+      <input name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" required />
+      <span class="field-subhint">Con este correo la persona donante quedará habilitada para iniciar sesión con Google.</span>
+    </label>
+    {{/if}}
+    <label class="field">
+      <span>Teléfono / Móvil</span>
+      <input name="telefono" type="tel" autocomplete="tel" placeholder="Ej. +54 11 5555-5555" />
+    </label>
+    <label class="field">
+      <span>Canal preferido</span>
+      <select name="canal">
+        <option value="EMAIL">Correo electrónico</option>
+        <option value="WHATSAPP">WhatsApp</option>
+        <option value="SMS">Mensaje de texto (SMS)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Calle</span>
+      <input name="calle" autocomplete="street-address" placeholder="Ej. Av. Medrano" />
+    </label>
+    <label class="field">
+      <span>Altura</span>
+      <input name="altura" type="number" min="1" placeholder="Ej. 951" />
+    </label>
+    <label class="field">
+      <span>Ciudad</span>
+      <input name="ciudad" autocomplete="address-level2" placeholder="Ej. CABA" />
+    </label>
+    <label class="field">
+      <span>Provincia</span>
+      <input name="provincia" autocomplete="address-level1" placeholder="Ej. Buenos Aires" />
+    </label>
+    <label class="field">
+      <span>País</span>
+      <input name="pais" autocomplete="country-name" placeholder="Ej. Argentina" />
+    </label>
+  </div>
+</section>

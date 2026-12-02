@@ -1,0 +1,22 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="activation-title">
+    <a class="brand auth-brand" href="/portal/">
+      <img src="/donatrack.jpeg" alt="" width="36" height="36" />
+      <span>DonaTrack</span>
+    </a>
+    <h1 id="activation-title">Activar cuenta de logística</h1>
+    <p class="auth-intro">Usá el correo que administración autorizó para el equipo.</p>
+    <form id="logistics-activation-form" class="form-stack" aria-label="Formulario de activación de cuenta de logística">
+      <label class="field" for="email"><span>Correo electrónico</span>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+      </label>
+      <label class="field" for="password"><span>Contraseña</span>
+        <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="activation-password-hint" minlength="8" maxlength="72" required />
+      </label>
+      <p id="activation-password-hint" class="field-hint">La contraseña debe tener al menos 8 caracteres.</p>
+      <p id="activation-message" class="form-error" role="alert" hidden></p>
+      <button class="button button-primary submit-button" type="submit">Activar cuenta</button>
+    </form>
+    <a class="back-link" href="/portal/login.html?staff=true">Volver al ingreso del equipo</a>
+  </section>
+</main>

@@ -1,0 +1,27 @@
+<div class="dashboard-layout">
+  <header class="dashboard-mobile-header">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="dashboard-nav"><span aria-hidden="true">☰</span> Menú</button>
+    <a class="brand" href="/portal/entidad-necesidades.html">DonaTrack</a>
+  </header>
+  <aside id="dashboard-nav" class="dashboard-sidebar" aria-label="Panel lateral de entidad beneficiaria">
+    <a class="brand dashboard-brand" href="/portal/entidad-necesidades.html"><span class="brand-mark" aria-hidden="true">D</span><span>DonaTrack<small>Gestión de Donaciones</small></span></a>
+    <div class="profile-summary"><strong>{{user.name}}</strong><span>{{user.email}}</span><span class="role-badge role-badge-entidad">ENTIDAD BENEFICIARIA</span></div>
+    <nav class="dashboard-nav" aria-label="Menú principal">
+      <a class="{{#if active.needs}}is-active{{/if}}"{{#if active.needs}} aria-current="page"{{/if}} href="/portal/entidad-necesidades.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg>
+        <span>Necesidades</span>
+      </a>
+      <a class="{{#if active.alerts}}is-active{{/if}}"{{#if active.alerts}} aria-current="page"{{/if}} href="/portal/entidad-avisos.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        <span>Mis avisos</span>
+      </a>
+    </nav>
+    <button class="logout-button" type="button" data-logout>
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+      <span>Cerrar sesión</span>
+    </button>
+  </aside>
+  <main class="dashboard-main">
+    <div class="dashboard-content">{{{content}}}</div>
+  </main>
+</div>

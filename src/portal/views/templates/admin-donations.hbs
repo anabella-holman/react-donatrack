@@ -1,0 +1,75 @@
+<header class="page-heading">
+  <div>
+    <h1>Donaciones</h1>
+    <p>Ingresos al depósito, donantes y destinos asignados.</p>
+  </div>
+  <a class="button button-primary" href="/portal/admin-donacion-nueva.html">Nueva donación</a>
+</header>
+<section class="donations-list-wrap table-wrap">
+  <div class="donations-table-grid" role="table" aria-label="Listado de donaciones">
+    <div class="donations-grid-header" role="row">
+      <div class="cell col-desc" role="columnheader">Descripción</div>
+      <div class="cell col-items" role="columnheader">Bienes y estado</div>
+      <div class="cell col-donante" role="columnheader">Donante</div>
+      <div class="cell col-dest" role="columnheader">Destino</div>
+      <div class="cell col-actions" role="columnheader">Acciones</div>
+    </div>
+    <div id="donations-grid-body" class="donations-grid-body" role="rowgroup" aria-live="polite" aria-busy="{{#if loading}}true{{else}}false{{/if}}">
+      {{#if loading}}
+        {{#each skeletons}}
+          {{> adminDonationSkeleton}}
+        {{/each}}
+      {{else if error}}
+        <div class="donations-grid-row error-row" role="row">
+          <div class="cell grid-feedback-cell" role="cell">
+            <div class="grid-error-content" role="alert">
+              <span class="grid-feedback-icon" aria-hidden="true">⚠️</span>
+              <h3>No se pudieron cargar las donaciones</h3>
+              <p>{{error}}</p>
+              <button id="btn-retry-donations" class="button button-outline" type="button">Reintentar</button>
+            </div>
+          </div>
+        </div>
+      {{else if donations.length}}
+        {{#each donations}}
+          {{> adminDonationRow}}
+        {{/each}}
+      {{else}}
+        <div class="donations-grid-row empty-row" role="row">
+          <div class="cell grid-feedback-cell" role="cell">
+            <div class="grid-empty-content">
+              <span class="grid-feedback-icon" aria-hidden="true">📦</span>
+              <h3>No hay donaciones registradas</h3>
+              <p>Todavía no se ingresaron donaciones en el depósito.</p>
+              <a class="button button-primary" href="/portal/admin-donacion-nueva.html">Registrar primera donación</a>
+            </div>
+          </div>
+        </div>
+      {{/if}}
+    </div>
+  </div>
+</section>
+
+<dialog id="matchmaking-modal" class="matchmaking-modal" aria-modal="true" aria-labelledby="matchmaking-modal-title" aria-describedby="matchmaking-segment-info">
+  <div class="matchmaking-modal-surface">
+    <header class="matchmaking-modal-header">
+      <button
+        class="modal-close-btn"
+        type="button"
+        data-close-matchmaking
+        aria-label="Cerrar ventana de matchmaking"
+        title="Cerrar"
+      >
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+      <div class="matchmaking-modal-heading">
+        <h2 id="matchmaking-modal-title">Matchmaking</h2>
+        <p id="matchmaking-segment-info" class="matchmaking-segment-info"></p>
+      </div>
+    </header>
+    <div id="matchmaking-modal-body" class="matchmaking-modal-body" aria-live="polite"></div>
+  </div>
+</dialog>

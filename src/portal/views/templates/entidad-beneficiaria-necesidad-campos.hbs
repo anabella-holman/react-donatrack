@@ -1,0 +1,25 @@
+{{#if isRecurring}}
+  <label class="field">
+    <span>Fecha del próximo período</span>
+    <input name="fechaLimite" type="date" min="{{minDate}}" value="{{fechaLimite}}" required />
+  </label>
+  {{> numberStepper
+    id="need-dias-recurrencia"
+    name="diasRecurrencia"
+    label="Frecuencia en días"
+    min="1"
+    value=diasRecurrencia
+    required=true
+    decrementLabel="Disminuir frecuencia en días"
+    incrementLabel="Aumentar frecuencia en días"
+  }}
+{{else}}
+  <label class="field">
+    <span>Fecha límite</span>
+    <input name="fechaLimite" type="date" min="{{minDate}}" value="{{fechaLimite}}" required />
+  </label>
+  <label class="field">
+    <span>Motivo extraordinario</span>
+    <input name="causa" placeholder="Describí brevemente la necesidad" value="{{causa}}" required />
+  </label>
+{{/if}}

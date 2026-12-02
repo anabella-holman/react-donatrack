@@ -1,0 +1,78 @@
+<header class="page-heading">
+  <div>
+    <h1>Nuevo donante</h1>
+    <p>Alta manual para el directorio administrativo.</p>
+  </div>
+</header>
+
+<div id="admin-donante-form-container" aria-live="polite" aria-busy="{{#if loading}}true{{else}}false{{/if}}">
+  {{#if loading}}
+  <div class="registration-form donation-form-layout" aria-hidden="true">
+    <section class="dashboard-panel donation-card-block donante-skeleton-card">
+      <div class="skeleton-box skeleton-title skeleton-w-50"></div>
+      <div class="donante-skeleton-tabs">
+        <div class="skeleton-box donante-skeleton-tab"></div>
+        <div class="skeleton-box donante-skeleton-tab"></div>
+      </div>
+      <div class="form-grid donante-fields-grid">
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-55"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+      </div>
+    </section>
+    <section class="dashboard-panel donation-card-block donante-skeleton-card">
+      <div class="skeleton-box skeleton-title skeleton-w-55"></div>
+      <div class="form-grid donante-fields-grid">
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-60"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-55"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+        <div class="donante-skeleton-field">
+          <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  {{else}}
+  <form id="donante-create" class="registration-form donation-form-layout" aria-label="Formulario de alta de donante">
+    {{> donanteCampos
+      typeSectionTitle="1. Tipo de donante"
+      contactSectionTitle="2. Contacto y domicilio"
+      humanLabel="Persona humana"
+      legalLabel="Persona jurídica"
+      includeEmail=true
+    }}
+    <p id="resource-error" class="form-error" role="alert" hidden></p>
+    <div class="form-actions">
+      <a class="button button-outline" href="/portal/admin-donantes.html">Cancelar</a>
+      <button class="button button-primary" type="submit">Guardar donante</button>
+    </div>
+  </form>
+  {{/if}}
+</div>

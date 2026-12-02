@@ -1,0 +1,216 @@
+@media (max-width: 48rem) {
+  .dashboard-layout {
+    display: block;
+  }
+
+  .dashboard-mobile-header {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+    display: flex;
+    min-height: 3.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1rem;
+    border-bottom: 1px solid var(--color-border);
+    background: #fff;
+  }
+
+  .menu-toggle {
+    padding: .5rem .7rem;
+    border: 1px solid var(--color-border);
+    border-radius: .5rem;
+    background: #fff;
+    font: inherit;
+  }
+
+  .dashboard-sidebar {
+    position: fixed;
+    z-index: 25;
+    top: 3.75rem;
+    bottom: 0;
+    left: 0;
+    width: min(19rem, 85vw);
+    height: auto;
+    transform: translateX(-105%);
+    transition: transform .18s ease;
+    box-shadow: 0 20px 45px rgb(15 23 42 / 12%);
+  }
+
+  .dashboard-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .dashboard-main {
+    padding: 1rem;
+  }
+
+  .metric-grid,
+  .mission-list {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+  }
+
+  .header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-block: .75rem;
+  }
+
+  .primary-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: .4rem;
+    font-size: .88rem;
+  }
+
+  .primary-nav>a:not(.button) {
+    display: none;
+  }
+
+  .primary-nav .button {
+    min-height: 2.75rem;
+    padding-inline: .75rem;
+  }
+
+  .hero {
+    padding-block: 4rem;
+  }
+
+  .donations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .journey {
+    padding: 0 0 .5rem 2.1rem;
+  }
+
+  .journey-road {
+    display: none;
+  }
+
+  .journey::before {
+    position: absolute;
+    z-index: -1;
+    inset: .5rem auto .5rem .5rem;
+    width: 1.35rem;
+    border: 3px solid #cbd5e1;
+    border-radius: 1rem;
+    background: repeating-linear-gradient(to bottom, #64748b 0 1.1rem, #fff 1.1rem 1.8rem);
+    content: '';
+  }
+
+  .journey-steps {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    gap: 1rem;
+  }
+
+  .journey-step-one,
+  .journey-step-two,
+  .journey-step-three,
+  .journey-step-four,
+  .journey-step-five {
+    grid-area: auto;
+  }
+
+  .step-card {
+    min-height: 0;
+  }
+
+  .journey-truck {
+    top: 60%;
+    left: -1.2rem;
+    width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.45rem;
+  }
+
+  .journey-destination {
+    display: flex;
+    justify-content: flex-start;
+    width: fit-content;
+    margin: 1rem 0 0 -1.5rem;
+    padding: .5rem .75rem;
+  }
+
+  .journey-home {
+    flex: 0 0 auto;
+    width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.4rem;
+  }
+
+  .section {
+    padding-block: 3.25rem;
+  }
+
+  .deliveries-map {
+    height: 20rem;
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 1.25rem;
+  }
+
+  .footer-inner p {
+    margin: 0;
+  }
+
+  .site-footer nav {
+    flex-wrap: wrap;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .registration-page {
+    padding-top: 1rem;
+  }
+
+  .form-section {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 42rem) {
+  .need-tab-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 34rem) {
+  .need-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .need-tab {
+    padding-inline: .75rem;
+  }
+}

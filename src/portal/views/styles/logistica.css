@@ -1,0 +1,277 @@
+.logistics-admin-card {
+  margin-top: 1rem;
+}
+
+.logistics-admin-card h2,
+.logistics-section h2 {
+  margin-top: 0;
+}
+
+.section-heading-row,
+.route-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-heading-row h2,
+.route-heading h3 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.section-heading-row p,
+.route-heading p {
+  margin: .35rem 0 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.account-list,
+.resource-list,
+.segment-list {
+  display: grid;
+  gap: .65rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-list li,
+.resource-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  padding: .8rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.account-list li span,
+.resource-list li span {
+  color: var(--color-text-muted);
+}
+
+.logistics-content {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.logistics-resources {
+  align-items: start;
+}
+
+.logistics-section {
+  min-width: 0;
+}
+
+.logistics-section>h2 {
+  margin-bottom: 1rem;
+}
+
+.resource-disclosure {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.resource-disclosure>summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.resource-disclosure>summary::-webkit-details-marker {
+  display: none;
+}
+
+.resource-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+  background: #f8fafc;
+}
+
+.resource-form>button {
+  align-self: end;
+  justify-self: start;
+}
+
+.resource-form .field input,
+.registration-form select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: .6rem .75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: .5rem;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.resource-form .field input:focus,
+.registration-form select:focus {
+  border-color: var(--color-primary);
+  outline: 3px solid #99f6e4;
+  outline-offset: 1px;
+}
+
+.segment-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+}
+
+.segment-fieldset legend {
+  padding-inline: .4rem;
+  color: var(--color-primary-dark);
+  font-weight: 750;
+}
+
+.segment-list li {
+  padding-block: .65rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.segment-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  cursor: pointer;
+}
+
+.segment-list label>span {
+  display: grid;
+  gap: .2rem;
+}
+
+.segment-list label>span>span {
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.route-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.route-heading {
+  align-items: center;
+}
+
+.route-stop {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.route-stop h4 {
+  margin: 0 0 .75rem;
+  color: #334155;
+}
+
+.shipment-progress {
+  display: grid;
+  gap: .7rem;
+  margin-top: .7rem;
+  padding: .9rem;
+  border: 1px solid var(--color-border);
+  border-radius: .65rem;
+  background: #f8fafc;
+}
+
+.shipment-progress>p {
+  margin: 0;
+}
+
+.delivery-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delivery-steps li {
+  padding: .5rem;
+  border-top: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: .82rem;
+  line-height: 1.35;
+}
+
+.delivery-steps li.is-complete {
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.delivery-steps li.is-current {
+  font-weight: 750;
+}
+
+.status-chip {
+  width: fit-content;
+  margin: 0;
+  padding: .35rem .6rem;
+  border-radius: 999px;
+  font-size: .85rem;
+}
+
+.status-chip-warning {
+  color: #854d0e;
+  background: #fef3c7;
+}
+
+.pending-route {
+  padding: .8rem;
+  border-left: 3px solid #d97706;
+  color: #854d0e;
+  background: #fffbeb;
+}
+
+.logistics-layout .button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+@media (max-width: 48rem) {
+  .logistics-admin-card {
+    padding: 1rem;
+  }
+
+  .resource-form {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading-row,
+  .route-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .delivery-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .route-heading .button {
+    width: 100%;
+  }
+}
+
+/* Logística: skeletons de choferes y camiones */
+.resource-skeleton-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.resource-skeleton-item {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--color-border);
+}

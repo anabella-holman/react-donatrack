@@ -1,70 +1,35 @@
 Reglas de Arquitectura Frontend - DonaTrack
 
-1. Stack Tecnológico Obligatorio
+1. Stack tecnológico
 
-Framework: React 18+ (Vite) con TypeScript estricto.
+- HTML5 multipágina para estructura y navegación estándar del navegador.
+- JavaScript moderno para lógica de interfaz e integración con servicios.
+- Handlebars para plantillas reutilizables.
+- CSS puro en hojas externas para todo el diseño propio.
+- Vite como servidor de desarrollo y compilación multipágina.
+- Axios para comunicación HTTP; Leaflet y Google Identity Services se conservan como integraciones externas.
 
-UI & Estilos: Chakra UI v3. No utilizar CSS puro ni librerías de estilos adicionales.
+No introducir React, frameworks de UI, enrutadores del lado cliente ni CSS-in-JS. No colocar estilos propios en atributos HTML.
 
-Manejo de Estado: Zustand (para estado global y sesión). Evitar Context API para datos de alta mutación.
+2. Organización
 
-Cliente HTTP: Axios.
+- `portal/`: un documento HTML por vista.
+- `src/portal/`: controladores JavaScript de página y hojas CSS.
+- `src/portal/templates/`: plantillas Handlebars.
+- `src/portal/shared/`: sesión, API e integraciones compartidas.
 
-SSO: @react-oauth/google.
+Cada documento enlaza su controlador JavaScript mediante un módulo ES. Las vistas comparten cascarones y fragmentos mediante parciales de Handlebars. Los enlaces internos usan rutas de páginas HTML; los identificadores de recursos pueden ir en query parameters.
 
-2. Patrón Arquitectónico (Feature-Sliced Design)
+3. Autenticación y seguridad
 
-El código debe modularizarse estrictamente por dominio de negocio (features) dentro de src/features/ (ej. src/features/donaciones, src/features/donantes, src/features/entidades).
-Está prohibido agrupar archivos de dominio por tipo técnico (ej. no crear una carpeta global src/components que mezcle cosas de donaciones con donantes).
+- Google Identity Services entrega el token de Google al backend para el intercambio; el frontend conserva únicamente el JWT de DonaTrack.
+- `src/portal/shared/session.js` persiste la sesión en `localStorage` usando el formato compatible con la sesión anterior.
+- `src/portal/shared/api.js` inyecta Bearer en las llamadas autenticadas y redirige al login al recibir HTTP 401.
+- El backend valida autorización y roles para cada operación; las comprobaciones de interfaz solo orientan la navegación.
+- Los datos se insertan mediante Handlebars escapado o APIs DOM seguras; no interpolar entrada de usuarios en HTML sin escapar.
 
-Estructura interna exigida para cada feature:
+4. Estilos y accesibilidad
 
-Cada directorio de feature DEBE respetar la siguiente estructura:
-
-api/: Llamadas HTTP exclusivas de este dominio usando la instancia global de Axios.
-
-model/: Definición de interfaces TS y el store de Zustand correspondiente a este dominio.
-
-components/: Componentes de React que construyen la UI de esta feature específica.
-
-Form.tsx: El formulario del dominio. Debe ser "tonto" (dumb component), recibiendo datos iniciales y la función onSubmit por props, para ser reutilizado.
-
-views/ (o pages/): Las pantallas principales conectadas a las rutas (React Router):
-
-List.tsx: Vista principal que muestra la tabla o listado de registros.
-
-Create.tsx: Vista para crear un nuevo registro. Importa y renderiza Form.tsx.
-
-Edit.tsx: Vista para editar. Obtiene el registro, importa Form.tsx y le inyecta los datos.
-
-3. Componentes Atómicos y Compartidos (Shared UI)
-
-Para evitar la duplicación de código y mantener una identidad visual consistente:
-
-Los componentes que sean atómicos, puramente visuales y agnósticos al negocio (ej. botones base, inputs con validación genérica, tablas de datos base, modales genéricos, tarjetas) DEBEN ir en la carpeta src/shared/components/.
-
-Estos componentes se compartirán transversalmente entre todos los módulos de features/.
-
-Regla de oro de dependencias: Un componente en shared/ NUNCA debe importar nada de features/. La comunicación es estrictamente unidireccional (las features consumen shared).
-
-4. Flujo de Autenticación (Token Swap)
-
-La aplicación utiliza un patrón estricto de intercambio de tokens (Token Swap) contra el backend de microservicios:
-
-El componente UI usará el SDK de Google para recuperar el id_token nativo.
-
-Inmediatamente se realizará un POST a servicio-iam (/api/auth/social/google) enviando este token.
-
-El frontend descartará el token de Google y utilizará EXCLUSIVAMENTE el JWT devuelto por servicio-iam como sesión activa de DonaTrack.
-
-El token de DonaTrack se almacenará de forma persistente utilizando el middleware persist de Zustand.
-
-5. Políticas de Seguridad e Interceptores
-
-Ningún componente debe adjuntar tokens manualmente a sus peticiones.
-
-Debe existir una instancia global de Axios (httpClient) configurada con un interceptor de request.
-
-El interceptor leerá el token de Zustand y lo inyectará en el header Authorization: Bearer <token>.
-
-Debe existir un interceptor de response: si el API Gateway (puerto 8084) devuelve un HTTP 401, el interceptor debe ejecutar la función logout() de Zustand de manera imperativa y redirigir a la vista de login.
+- El diseño propio vive en `src/portal/styles.css`.
+- Mantener HTML semántico, etiquetas asociadas a campos, estados de carga/error y controles utilizables con teclado.
+- Los estilos de Leaflet o Google generados por sus SDK quedan fuera de la regla de CSS propio.
