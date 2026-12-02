@@ -142,12 +142,12 @@
 }
 
 /* Donante: Mis donaciones */
-.donor-filter-grid {
+.donante-filter-grid {
   margin-block: 16px;
   padding-block: 16px;
 }
 
-.donor-filter-grid select {
+.donante-filter-grid select {
   height: 3rem;
   min-height: 3rem;
 }

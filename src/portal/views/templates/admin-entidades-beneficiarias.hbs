@@ -5,24 +5,24 @@
   </div>
 </header>
 <section class="donations-list-wrap table-wrap">
-  <div class="donations-table-grid entities-table-grid" role="table" aria-label="Listado de entidades beneficiarias">
-    <div class="entities-grid-header" role="row">
-      <div class="cell col-entity" role="columnheader">Entidad</div>
+  <div class="donations-table-grid entidades-beneficiarias-table-grid" role="table" aria-label="Listado de entidades beneficiarias">
+    <div class="entidades-beneficiarias-grid-header" role="row">
+      <div class="cell col-entidad-beneficiaria" role="columnheader">Entidad</div>
       <div class="cell col-address" role="columnheader">Dirección</div>
       <div class="cell col-needs" role="columnheader">Necesidades activas</div>
     </div>
-    <div id="entities-grid-body" class="donations-grid-body" role="rowgroup">
+    <div id="entidades-beneficiarias-grid-body" class="donations-grid-body" role="rowgroup" aria-live="polite" aria-busy="{{#if loading}}true{{else}}false{{/if}}">
       {{#if loading}}
         {{#each skeletons}}
-        <div class="entities-grid-row skeleton-row" role="row" aria-hidden="true">
-          <div class="cell col-entity" role="cell">
-            <div class="entity-skeleton-stack">
+        <div class="entidades-beneficiarias-grid-row skeleton-row" role="row" aria-hidden="true">
+          <div class="cell col-entidad-beneficiaria" role="cell">
+            <div class="entidad-beneficiaria-skeleton-stack">
               <div class="skeleton-box skeleton-title {{nameWidthClass}}"></div>
               <div class="skeleton-box skeleton-sub {{metaWidthClass}}"></div>
             </div>
           </div>
           <div class="cell col-address" role="cell">
-            <div class="entity-skeleton-stack">
+            <div class="entidad-beneficiaria-skeleton-stack">
               <div class="skeleton-box skeleton-text {{addressWidthClass}}"></div>
               <div class="skeleton-box skeleton-sub skeleton-w-55"></div>
             </div>
@@ -44,22 +44,22 @@
               <span class="grid-feedback-icon" aria-hidden="true">⚠️</span>
               <h3>No se pudieron cargar las entidades</h3>
               <p>{{error}}</p>
-              <button id="btn-retry-entities" class="button button-outline" type="button">Reintentar</button>
+              <button id="btn-retry-entidades-beneficiarias" class="button button-outline" type="button">Reintentar</button>
             </div>
           </div>
         </div>
-      {{else if entities.length}}
-        {{#each entities}}
-        <div class="entities-grid-row" role="row" data-entity-row="{{id}}">
-          <div class="cell col-entity" role="cell">
-            <div class="entity-primary-info">
+      {{else if entidadesBeneficiarias.length}}
+        {{#each entidadesBeneficiarias}}
+        <div class="entidades-beneficiarias-grid-row" role="row" data-entidad-beneficiaria-row="{{id}}">
+          <div class="cell col-entidad-beneficiaria" role="cell">
+            <div class="entidad-beneficiaria-primary-info">
               <strong class="donation-desc-text">{{name}}</strong>
               {{#if meta}}<span class="segment-meta">{{meta}}</span>{{/if}}
             </div>
           </div>
           <div class="cell col-address" role="cell">
             {{#if address}}
-              <span class="entity-address-text">{{address}}</span>
+              <span class="entidad-beneficiaria-address-text">{{address}}</span>
             {{else}}
               <span class="empty-cell">Sin dirección registrada</span>
             {{/if}}

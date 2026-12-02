@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { errorMessage, escapeHtml, formatEntityAddress, statusMeta } from './formatters.js';
+import { errorMessage, escapeHtml, formatEntidadBeneficiariaAddress, statusMeta } from './formatters.js';
 import { extractGoogleEmail } from './google.js';
 import {
   addSubcategoryToCache,
@@ -26,14 +26,14 @@ test('statusMeta maps official enunciado donation states to distinct classes', (
   assert.deepEqual(statusMeta('PENDIENTE'), { statusLabel: 'PENDIENTE', statusClass: 'status-pending' });
 });
 
-test('formatEntityAddress handles both nested and flat backend shapes', () => {
-  assert.equal(formatEntityAddress({
+test('formatEntidadBeneficiariaAddress handles both nested and flat backend shapes', () => {
+  assert.equal(formatEntidadBeneficiariaAddress({
     calle1: 'Av. Medrano',
     altura: 951,
     ciudad: { nombre: 'CABA', provincia: { nombre: 'Buenos Aires', pais: { nombre: 'Argentina' } } },
   }), 'Av. Medrano 951, CABA, Buenos Aires, Argentina');
 
-  assert.equal(formatEntityAddress({
+  assert.equal(formatEntidadBeneficiariaAddress({
     calle: 'Rivadavia',
     altura: 4500,
     ciudadNombre: 'CABA',
@@ -41,7 +41,7 @@ test('formatEntityAddress handles both nested and flat backend shapes', () => {
     paisNombre: 'Argentina',
   }), 'Rivadavia 4500, CABA, Buenos Aires, Argentina');
 
-  assert.equal(formatEntityAddress(null), '');
+  assert.equal(formatEntidadBeneficiariaAddress(null), '');
 });
 
 test('extractGoogleEmail decodes base64url JWT payload safely', () => {

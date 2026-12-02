@@ -19,11 +19,11 @@
         </li>
       </ol>
 
-      <form id="entity-form" class="registration-form" novalidate>
-        <div id="entity-step-1" class="wizard-pane">
-          <section class="form-section donor-form-section" aria-labelledby="entity-org-heading">
-            <h2 id="entity-org-heading" class="donor-section-title">1. Datos de la organización</h2>
-            <div class="form-grid donor-fields-grid">
+      <form id="entidad-beneficiaria-form" class="registration-form" aria-label="Formulario de registro de entidad beneficiaria" novalidate>
+        <div id="entidad-beneficiaria-step-1" class="wizard-pane">
+          <section class="form-section donante-form-section" aria-labelledby="entidad-beneficiaria-org-heading">
+            <h2 id="entidad-beneficiaria-org-heading" class="donante-section-title">1. Datos de la organización</h2>
+            <div class="form-grid donante-fields-grid">
               <label class="field">
                 <span>Razón social *</span>
                 <input name="razonSocial" placeholder="Ej. Asociación Esperanza" required />
@@ -48,9 +48,9 @@
             </div>
           </section>
 
-          <section class="form-section donor-form-section" aria-labelledby="entity-address-heading">
-            <h2 id="entity-address-heading" class="donor-section-title">2. Contacto y domicilio</h2>
-            <div class="form-grid donor-fields-grid">
+          <section class="form-section donante-form-section" aria-labelledby="entidad-beneficiaria-address-heading">
+            <h2 id="entidad-beneficiaria-address-heading" class="donante-section-title">2. Contacto y domicilio</h2>
+            <div class="form-grid donante-fields-grid">
               <label class="field">
                 <span>Teléfono / Móvil</span>
                 <input name="telefono" type="tel" autocomplete="tel" placeholder="Ej. +54 11 4444-4444" />
@@ -91,7 +91,7 @@
           <button id="continue-registration" class="button button-primary submit-button" type="button">Continuar</button>
         </div>
 
-        <div id="entity-step-2" class="wizard-pane" hidden>
+        <div id="entidad-beneficiaria-step-2" class="wizard-pane" hidden>
           {{> accountStep
             hint="Ingresá un correo institucional y contraseña, o accedé directamente con Google."
             emailLabel="Correo institucional *"

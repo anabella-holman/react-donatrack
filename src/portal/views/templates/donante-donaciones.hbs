@@ -3,9 +3,9 @@
     <h1>Mis donaciones</h1>
     <p>Consultá el estado y el recorrido de tus aportes.</p>
   </div>
-  <button class="button button-outline" data-refresh>Actualizar</button>
+  <button class="button button-outline" type="button" data-refresh>Actualizar</button>
 </header>
-<section class="filter-grid donor-filter-grid" aria-label="Filtros de donaciones">
+<section class="filter-grid donante-filter-grid" aria-label="Filtros de donaciones">
   <label class="field">
     <span>Estado</span>
     <select data-filter="estado">
@@ -29,7 +29,7 @@
   </label>
 </section>
 {{#if donations.length}}
-  <div class="donation-history">
+  <div class="donation-history" role="region" aria-label="Listado de mis donaciones" aria-live="polite">
     {{#each donations}}
     <article class="dashboard-panel donation-record donation-record-card" id="donacion-{{id}}">
       <h2>{{descripcion}}</h2>

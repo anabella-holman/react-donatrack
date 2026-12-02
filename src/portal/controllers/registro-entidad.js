@@ -10,12 +10,12 @@ import '../views/styles/index.css';
 Handlebars.registerPartial('accountStep', accountStepSource);
 document.querySelector('#app').innerHTML = Handlebars.compile(templateSource)({});
 
-const form = document.querySelector('#entity-form');
+const form = document.querySelector('#entidad-beneficiaria-form');
 
 bindTwoStepWizard({
   form,
-  step1: document.querySelector('#entity-step-1'),
-  step2: document.querySelector('#entity-step-2'),
+  step1: document.querySelector('#entidad-beneficiaria-step-1'),
+  step2: document.querySelector('#entidad-beneficiaria-step-2'),
   step1Error: document.querySelector('#step-1-error'),
   step2Error: document.querySelector('#registration-error'),
   continueButton: document.querySelector('#continue-registration'),

@@ -3,9 +3,9 @@ import { bindOptionGroup } from '../controllers/ui.js';
 const REQUIRED_HUMAN_FIELDS = ['nombre', 'apellido', 'documento', 'edad'];
 const REQUIRED_LEGAL_FIELDS = ['razonSocial', 'cuit', 'rubro'];
 
-export function bindDonorFormControls(form, { onTypeChange } = {}) {
-  const typeInput = form.querySelector('[data-donor-type-input]');
-  const tabs = [...form.querySelectorAll('[role="tab"][data-donor-type]')];
+export function bindDonanteFormControls(form, { onTypeChange } = {}) {
+  const typeInput = form.querySelector('[data-donante-type-input]');
+  const tabs = [...form.querySelectorAll('[role="tab"][data-donante-type]')];
   const groups = [...form.querySelectorAll('[data-kind]')];
   const genderSelect = form.querySelector('[data-gender-select]');
   const genderOtherField = form.querySelector('[data-gender-other]');
@@ -35,24 +35,24 @@ export function bindDonorFormControls(form, { onTypeChange } = {}) {
 
   const { select } = bindOptionGroup(tabs, {
     attribute: 'aria-selected',
-    valueKey: 'donorType',
+    valueKey: 'donanteType',
     onSelect: applyType,
   });
 
   genderSelect?.addEventListener('change', syncGender);
-  const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.dataset.donorType === (typeInput?.value || 'humano')));
+  const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.dataset.donanteType === (typeInput?.value || 'humano')));
   select(initialIndex);
 
   return {
     getType: () => typeInput?.value || 'humano',
     selectType: (nextType) => {
-      const idx = tabs.findIndex((tab) => tab.dataset.donorType === nextType);
+      const idx = tabs.findIndex((tab) => tab.dataset.donanteType === nextType);
       if (idx >= 0) select(idx);
     },
   };
 }
 
-export function validateDonorExtraFields(form, tipo) {
+export function validateDonanteExtraFields(form, tipo) {
   const values = new FormData(form);
   const phone = String(values.get('telefono') || '').trim();
   const canal = String(values.get('canal') || 'EMAIL');
@@ -67,7 +67,7 @@ export function validateDonorExtraFields(form, tipo) {
   return '';
 }
 
-export function buildDonorPayload(form, tipo, emailOverride = '') {
+export function buildDonantePayload(form, tipo, emailOverride = '') {
   const values = new FormData(form);
   const email = (emailOverride || String(values.get('email') || '')).trim();
   const phone = String(values.get('telefono') || '').trim();

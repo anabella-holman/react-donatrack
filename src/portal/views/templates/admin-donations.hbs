@@ -10,11 +10,11 @@
     <div class="donations-grid-header" role="row">
       <div class="cell col-desc" role="columnheader">Descripción</div>
       <div class="cell col-items" role="columnheader">Bienes y estado</div>
-      <div class="cell col-donor" role="columnheader">Donante</div>
+      <div class="cell col-donante" role="columnheader">Donante</div>
       <div class="cell col-dest" role="columnheader">Destino</div>
       <div class="cell col-actions" role="columnheader">Acciones</div>
     </div>
-    <div id="donations-grid-body" class="donations-grid-body" role="rowgroup">
+    <div id="donations-grid-body" class="donations-grid-body" role="rowgroup" aria-live="polite" aria-busy="{{#if loading}}true{{else}}false{{/if}}">
       {{#if loading}}
         {{#each skeletons}}
           {{> adminDonationSkeleton}}
@@ -50,7 +50,7 @@
   </div>
 </section>
 
-<dialog id="matchmaking-modal" class="matchmaking-modal" aria-labelledby="matchmaking-modal-title">
+<dialog id="matchmaking-modal" class="matchmaking-modal" aria-modal="true" aria-labelledby="matchmaking-modal-title" aria-describedby="matchmaking-segment-info">
   <div class="matchmaking-modal-surface">
     <header class="matchmaking-modal-header">
       <button

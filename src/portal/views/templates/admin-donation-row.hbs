@@ -11,8 +11,8 @@
           <span class="status-badge status-badge-sm {{statusClass}}">{{statusLabel}}</span>
         </div>
         <span class="segment-meta">Donacion Segmentada #{{id}}</span>
-        {{#if entity}}<span class="segment-entity">{{entity}}</span>{{/if}}
-        {{#unless entity}}
+        {{#if entidadBeneficiaria}}<span class="segment-entidad-beneficiaria">{{entidadBeneficiaria}}</span>{{/if}}
+        {{#unless entidadBeneficiaria}}
         <button class="button button-outline btn-match" type="button" data-match="{{id}}" data-donation-id="{{../id}}"
           data-segment-label="{{subCategoria}} · {{cantidad}} {{unit}}">Matchmaking</button>
         {{/unless}}
@@ -20,7 +20,7 @@
       {{/each}}
     </div>
   </div>
-  <div class="cell col-donor" role="cell">{{#if donanteNombre}}{{donanteNombre}}{{else}}<span
+  <div class="cell col-donante" role="cell">{{#if donanteNombre}}{{donanteNombre}}{{else}}<span
       class="empty-cell">—</span>{{/if}}</div>
   <div class="cell col-dest" role="cell">{{#if destinations}}{{destinations}}{{else}}<span
       class="empty-cell">—</span>{{/if}}</div>

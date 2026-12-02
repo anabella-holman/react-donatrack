@@ -1,30 +1,30 @@
-<section class="form-section donor-form-section" aria-labelledby="donor-type-heading">
-  <h2 id="donor-type-heading" class="donor-section-title">{{typeSectionTitle}}</h2>
-  <input type="hidden" name="tipo" value="humano" data-donor-type-input />
-  <div class="need-tabs donor-type-tabs" role="tablist" aria-labelledby="donor-type-heading">
+<section class="form-section donante-form-section" aria-labelledby="donante-type-heading">
+  <h2 id="donante-type-heading" class="donante-section-title">{{typeSectionTitle}}</h2>
+  <input type="hidden" name="tipo" value="humano" data-donante-type-input />
+  <div class="need-tabs donante-type-tabs" role="tablist" aria-labelledby="donante-type-heading">
     <button
-      id="tab-donor-humano"
+      id="tab-donante-humano"
       class="need-tab"
       type="button"
       role="tab"
       aria-selected="true"
-      aria-controls="donor-human-fields"
+      aria-controls="donante-human-fields"
       tabindex="0"
-      data-donor-type="humano"
+      data-donante-type="humano"
     >{{humanLabel}}</button>
     <button
-      id="tab-donor-juridico"
+      id="tab-donante-juridico"
       class="need-tab"
       type="button"
       role="tab"
       aria-selected="false"
-      aria-controls="donor-legal-fields"
+      aria-controls="donante-legal-fields"
       tabindex="-1"
-      data-donor-type="juridico"
+      data-donante-type="juridico"
     >{{legalLabel}}</button>
   </div>
 
-  <div id="donor-human-fields" class="form-grid donor-fields-grid" role="tabpanel" aria-labelledby="tab-donor-humano" data-kind="humano">
+  <div id="donante-human-fields" class="form-grid donante-fields-grid" role="tabpanel" aria-labelledby="tab-donante-humano" data-kind="humano">
     <label class="field">
       <span>Nombre *</span>
       <input name="nombre" autocomplete="given-name" placeholder="Ej. Ana" required />
@@ -57,7 +57,7 @@
     </label>
   </div>
 
-  <div id="donor-legal-fields" class="form-grid donor-fields-grid" role="tabpanel" aria-labelledby="tab-donor-juridico" data-kind="juridico" hidden>
+  <div id="donante-legal-fields" class="form-grid donante-fields-grid" role="tabpanel" aria-labelledby="tab-donante-juridico" data-kind="juridico" hidden>
     <label class="field">
       <span>Razón social *</span>
       <input name="razonSocial" autocomplete="organization" placeholder="Ej. Arcos Plateados S.A." />
@@ -94,9 +94,9 @@
   </div>
 </section>
 
-<section class="form-section donor-form-section" aria-labelledby="donor-contact-heading">
-  <h2 id="donor-contact-heading" class="donor-section-title">{{contactSectionTitle}}</h2>
-  <div class="form-grid donor-fields-grid">
+<section class="form-section donante-form-section" aria-labelledby="donante-contact-heading">
+  <h2 id="donante-contact-heading" class="donante-section-title">{{contactSectionTitle}}</h2>
+  <div class="form-grid donante-fields-grid">
     {{#if includeEmail}}
     <label class="field">
       <span>Correo electrónico *</span>

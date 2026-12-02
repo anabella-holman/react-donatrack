@@ -86,7 +86,10 @@ function mountShell() {
 
 function syncActiveNav() {
   app.querySelectorAll('[data-logistics-section]').forEach((link) => {
-    link.classList.toggle('is-active', link.dataset.logisticsSection === currentSection);
+    const active = link.dataset.logisticsSection === currentSection;
+    link.classList.toggle('is-active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
   const nav = document.querySelector('#logistics-nav');
   const toggle = document.querySelector('.menu-toggle');

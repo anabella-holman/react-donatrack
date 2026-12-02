@@ -97,7 +97,7 @@ function addCandidate(map, rawName, rawCategory = '') {
 export function collectSubcategories({
   donations = [],
   needs = [],
-  entityDonations = [],
+  donacionesEntidadBeneficiaria = [],
   featured = [],
   existing = [],
 } = {}) {
@@ -121,7 +121,7 @@ export function collectSubcategories({
     addCandidate(map, need?.subCategoriaNombre || need?.subCategoria, need?.categoria);
   });
 
-  (Array.isArray(entityDonations) ? entityDonations : []).forEach((donation) => {
+  (Array.isArray(donacionesEntidadBeneficiaria) ? donacionesEntidadBeneficiaria : []).forEach((donation) => {
     (donation?.segmentos || []).forEach((segment) => {
       addCandidate(map, segment?.subcategoria || segment?.subCategoria, segment?.categoria);
     });
@@ -229,7 +229,7 @@ export function clearSubcategoryCache(role) {
   }
 }
 
-async function fetchAdminEntityNeeds() {
+async function fetchAdminEntidadBeneficiariaNeeds() {
   try {
     const { data = [] } = await api.get('/entidadBeneficiaria');
     const list = Array.isArray(data) ? data : data.content || [];
@@ -262,7 +262,7 @@ function fetchCatalogForRole(role) {
       const previous = getFreshEntry(role)?.items || [];
       const catalog = collectSubcategories({
         needs: values[0],
-        entityDonations: values[1],
+        donacionesEntidadBeneficiaria: values[1],
         featured: values[2],
         existing: previous,
       });
@@ -277,7 +277,7 @@ function fetchCatalogForRole(role) {
       seedSubcategories(role, { featured: data });
       return data;
     });
-    const needsPromise = fetchAdminEntityNeeds().then((needs) => {
+    const needsPromise = fetchAdminEntidadBeneficiariaNeeds().then((needs) => {
       seedSubcategories(role, { needs });
       return needs;
     });

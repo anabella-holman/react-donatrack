@@ -3,31 +3,31 @@
     <h1>Donantes</h1>
     <p>Directorio de donantes registrados.</p>
   </div>
-  <input id="donor-filter" class="search-input" placeholder="Buscar por nombre o correo" />
+  <input id="donante-filter" class="search-input" type="search" placeholder="Buscar por nombre o correo" aria-label="Filtrar donantes por nombre o correo" />
 </header>
-<section class="dashboard-panel table-wrap">
+<section class="dashboard-panel table-wrap" aria-label="Listado de donantes">
   <table class="data-table">
     <thead>
       <tr>
-        <th>Nombre</th>
-        <th>Correo</th>
-        <th>Tipo</th>
-        <th>Documento</th>
-        <th>Acción</th>
+        <th scope="col">Nombre</th>
+        <th scope="col">Correo</th>
+        <th scope="col">Tipo</th>
+        <th scope="col">Documento</th>
+        <th scope="col">Acción</th>
       </tr>
     </thead>
     <tbody>
-      {{#if donors.length}}
-        {{#each donors}}
-        <tr data-donor-row>
+      {{#if donantes.length}}
+        {{#each donantes}}
+        <tr data-donante-row>
           <td>{{name}}</td>
           <td>{{email}}</td>
           <td>{{type}}</td>
           <td>{{document}}</td>
           <td>
             <div class="table-actions">
-              <button class="button button-quiet" type="button" data-edit-donor="{{email}}">Editar</button>
-              <button class="button button-quiet danger-text" type="button" data-delete-donor="{{email}}">Eliminar</button>
+              <button class="button button-quiet" type="button" data-edit-donante="{{email}}" aria-label="Editar donante {{name}}">Editar</button>
+              <button class="button button-quiet danger-text" type="button" data-delete-donante="{{email}}" aria-label="Eliminar donante {{name}}">Eliminar</button>
             </div>
           </td>
         </tr>
@@ -39,9 +39,9 @@
   </table>
 </section>
 
-<dialog id="edit-donor-dialog" class="native-dialog">
-  <form id="donor-edit" class="registration-form">
-    <h2>Editar donante</h2>
+<dialog id="edit-donante-dialog" class="native-dialog" aria-modal="true" aria-labelledby="edit-donante-title">
+  <form id="donante-edit" class="registration-form">
+    <h2 id="edit-donante-title">Editar donante</h2>
     <input type="hidden" name="originalEmail" />
     <div id="edit-human-fields">
       <label class="field"><span>Nombre *</span><input name="nombre" required /></label>

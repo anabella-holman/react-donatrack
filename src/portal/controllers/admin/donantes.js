@@ -1,14 +1,14 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
-import { bindDonorFormControls, buildDonorPayload, validateDonorExtraFields } from '../../models/donante-form.js';
+import { bindDonanteFormControls, buildDonantePayload, validateDonanteExtraFields } from '../../models/donante-form.js';
 import { errorMessage } from '../ui.js';
 import donanteCamposSource from '../../views/templates/donante-campos.hbs?raw';
-import adminDonorNewSource from '../../views/templates/admin-donante-nuevo.hbs?raw';
-import adminDonorsListSource from '../../views/templates/admin-donantes-lista.hbs?raw';
+import adminDonanteNuevoSource from '../../views/templates/admin-donante-nuevo.hbs?raw';
+import adminDonantesListaSource from '../../views/templates/admin-donantes-lista.hbs?raw';
 
 Handlebars.registerPartial('donanteCampos', donanteCamposSource);
-const renderAdminDonorNew = Handlebars.compile(adminDonorNewSource);
-const renderAdminDonorsList = Handlebars.compile(adminDonorsListSource);
+const renderAdminDonanteNuevo = Handlebars.compile(adminDonanteNuevoSource);
+const renderAdminDonantesLista = Handlebars.compile(adminDonantesListaSource);
 
 function contactOf(person, medium) {
   const values = person?.mediosDeContacto;
@@ -25,46 +25,46 @@ function showResult(id, text, error = false) {
   if (error) box.setAttribute('role', 'alert');
 }
 
-export function renderAdminDonorNewSkeleton() {
-  return renderAdminDonorNew({ loading: true });
+export function renderAdminDonanteNuevoSkeleton() {
+  return renderAdminDonanteNuevo({ loading: true });
 }
 
-export async function renderDonorsResourcePage(page) {
+export async function renderDonantesResourcePage(page) {
   if (page === 'admin-donantes') {
-    return '<header class="page-heading"><div><h1>Gestión de donantes</h1><p>Administrá el directorio de donantes.</p></div></header><div class="dashboard-grid"><a class="dashboard-panel quick-link" href="/portal/admin-donantes-lista.html"><h2>Ver donantes</h2><p>Buscar, editar o dar de baja registros.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-nuevo.html"><h2>Nuevo donante</h2><p>Registrar una persona humana o jurídica.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-importar.html"><h2>Importar archivo</h2><p>Cargar donantes desde CSV o Excel.</p></a></div>';
+    return '<header class="page-heading"><div><h1>Gestión de donantes</h1><p>Administrá el directorio de donantes.</p></div></header><div class="dashboard-grid" role="region" aria-label="Accesos rápidos de donantes"><a class="dashboard-panel quick-link" href="/portal/admin-donantes-lista.html"><h2>Ver donantes</h2><p>Buscar, editar o dar de baja registros.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-nuevo.html"><h2>Nuevo donante</h2><p>Registrar una persona humana o jurídica.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-importar.html"><h2>Importar archivo</h2><p>Cargar donantes desde CSV o Excel.</p></a></div>';
   }
   if (page === 'admin-donantes-lista') {
     const { data } = await api.get('/donantes');
-    const donors = (Array.isArray(data) ? data : []).map((d) => ({
+    const donantes = (Array.isArray(data) ? data : []).map((d) => ({
       name: d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : (d.persona?.razonSocial || d.nombre || d.razonSocial || ''),
       email: contactOf(d.persona, 'EMAIL') || d.email || '',
       type: d.persona?.tipoPersona || d.tipoPersona || '',
       document: d.persona?.nroDocumento || d.dni || d.persona?.cuit || '',
     }));
-    return renderAdminDonorsList({ donors });
+    return renderAdminDonantesLista({ donantes });
   }
   if (page === 'admin-donantes-importar') {
-    return '<header class="page-heading"><div><h1>Importar donantes</h1><p>Seleccioná un archivo CSV o Excel para cargar varios registros.</p></div></header><form id="donor-import" class="registration-form dashboard-panel"><label class="field"><span>Archivo CSV o Excel *</span><input name="file" type="file" accept=".csv,.xlsx,.xls" required></label><p id="resource-result" class="status-message" hidden></p><button class="button button-primary">Importar donantes</button></form>';
+    return '<header class="page-heading"><div><h1>Importar donantes</h1><p>Seleccioná un archivo CSV o Excel para cargar varios registros.</p></div></header><form id="donante-import" class="registration-form dashboard-panel" aria-label="Formulario de importación de donantes"><label class="field"><span>Archivo CSV o Excel *</span><input name="file" type="file" accept=".csv,.xlsx,.xls" required></label><p id="resource-result" class="status-message" role="status" aria-live="polite" hidden></p><button class="button button-primary" type="submit">Importar donantes</button></form>';
   }
   return null;
 }
 
-export function mountAdminDonorNewForm() {
-  const container = document.querySelector('#admin-donor-form-container');
+export function mountAdminDonanteNuevoForm() {
+  const container = document.querySelector('#admin-donante-form-container');
   if (!container) return;
 
   const extractContainerHtml = (loading) => {
     const temp = document.createElement('div');
-    temp.innerHTML = renderAdminDonorNew({ loading });
-    return temp.querySelector('#admin-donor-form-container')?.innerHTML || '';
+    temp.innerHTML = renderAdminDonanteNuevo({ loading });
+    return temp.querySelector('#admin-donante-form-container')?.innerHTML || '';
   };
 
   requestAnimationFrame(() => {
     container.innerHTML = extractContainerHtml(false);
-    const form = container.querySelector('#donor-create');
+    const form = container.querySelector('#donante-create');
     if (!form) return;
     const errorBox = form.querySelector('#resource-error');
-    const controls = bindDonorFormControls(form, {
+    const controls = bindDonanteFormControls(form, {
       onTypeChange: () => { if (errorBox) errorBox.hidden = true; },
     });
 
@@ -74,13 +74,13 @@ export function mountAdminDonorNewForm() {
       if (!form.reportValidity()) return;
 
       const tipo = controls.getType();
-      const validationError = validateDonorExtraFields(form, tipo);
+      const validationError = validateDonanteExtraFields(form, tipo);
       if (validationError) {
         showResult('resource-error', validationError, true);
         return;
       }
 
-      const payload = buildDonorPayload(form, tipo);
+      const payload = buildDonantePayload(form, tipo);
       const skeletonWrapper = document.createElement('div');
       skeletonWrapper.innerHTML = extractContainerHtml(true);
       form.hidden = true;
@@ -98,19 +98,19 @@ export function mountAdminDonorNewForm() {
   });
 }
 
-export function bindDonors() {
-  document.querySelector('#donor-filter')?.addEventListener('input', (e) => {
+export function bindDonantes() {
+  document.querySelector('#donante-filter')?.addEventListener('input', (e) => {
     const query = e.target.value.toLowerCase();
-    document.querySelectorAll('[data-donor-row]').forEach((row) => {
+    document.querySelectorAll('[data-donante-row]').forEach((row) => {
       row.hidden = !row.textContent.toLowerCase().includes(query);
     });
   });
 
-  document.querySelectorAll('[data-delete-donor]').forEach((button) => {
+  document.querySelectorAll('[data-delete-donante]').forEach((button) => {
     button.addEventListener('click', async () => {
-      if (!confirm(`¿Eliminar el registro de ${button.dataset.deleteDonor}?`)) return;
+      if (!confirm(`¿Eliminar el registro de ${button.dataset.deleteDonante}?`)) return;
       try {
-        await api.delete(`/donantes/${encodeURIComponent(button.dataset.deleteDonor)}`);
+        await api.delete(`/donantes/${encodeURIComponent(button.dataset.deleteDonante)}`);
         button.closest('tr').remove();
       } catch (e) {
         alert(errorMessage(e, 'No se pudo eliminar.'));
@@ -118,17 +118,17 @@ export function bindDonors() {
     });
   });
 
-  const dialog = document.querySelector('#edit-donor-dialog');
-  const edit = document.querySelector('#donor-edit');
-  document.querySelectorAll('[data-edit-donor]').forEach((button) => {
+  const dialog = document.querySelector('#edit-donante-dialog');
+  const edit = document.querySelector('#donante-edit');
+  document.querySelectorAll('[data-edit-donante]').forEach((button) => {
     button.addEventListener('click', async () => {
       try {
-        const { data } = await api.get(`/donantes/${encodeURIComponent(button.dataset.editDonor)}`);
+        const { data } = await api.get(`/donantes/${encodeURIComponent(button.dataset.editDonante)}`);
         const p = data.persona || data;
         const human = p.tipoPersona === 'HUMANA' || Boolean(p.nombre);
         edit.dataset.kind = human ? 'humano' : 'juridico';
-        edit.elements.originalEmail.value = button.dataset.editDonor;
-        edit.elements.email.value = contactOf(p, 'EMAIL') || button.dataset.editDonor;
+        edit.elements.originalEmail.value = button.dataset.editDonante;
+        edit.elements.email.value = contactOf(p, 'EMAIL') || button.dataset.editDonante;
         edit.elements.telefono.value = contactOf(p, 'SMS') || contactOf(p, 'WHATSAPP');
         edit.elements.calle.value = p.direccion?.calle1 || p.direccion?.calle || '';
         edit.elements.altura.value = p.direccion?.altura || '';
@@ -179,7 +179,7 @@ export function bindDonors() {
     }
   });
 
-  document.querySelector('#donor-import')?.addEventListener('submit', async (event) => {
+  document.querySelector('#donante-import')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const file = new FormData(event.currentTarget).get('file');
     const body = new FormData();

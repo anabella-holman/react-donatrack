@@ -92,12 +92,12 @@
         <article class="dashboard-panel route-card route-skeleton-card">
           <div class="skeleton-box skeleton-title skeleton-w-50"></div>
           <div class="skeleton-box skeleton-sub skeleton-w-65"></div>
-          <div class="skeleton-box donor-skeleton-input"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
         </article>
         <article class="dashboard-panel route-card route-skeleton-card">
           <div class="skeleton-box skeleton-title skeleton-w-55"></div>
           <div class="skeleton-box skeleton-sub skeleton-w-60"></div>
-          <div class="skeleton-box donor-skeleton-input"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
         </article>
       </div>
     {{else if recorridos.error}}
@@ -144,7 +144,7 @@
         <label class="field">
           <span>Chofer</span>
           {{#if choferes.loading}}
-            <div class="skeleton-box donor-skeleton-input" aria-hidden="true"></div>
+            <div class="skeleton-box donante-skeleton-input" aria-hidden="true"></div>
           {{else}}
             <select name="choferId" required>
               <option value="">Seleccioná un chofer</option>
@@ -155,7 +155,7 @@
         <label class="field">
           <span>Camión</span>
           {{#if camiones.loading}}
-            <div class="skeleton-box donor-skeleton-input" aria-hidden="true"></div>
+            <div class="skeleton-box donante-skeleton-input" aria-hidden="true"></div>
           {{else}}
             <select name="camionId" required>
               <option value="">Seleccioná un camión</option>
@@ -200,7 +200,7 @@
         <article class="dashboard-panel route-card route-skeleton-card">
           <div class="skeleton-box skeleton-title skeleton-w-50"></div>
           <div class="skeleton-box skeleton-sub skeleton-w-65"></div>
-          <div class="skeleton-box donor-skeleton-input"></div>
+          <div class="skeleton-box donante-skeleton-input"></div>
         </article>
       </div>
     {{else if recorridos.error}}

@@ -47,7 +47,7 @@ export function statusMeta(rawStatus) {
   return { statusLabel, statusClass: 'status-muted' };
 }
 
-export function formatEntityAddress(direccion) {
+export function formatEntidadBeneficiariaAddress(direccion) {
   if (!direccion) return '';
   const street = [direccion.calle1 || direccion.calle, direccion.altura ? String(direccion.altura) : ''].filter(Boolean).join(' ');
   const city = direccion.ciudad?.nombre || direccion.ciudadNombre || '';

@@ -3,8 +3,8 @@ import { api } from '../models/api.js';
 import { hasRole, readSession } from '../models/session.js';
 import { bindDashboardShell, errorMessage, escapeHtml } from './ui.js';
 import { bindEditForm, bindNewForm, donationFormPage, loadDonationsData, renderDonationsSkeleton, setupMatchmakingModal } from './admin/donaciones.js';
-import { bindDonors, mountAdminDonorNewForm, renderAdminDonorNewSkeleton, renderDonorsResourcePage } from './admin/donantes.js';
-import { loadEntitiesData, renderEntitiesSkeleton } from './admin/entidades-beneficiarias.js';
+import { bindDonantes, mountAdminDonanteNuevoForm, renderAdminDonanteNuevoSkeleton, renderDonantesResourcePage } from './admin/donantes.js';
+import { loadEntidadesBeneficiariasData, renderEntidadesBeneficiariasSkeleton } from './admin/entidades-beneficiarias.js';
 import shellSource from '../views/templates/admin-shell.hbs?raw';
 import '../views/styles/index.css';
 
@@ -19,18 +19,18 @@ async function init() {
   const page = location.pathname.split('/').pop().replace('.html', '');
   let inner;
   if (page === 'admin-donaciones') inner = renderDonationsSkeleton();
-  else if (page === 'admin-donantes-nuevo') inner = renderAdminDonorNewSkeleton();
-  else if (page === 'admin-entidades') inner = renderEntitiesSkeleton();
+  else if (page === 'admin-donantes-nuevo') inner = renderAdminDonanteNuevoSkeleton();
+  else if (page === 'admin-entidades') inner = renderEntidadesBeneficiariasSkeleton();
   else if (page === 'admin-donacion-nueva') inner = await donationFormPage('new');
   else if (page === 'admin-donacion-editar') inner = await donationFormPage('edit');
-  else inner = (await renderDonorsResourcePage(page)) ?? (await resourcePage(page));
+  else inner = (await renderDonantesResourcePage(page)) ?? (await resourcePage(page));
 
   document.querySelector('#app').innerHTML = renderShell({
     user: { name: session.user.nombre || session.user.name || 'Usuario', email: session.user.email, role: session.user.role },
     active: {
       donations: page.startsWith('admin-donacion'),
-      donors: page.startsWith('admin-donante'),
-      entities: page === 'admin-entidades',
+      donantes: page.startsWith('admin-donante'),
+      entidadesBeneficiarias: page === 'admin-entidades',
       supervisors: page.startsWith('admin-supervisor'),
       logistics: page === 'admin-logistica',
     },
@@ -44,11 +44,11 @@ async function init() {
     setupMatchmakingModal();
     loadDonationsData();
   }
-  if (page === 'admin-donantes-nuevo') mountAdminDonorNewForm();
+  if (page === 'admin-donantes-nuevo') mountAdminDonanteNuevoForm();
   if (page === 'admin-donacion-nueva') bindNewForm();
   if (page === 'admin-donacion-editar') bindEditForm();
-  if (page.startsWith('admin-donantes') && page !== 'admin-donantes-nuevo') bindDonors();
-  if (page === 'admin-entidades') loadEntitiesData();
+  if (page.startsWith('admin-donantes') && page !== 'admin-donantes-nuevo') bindDonantes();
+  if (page === 'admin-entidades') loadEntidadesBeneficiariasData();
   if (page.startsWith('admin-supervisores')) bindSupervisors();
   if (page === 'admin-logistica') bindLogistica();
 }

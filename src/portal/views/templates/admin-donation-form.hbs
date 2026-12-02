@@ -7,11 +7,12 @@
 <form id="donation-form" class="registration-form donation-form-layout">
   <section class="dashboard-panel donation-card-block">
     {{#if create}}
-    <label class="field"><span>Buscar donante por correo o DNI *</span><input id="donor-search" autocomplete="off"
+    <label class="field"><span>Buscar donante por correo o DNI *</span><input id="donante-search" autocomplete="off"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="donante-results"
         placeholder="Correo electrónico o número de documento" required />
-      <div id="donor-results" class="search-results" role="listbox"></div>
+      <div id="donante-results" class="search-results" role="listbox" aria-label="Resultados de donantes"></div>
     </label>
-    <p id="selected-donor" class="selected-donor" hidden></p>
+    <p id="selected-donante" class="selected-donante" role="status" aria-live="polite" hidden></p>
     {{/if}}
     <label class="field"><span>Descripción de la donación *</span><input name="descripcion" value="{{descripcion}}"
         placeholder="Ej. Alimentos para el depósito" required /></label>

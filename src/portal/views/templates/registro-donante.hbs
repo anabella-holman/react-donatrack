@@ -19,8 +19,8 @@
         </li>
       </ol>
 
-      <form id="donor-form" class="registration-form" novalidate>
-        <div id="donor-step-1" class="wizard-pane">
+      <form id="donante-form" class="registration-form" aria-label="Formulario de registro de donante" novalidate>
+        <div id="donante-step-1" class="wizard-pane">
           {{> donanteCampos
             typeSectionTitle="1. Tipo de donante"
             contactSectionTitle="2. Contacto y domicilio"
@@ -32,7 +32,7 @@
           <button id="continue-registration" class="button button-primary submit-button" type="button">Continuar</button>
         </div>
 
-        <div id="donor-step-2" class="wizard-pane" hidden>
+        <div id="donante-step-2" class="wizard-pane" hidden>
           {{> accountStep
             hint="Ingresá un correo y contraseña para crear tu cuenta, o accedé directamente con Google."
             emailLabel="Correo electrónico *"

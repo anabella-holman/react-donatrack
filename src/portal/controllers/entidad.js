@@ -61,13 +61,13 @@ function render() {
 }
 
 async function loadAlerts() {
-  const container = document.querySelector('#entity-alerts');
+  const container = document.querySelector('#entidad-beneficiaria-alerts');
   container.innerHTML = '<p role="status">Cargando avisos…</p>';
   try {
     const [{ data: alerts }, { data: donations }] = await Promise.all([
       api.get('/entidades/me/avisos'), api.get('/entidades/me/donaciones'),
     ]);
-    seedSubcategories('ENTIDAD_BENEFICIARIA', { entityDonations: donations });
+    seedSubcategories('ENTIDAD_BENEFICIARIA', { donacionesEntidadBeneficiaria: donations });
     const items = (Array.isArray(alerts) ? alerts : []).map((alert) => {
       const sid = String(alert.segmentoId ?? '');
       const donation = (Array.isArray(donations) ? donations : []).find((d) => d.segmentos?.some((s) => String(s.id) === sid));
@@ -78,7 +78,7 @@ async function loadAlerts() {
         segmentId: sid,
         fechaLabel: alert.fecha ? new Date(alert.fecha).toLocaleString('es-AR') : '',
         donationDescription: donation?.descripcion || 'Donación recibida',
-        donor: donation?.donante || 'Donante',
+        donante: donation?.donante || 'Donante',
         itemDescription: [segment?.subcategoria, segment?.categoria].filter(Boolean).join(' · '),
         quantity: segment ? `${segment.cantidad} ${segment.unidad || 'unidades'}` : '',
         state: segment?.estado?.replaceAll('_', ' ') || '',

@@ -1,33 +1,33 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
-import { formatEntityAddress } from '../../models/formatters.js';
+import { formatEntidadBeneficiariaAddress } from '../../models/formatters.js';
 import { seedSubcategories } from '../../models/subcategorias.js';
 import { errorMessage } from '../ui.js';
-import adminEntitiesSource from '../../views/templates/admin-entidades-beneficiarias.hbs?raw';
+import adminEntidadesBeneficiariasSource from '../../views/templates/admin-entidades-beneficiarias.hbs?raw';
 
-const renderAdminEntities = Handlebars.compile(adminEntitiesSource);
+const renderAdminEntidadesBeneficiarias = Handlebars.compile(adminEntidadesBeneficiariasSource);
 
-const ENTITY_SKELETON_ROWS = [
+const ENTIDAD_BENEFICIARIA_SKELETON_ROWS = [
   { nameWidthClass: 'skeleton-w-75', metaWidthClass: 'skeleton-w-55', addressWidthClass: 'skeleton-w-80', needTitleWidthClass: 'skeleton-w-60', needSubWidthClass: 'skeleton-w-75' },
   { nameWidthClass: 'skeleton-w-65', metaWidthClass: 'skeleton-w-50', addressWidthClass: 'skeleton-w-70', needTitleWidthClass: 'skeleton-w-55', needSubWidthClass: 'skeleton-w-80' },
   { nameWidthClass: 'skeleton-w-80', metaWidthClass: 'skeleton-w-60', addressWidthClass: 'skeleton-w-75', needTitleWidthClass: 'skeleton-w-65', needSubWidthClass: 'skeleton-w-70' },
   { nameWidthClass: 'skeleton-w-70', metaWidthClass: 'skeleton-w-50', addressWidthClass: 'skeleton-w-65', needTitleWidthClass: 'skeleton-w-50', needSubWidthClass: 'skeleton-w-75' },
 ];
 
-export function renderEntitiesSkeleton() {
-  return renderAdminEntities({ loading: true, skeletons: ENTITY_SKELETON_ROWS });
+export function renderEntidadesBeneficiariasSkeleton() {
+  return renderAdminEntidadesBeneficiarias({ loading: true, skeletons: ENTIDAD_BENEFICIARIA_SKELETON_ROWS });
 }
 
-function renderEntitiesBodyState(context) {
-  const container = document.querySelector('#entities-grid-body');
+function renderEntidadesBeneficiariasBodyState(context) {
+  const container = document.querySelector('#entidades-beneficiarias-grid-body');
   if (!container) return;
   const temp = document.createElement('div');
-  temp.innerHTML = renderAdminEntities(context);
-  const newBody = temp.querySelector('#entities-grid-body');
+  temp.innerHTML = renderAdminEntidadesBeneficiarias(context);
+  const newBody = temp.querySelector('#entidades-beneficiarias-grid-body');
   if (newBody) container.innerHTML = newBody.innerHTML;
 }
 
-export async function loadEntitiesData() {
+export async function loadEntidadesBeneficiariasData() {
   try {
     const { data = [] } = await api.get('/entidadBeneficiaria');
     const list = Array.isArray(data) ? data : data.content || [];
@@ -36,7 +36,7 @@ export async function loadEntitiesData() {
       const details = raw.datosDeEntidad || raw;
       const name = details.razonSocial || raw.razonSocial || raw.nombre || 'Entidad beneficiaria';
       const meta = [details.tipo, details.rubro].filter(Boolean).join(' · ');
-      const address = formatEntityAddress(details.direccion || raw.direccion);
+      const address = formatEntidadBeneficiariaAddress(details.direccion || raw.direccion);
 
       let activeNeeds = [];
       let needsError = false;
@@ -67,12 +67,12 @@ export async function loadEntitiesData() {
       return { id, name, meta, address, activeNeeds, needsError };
     }));
 
-    renderEntitiesBodyState({ entities: settled, loading: false });
+    renderEntidadesBeneficiariasBodyState({ entidadesBeneficiarias: settled, loading: false });
   } catch (err) {
-    renderEntitiesBodyState({ error: errorMessage(err, 'Ocurrió un error al consultar las entidades beneficiarias.'), loading: false });
-    document.querySelector('#btn-retry-entities')?.addEventListener('click', () => {
-      renderEntitiesBodyState({ loading: true, skeletons: ENTITY_SKELETON_ROWS });
-      loadEntitiesData();
+    renderEntidadesBeneficiariasBodyState({ error: errorMessage(err, 'Ocurrió un error al consultar las entidades beneficiarias.'), loading: false });
+    document.querySelector('#btn-retry-entidades-beneficiarias')?.addEventListener('click', () => {
+      renderEntidadesBeneficiariasBodyState({ loading: true, skeletons: ENTIDAD_BENEFICIARIA_SKELETON_ROWS });
+      loadEntidadesBeneficiariasData();
     });
   }
 }

@@ -25,11 +25,11 @@ const renderDonationForm = Handlebars.compile(formSource);
 const renderDonationItem = Handlebars.compile(itemSource);
 
 const SKELETON_ROWS = [
-  { descWidthClass: 'skeleton-w-80', itemTitleWidthClass: 'skeleton-w-60', itemSubWidthClass: 'skeleton-w-80', donorWidthClass: 'skeleton-w-70', destWidthClass: 'skeleton-w-65' },
-  { descWidthClass: 'skeleton-w-65', itemTitleWidthClass: 'skeleton-w-55', itemSubWidthClass: 'skeleton-w-75', donorWidthClass: 'skeleton-w-85', destWidthClass: 'skeleton-w-60' },
-  { descWidthClass: 'skeleton-w-85', itemTitleWidthClass: 'skeleton-w-70', itemSubWidthClass: 'skeleton-w-80', donorWidthClass: 'skeleton-w-60', destWidthClass: 'skeleton-w-70' },
-  { descWidthClass: 'skeleton-w-70', itemTitleWidthClass: 'skeleton-w-50', itemSubWidthClass: 'skeleton-w-75', donorWidthClass: 'skeleton-w-75', destWidthClass: 'skeleton-w-80' },
-  { descWidthClass: 'skeleton-w-75', itemTitleWidthClass: 'skeleton-w-60', itemSubWidthClass: 'skeleton-w-70', donorWidthClass: 'skeleton-w-70', destWidthClass: 'skeleton-w-65' },
+  { descWidthClass: 'skeleton-w-80', itemTitleWidthClass: 'skeleton-w-60', itemSubWidthClass: 'skeleton-w-80', donanteWidthClass: 'skeleton-w-70', destWidthClass: 'skeleton-w-65' },
+  { descWidthClass: 'skeleton-w-65', itemTitleWidthClass: 'skeleton-w-55', itemSubWidthClass: 'skeleton-w-75', donanteWidthClass: 'skeleton-w-85', destWidthClass: 'skeleton-w-60' },
+  { descWidthClass: 'skeleton-w-85', itemTitleWidthClass: 'skeleton-w-70', itemSubWidthClass: 'skeleton-w-80', donanteWidthClass: 'skeleton-w-60', destWidthClass: 'skeleton-w-70' },
+  { descWidthClass: 'skeleton-w-70', itemTitleWidthClass: 'skeleton-w-50', itemSubWidthClass: 'skeleton-w-75', donanteWidthClass: 'skeleton-w-75', destWidthClass: 'skeleton-w-80' },
+  { descWidthClass: 'skeleton-w-75', itemTitleWidthClass: 'skeleton-w-60', itemSubWidthClass: 'skeleton-w-70', donanteWidthClass: 'skeleton-w-70', destWidthClass: 'skeleton-w-65' },
 ];
 
 let activeMatchmakingRequest = 0;
@@ -43,11 +43,11 @@ function mapDonation(item) {
     ...segment,
     ...statusMeta(segment.estado),
     unit: segment.unidad || '',
-    entity: segment.entidadNombre || segment.entidadBeneficiariaNombre,
+    entidadBeneficiaria: segment.entidadNombre || segment.entidadBeneficiariaNombre,
   }));
   return {
     ...item,
-    destinations: [...new Set(segments.map((segment) => segment.entity).filter(Boolean))].join(', ') || 'Sin asignar',
+    destinations: [...new Set(segments.map((segment) => segment.entidadBeneficiaria).filter(Boolean))].join(', ') || 'Sin asignar',
     donacionesSegmentadas: segments,
   };
 }
@@ -188,10 +188,10 @@ async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
     const productName = data.subCategoria || segmentLabel.split(' · ')[0] || 'este producto';
     const rawCandidates = data.huboCoincidencias ? (data.coincidencias || []) : [];
 
-    const candidates = rawCandidates.map((entity) => ({
-      id: entity.id,
-      razonSocial: entity.razonSocial,
-      needsLabel: `${entity.cantNecesidadesActivas ?? 0} ${entity.cantNecesidadesActivas === 1 ? 'necesidad activa' : 'necesidades activas'}`,
+    const candidates = rawCandidates.map((entidadBeneficiaria) => ({
+      id: entidadBeneficiaria.id,
+      razonSocial: entidadBeneficiaria.razonSocial,
+      needsLabel: `${entidadBeneficiaria.cantNecesidadesActivas ?? 0} ${entidadBeneficiaria.cantNecesidadesActivas === 1 ? 'necesidad activa' : 'necesidades activas'}`,
     }));
 
     body.innerHTML = renderMatchmakingResults({
@@ -201,15 +201,15 @@ async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
       candidates,
     });
 
-    body.querySelectorAll('[data-assign-entity]').forEach((assignButton) => {
+    body.querySelectorAll('[data-assign-entidad-beneficiaria]').forEach((assignButton) => {
       assignButton.addEventListener('click', async () => {
-        const allButtons = [...body.querySelectorAll('[data-assign-entity]')];
+        const allButtons = [...body.querySelectorAll('[data-assign-entidad-beneficiaria]')];
         allButtons.forEach((btn) => { btn.disabled = true; });
         assignButton.textContent = 'Asignando…';
         try {
           await api.post('/matchmaking/asignar', {
             donacionSegmentadaId: Number(segmentId),
-            entidadBeneficiariaId: Number(assignButton.dataset.assignEntity),
+            entidadBeneficiariaId: Number(assignButton.dataset.assignEntidadBeneficiaria),
           });
           modal.close();
           await refreshDonationBlock(donationId);
@@ -250,11 +250,11 @@ export async function donationFormPage(page) {
 
 export function bindNewForm() {
   const form = document.querySelector('#donation-form');
-  const donorSearch = document.querySelector('#donor-search');
-  const results = document.querySelector('#donor-results');
-  const selected = document.querySelector('#selected-donor');
+  const donanteSearch = document.querySelector('#donante-search');
+  const results = document.querySelector('#donante-results');
+  const selected = document.querySelector('#selected-donante');
   const items = document.querySelector('#donation-items');
-  let donor = null;
+  let donante = null;
   let nextId = 1;
 
   const syncItemsMeta = () => {
@@ -287,17 +287,18 @@ export function bindNewForm() {
   prefetchSubcategories('ADMIN');
   document.querySelector('#add-item').addEventListener('click', addItem);
 
-  const donorSearcher = createDebouncedSearch({
+  const donanteSearcher = createDebouncedSearch({
     delay: 300,
     onSearch: async (query, signal) => {
       const clean = query.replace(/[.\s-]/g, '');
       const { data } = /^\d+$/.test(clean)
         ? await api.get('/donantes/dni', { params: { dni: clean }, signal })
         : await api.get('/donantes/buscar', { params: { email: query }, signal });
-      if (signal.aborted || donorSearch.value.trim() !== query) return;
+      if (signal.aborted || donanteSearch.value.trim() !== query) return;
       const list = Array.isArray(data) ? data : data ? [data] : [];
       if (!list.length) {
         results.textContent = 'No encontramos ese donante.';
+        donanteSearch.setAttribute('aria-expanded', 'true');
         return;
       }
       results.replaceChildren(...list.map((person) => {
@@ -307,38 +308,42 @@ export function bindNewForm() {
         button.setAttribute('role', 'option');
         button.textContent = `${person.nombre || person.razonSocial || 'Donante'} · ${person.email || person.dni || ''}`;
         button.addEventListener('click', () => {
-          donorSearcher.cancel();
-          donor = person;
+          donanteSearcher.cancel();
+          donante = person;
           selected.textContent = `Donante: ${button.textContent}`;
           selected.hidden = false;
-          donorSearch.value = button.textContent;
+          donanteSearch.value = button.textContent;
+          donanteSearch.setAttribute('aria-expanded', 'false');
           results.replaceChildren();
         });
         return button;
       }));
+      donanteSearch.setAttribute('aria-expanded', 'true');
     },
     onError: () => {
       results.textContent = 'No encontramos ese donante.';
+      donanteSearch.setAttribute('aria-expanded', 'true');
     },
   });
 
-  donorSearch.addEventListener('input', () => {
-    donor = null;
+  donanteSearch.addEventListener('input', () => {
+    donante = null;
     selected.hidden = true;
-    const query = donorSearch.value.trim();
+    const query = donanteSearch.value.trim();
     if (query.length < 3) {
-      donorSearcher.cancel();
+      donanteSearcher.cancel();
+      donanteSearch.setAttribute('aria-expanded', 'false');
       results.replaceChildren();
       return;
     }
-    donorSearcher.run(query);
+    donanteSearcher.run(query);
   });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const error = document.querySelector('#donation-error');
     error.hidden = true;
-    if (!donor?.id) {
+    if (!donante?.id) {
       error.textContent = 'Seleccioná un donante de los resultados.';
       error.hidden = false;
       return;
@@ -346,7 +351,7 @@ export function bindNewForm() {
     const fd = new FormData(form);
     const goods = [...items.querySelectorAll('.donation-item')].map((node) => readGood(fd, node.dataset.item));
     try {
-      await api.post('/donaciones', { descripcion: fd.get('descripcion'), donanteId: donor.id, bienes: goods });
+      await api.post('/donaciones', { descripcion: fd.get('descripcion'), donanteId: donante.id, bienes: goods });
       goods.forEach((good) => addSubcategoryToCache('ADMIN', good.subCategoria?.descripcion, good.subCategoria?.categoria));
       location.assign('/portal/admin-donaciones.html');
     } catch (e) {

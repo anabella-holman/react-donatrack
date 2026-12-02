@@ -50,7 +50,7 @@ async function loadDonations() {
     container.innerHTML = data.map((donacion) => card({
       category: donacion.categoria || 'Sin categoría',
       description: descripcionDonacion(donacion),
-      entity: donacion.entidad || 'una entidad beneficiaria',
+      entidadBeneficiaria: donacion.entidad || 'una entidad beneficiaria',
       date: fechaCorta(donacion.fechaEntrega),
     })).join('');
   } catch {

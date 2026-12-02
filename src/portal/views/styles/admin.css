@@ -42,22 +42,22 @@
   cursor: pointer;
 }
 
-.selected-donor {
+.selected-donante {
   padding: .75rem;
   border-radius: .5rem;
   background: #edf7f0;
   color: var(--color-primary-dark);
 }
 
-.entity-card {
+.entidad-beneficiaria-card {
   display: grid;
   align-content: start;
   gap: .8rem;
   padding: 1.2rem;
 }
 
-.entity-card h2,
-.entity-card p {
+.entidad-beneficiaria-card h2,
+.entidad-beneficiaria-card p {
   margin: 0;
 }
 
@@ -149,7 +149,7 @@
 /* Alineación de encabezados idéntica a sus celdas */
 .donations-grid-header .col-desc,
 .donations-grid-header .col-items,
-.donations-grid-header .col-donor,
+.donations-grid-header .col-donante,
 .donations-grid-header .col-dest {
   text-align: left;
 }
@@ -212,7 +212,7 @@
   font-size: 0.8rem;
 }
 
-.donations-table-grid .segment-entity {
+.donations-table-grid .segment-entidad-beneficiaria {
   color: var(--color-primary-dark);
   font-size: 0.82rem;
   font-weight: 600;
@@ -502,7 +502,7 @@
   display: none;
 }
 
-.donor-form-section {
+.donante-form-section {
   display: grid;
   gap: 1.35rem;
   padding: 1.5rem;
@@ -512,49 +512,49 @@
   box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
 }
 
-.donor-form-section>.field,
-.donor-form-section>.form-grid {
+.donante-form-section>.field,
+.donante-form-section>.form-grid {
   margin-top: 0;
 }
 
-.donor-section-title {
+.donante-section-title {
   margin: 0;
   color: var(--color-primary-dark);
   font-size: 1.1rem;
   font-weight: 700;
 }
 
-.donor-fields-grid {
+.donante-fields-grid {
   row-gap: 1.5rem;
   column-gap: 1.25rem;
   align-items: start;
 }
 
-.donor-type-tabs {
+.donante-type-tabs {
   margin-top: -0.25rem;
 }
 
-.donor-skeleton-card {
+.donante-skeleton-card {
   gap: 1.35rem;
 }
 
-.donor-skeleton-tabs {
+.donante-skeleton-tabs {
   display: flex;
   gap: 0.6rem;
 }
 
-.donor-skeleton-tab {
+.donante-skeleton-tab {
   width: 9rem;
   height: 2.35rem;
   border-radius: 0.5rem;
 }
 
-.donor-skeleton-field {
+.donante-skeleton-field {
   display: grid;
   gap: 0.5rem;
 }
 
-.donor-skeleton-input {
+.donante-skeleton-input {
   width: 100%;
   height: 3rem;
   border-radius: 0.5rem;
@@ -579,19 +579,19 @@
 }
 
 /* Resumen de entidades beneficiarias (estilo cards similar a admin-donaciones) */
-.entities-table-grid {
+.entidades-beneficiarias-table-grid {
   min-width: 760px;
 }
 
-.entities-grid-header,
-.entities-grid-row {
+.entidades-beneficiarias-grid-header,
+.entidades-beneficiarias-grid-row {
   display: grid;
   grid-template-columns: 1.2fr 1.3fr 2fr;
   column-gap: 16px;
   padding: 1rem 1.15rem;
 }
 
-.entities-grid-header {
+.entidades-beneficiarias-grid-header {
   padding-block: .45rem .65rem;
   background-color: transparent;
   font-weight: 700;
@@ -602,7 +602,7 @@
   align-items: center;
 }
 
-.entities-grid-row {
+.entidades-beneficiarias-grid-row {
   align-items: start;
   border: 1px solid var(--color-border);
   border-radius: 13px;
@@ -611,18 +611,18 @@
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.entities-grid-row:hover {
+.entidades-beneficiarias-grid-row:hover {
   border-color: #cbd5e1;
   box-shadow: 0 4px 14px rgb(15 23 42 / 7%);
 }
 
-.entity-primary-info,
-.entity-skeleton-stack {
+.entidad-beneficiaria-primary-info,
+.entidad-beneficiaria-skeleton-stack {
   display: grid;
   gap: 0.35rem;
 }
 
-.entity-address-text {
+.entidad-beneficiaria-address-text {
   color: #334155;
   font-size: 0.92rem;
   line-height: 1.5;

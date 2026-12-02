@@ -3,13 +3,13 @@
     <h1>Misiones e insignias</h1>
     <p>Consultá tu nivel, tu progreso y las insignias que obtuviste.</p>
   </div>
-  <button class="button button-outline" data-refresh {{#if loading}}disabled{{/if}}>Actualizar</button>
+  <button class="button button-outline" type="button" data-refresh {{#if loading}}disabled{{/if}}>Actualizar</button>
 </header>
 
 {{#if loading}}
   <section class="dashboard-panel mission-skeleton-hero" aria-hidden="true">
     <div class="segment-heading">
-      <div class="entity-skeleton-stack">
+      <div class="entidad-beneficiaria-skeleton-stack">
         <div class="skeleton-box skeleton-sub skeleton-w-50"></div>
         <div class="skeleton-box skeleton-title skeleton-w-75"></div>
       </div>
@@ -38,11 +38,11 @@
     </article>
   </section>
 {{else if profile}}
-  <section class="dashboard-panel mission-profile-card">
+  <section class="dashboard-panel mission-profile-card" aria-labelledby="categoria-donante-heading">
     <div class="segment-heading">
       <div>
         <p class="step-number">Tu categoría</p>
-        <h2>{{profile.categoriaDonante}}</h2>
+        <h2 id="categoria-donante-heading">{{profile.categoriaDonante}}</h2>
       </div>
       <label class="toggle-switch">
         <input type="checkbox" role="switch" data-visibility {{#if profile.visibilidadInsignia}}checked{{/if}} />

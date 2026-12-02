@@ -1,6 +1,6 @@
 {{#if alerts.length}}
   {{#each alerts}}
-    <article class="dashboard-panel entity-alert-card">
+    <article class="dashboard-panel entidad-beneficiaria-alert-card">
       <div class="segment-heading">
         <h2>{{asunto}}</h2>
         {{#if confirmed}}<span class="status-badge">Recepción confirmada</span>{{else}}{{#if canConfirm}}<span class="status-badge">Esperando confirmación</span>{{/if}}{{/if}}
@@ -12,7 +12,7 @@
           <div><dt>Donación</dt><dd>{{donationDescription}}</dd></div>
           {{#if itemDescription}}<div><dt>Producto</dt><dd>{{itemDescription}}</dd></div>{{/if}}
           {{#if quantity}}<div><dt>Cantidad asignada</dt><dd>{{quantity}}</dd></div>{{/if}}
-          <div><dt>Donante</dt><dd>{{donor}}</dd></div>
+          <div><dt>Donante</dt><dd>{{donante}}</dd></div>
           {{#if state}}<div><dt>Estado</dt><dd>{{state}}</dd></div>{{/if}}
         </dl>
         {{#if canConfirm}}

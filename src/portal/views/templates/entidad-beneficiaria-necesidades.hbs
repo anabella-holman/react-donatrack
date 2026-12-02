@@ -1,6 +1,6 @@
-<header class="page-heading"><div><h1>Necesidades de mi entidad</h1><p>Registrá los bienes que necesitan. Las recurrentes se renuevan automáticamente cada período.</p></div><button class="button button-outline" data-refresh>Actualizar</button></header>
-<section class="dashboard-panel">
-  <h2>Cargar necesidad</h2>
+<header class="page-heading"><div><h1>Necesidades de mi entidad</h1><p>Registrá los bienes que necesitan. Las recurrentes se renuevan automáticamente cada período.</p></div><button class="button button-outline" type="button" data-refresh>Actualizar</button></header>
+<section class="dashboard-panel" aria-labelledby="cargar-necesidad-title">
+  <h2 id="cargar-necesidad-title">Cargar necesidad</h2>
   <form id="need-form" class="form-stack">
     <label class="field autocomplete-field">
       <span>Subcategoría del bien</span>
@@ -54,4 +54,4 @@
     <button class="button button-primary" type="submit">Guardar necesidad</button>
   </form>
 </section>
-<section class="needs-history"><h2>Historial de necesidades</h2><div id="needs-list" class="alerts-list" aria-live="polite"><p role="status">Cargando necesidades…</p></div></section>
+<section class="needs-history" aria-labelledby="historial-necesidades-title"><h2 id="historial-necesidades-title">Historial de necesidades</h2><div id="needs-list" class="alerts-list" aria-live="polite"><p role="status">Cargando necesidades…</p></div></section>
