@@ -4,11 +4,36 @@ import { bindDonanteFormControls, buildDonantePayload, validateDonanteExtraField
 import { errorMessage } from '../ui.js';
 import donanteCamposSource from '../../views/templates/donante-campos.hbs?raw';
 import adminDonanteNuevoSource from '../../views/templates/admin-donante-nuevo.hbs?raw';
-import adminDonantesListaSource from '../../views/templates/admin-donantes-lista.hbs?raw';
+import adminDonorsSource from '../../views/templates/admin-donors.hbs?raw';
 
 Handlebars.registerPartial('donanteCampos', donanteCamposSource);
 const renderAdminDonanteNuevo = Handlebars.compile(adminDonanteNuevoSource);
-const renderAdminDonantesLista = Handlebars.compile(adminDonantesListaSource);
+const renderAdminDonors = Handlebars.compile(adminDonorsSource);
+
+const DONOR_FILTERS = [
+  { key: 'email', label: 'Correo electrónico', fieldLabel: 'Correo electrónico', placeholder: 'Ej: maria@correo.com (mín. 2 caracteres)', inputType: 'text', inputMode: 'email', minLength: 2, maxLength: 254, endpoint: '/donantes/buscar/email', param: 'email', hint: 'Buscá por coincidencia parcial o exacta de correo electrónico.' },
+  { key: 'nombre', label: 'Nombre o razón social', fieldLabel: 'Nombre o razón social', placeholder: 'Ej: Carlos o Fundación (mín. 2 caracteres)', inputType: 'text', inputMode: 'text', minLength: 2, maxLength: 254, endpoint: '/donantes/buscar/nombre', param: 'nombre', hint: 'Buscá por nombre, apellido o razón social.' },
+];
+const DONOR_SKELETON_ROWS = [
+  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-85', docClass: 'skeleton-w-60' },
+  { nameClass: 'skeleton-w-65', emailClass: 'skeleton-w-75', docClass: 'skeleton-w-50' },
+  { nameClass: 'skeleton-w-80', emailClass: 'skeleton-w-70', docClass: 'skeleton-w-65' },
+  { nameClass: 'skeleton-w-60', emailClass: 'skeleton-w-85', docClass: 'skeleton-w-55' },
+  { nameClass: 'skeleton-w-70', emailClass: 'skeleton-w-65', docClass: 'skeleton-w-60' },
+  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-80', docClass: 'skeleton-w-50' },
+];
+
+function donorViewModel(overrides = {}) {
+  const params = new URLSearchParams(location.search);
+  const pagina = Math.max(1, Number.parseInt(params.get('pagina') || '1', 10) || 1);
+  const activeFilter = DONOR_FILTERS.find((item) => item.key === params.get('filtro')) || DONOR_FILTERS[0];
+  const termino = (params.get('termino') || '').trim();
+  return { filters: DONOR_FILTERS.map((item) => ({ ...item, selected: item.key === activeFilter.key })), activeFilter, termino, pagina, prevPage: pagina - 1, nextPage: pagina + 1, hasPrev: pagina > 1, hasNext: false, showPagination: false, ...overrides };
+}
+
+function renderDonorsSkeleton() {
+  return renderAdminDonors(donorViewModel({ loading: true, skeletons: DONOR_SKELETON_ROWS }));
+}
 
 function contactOf(person, medium) {
   const values = person?.mediosDeContacto;
@@ -34,14 +59,7 @@ export async function renderDonantesResourcePage(page) {
     return '<header class="page-heading"><div><h1>Gestión de donantes</h1><p>Administrá el directorio de donantes.</p></div></header><div class="dashboard-grid" role="region" aria-label="Accesos rápidos de donantes"><a class="dashboard-panel quick-link" href="/portal/admin-donantes-lista.html"><h2>Ver donantes</h2><p>Buscar, editar o dar de baja registros.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-nuevo.html"><h2>Nuevo donante</h2><p>Registrar una persona humana o jurídica.</p></a><a class="dashboard-panel quick-link" href="/portal/admin-donantes-importar.html"><h2>Importar archivo</h2><p>Cargar donantes desde CSV o Excel.</p></a></div>';
   }
   if (page === 'admin-donantes-lista') {
-    const { data } = await api.get('/donantes');
-    const donantes = (Array.isArray(data) ? data : []).map((d) => ({
-      name: d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : (d.persona?.razonSocial || d.nombre || d.razonSocial || ''),
-      email: contactOf(d.persona, 'EMAIL') || d.email || '',
-      type: d.persona?.tipoPersona || d.tipoPersona || '',
-      document: d.persona?.nroDocumento || d.dni || d.persona?.cuit || '',
-    }));
-    return renderAdminDonantesLista({ donantes });
+    return renderDonorsSkeleton();
   }
   if (page === 'admin-donantes-importar') {
     return '<header class="page-heading"><div><h1>Importar donantes</h1><p>Seleccioná un archivo CSV o Excel para cargar varios registros.</p></div></header><form id="donante-import" class="registration-form dashboard-panel" aria-label="Formulario de importación de donantes"><label class="field"><span>Archivo CSV o Excel *</span><input name="file" type="file" accept=".csv,.xlsx,.xls" required></label><p id="resource-result" class="status-message" role="status" aria-live="polite" hidden></p><button class="button button-primary" type="submit">Importar donantes</button></form>';
@@ -98,7 +116,21 @@ export function mountAdminDonanteNuevoForm() {
   });
 }
 
-export function bindDonantes() {
+export function bindDonantes(bindRows = true) {
+  if (bindRows && document.querySelector('#donor-filter-form')) {
+    const form = document.querySelector('#donor-filter-form');
+    const input = document.querySelector('#donor-search-term');
+    form.querySelectorAll('input[name="filtro"]').forEach((radio) => radio.addEventListener('change', () => {
+      const config = DONOR_FILTERS.find((item) => item.key === radio.value);
+      if (!config) return;
+      document.querySelector('#donor-filter-field-label').textContent = config.fieldLabel;
+      document.querySelector('#donor-filter-hint').textContent = config.hint;
+      input.type = config.inputType; input.inputMode = config.inputMode;
+      input.minLength = config.minLength; input.maxLength = config.maxLength; input.placeholder = config.placeholder;
+    }));
+    loadDonantesFiltrados();
+    return;
+  }
   document.querySelector('#donante-filter')?.addEventListener('input', (e) => {
     const query = e.target.value.toLowerCase();
     document.querySelectorAll('[data-donante-row]').forEach((row) => {
@@ -106,11 +138,14 @@ export function bindDonantes() {
     });
   });
 
-  document.querySelectorAll('[data-delete-donante]').forEach((button) => {
+  document.querySelectorAll('[data-delete-donante], [data-delete-donor]').forEach((button) => {
     button.addEventListener('click', async () => {
-      if (!confirm(`¿Eliminar el registro de ${button.dataset.deleteDonante}?`)) return;
+      const id = button.dataset.deleteDonante || button.dataset.deleteDonor;
+      if (!id) return;
+      const email = button.dataset.email || id;
+      if (!confirm(`¿Eliminar el registro de ${email}?`)) return;
       try {
-        await api.delete(`/donantes/${encodeURIComponent(button.dataset.deleteDonante)}`);
+        await api.delete(`/donantes/${encodeURIComponent(id)}`);
         button.closest('tr').remove();
       } catch (e) {
         alert(errorMessage(e, 'No se pudo eliminar.'));
@@ -118,17 +153,21 @@ export function bindDonantes() {
     });
   });
 
-  const dialog = document.querySelector('#edit-donante-dialog');
-  const edit = document.querySelector('#donante-edit');
-  document.querySelectorAll('[data-edit-donante]').forEach((button) => {
+  const dialog = document.querySelector('#edit-donante-dialog, #edit-donor-dialog');
+  const edit = document.querySelector('#donante-edit, #donor-edit');
+  document.querySelectorAll('[data-edit-donante], [data-edit-donor]').forEach((button) => {
     button.addEventListener('click', async () => {
       try {
-        const { data } = await api.get(`/donantes/${encodeURIComponent(button.dataset.editDonante)}`);
+        const id = button.dataset.editDonante || button.dataset.editDonor;
+        const email = button.dataset.email || '';
+        if (!id) return;
+        const { data } = await api.get(`/donantes/${encodeURIComponent(id)}`);
         const p = data.persona || data;
         const human = p.tipoPersona === 'HUMANA' || Boolean(p.nombre);
+        edit.dataset.id = id;
         edit.dataset.kind = human ? 'humano' : 'juridico';
-        edit.elements.originalEmail.value = button.dataset.editDonante;
-        edit.elements.email.value = contactOf(p, 'EMAIL') || button.dataset.editDonante;
+        edit.elements.originalEmail.value = email;
+        edit.elements.email.value = contactOf(p, 'EMAIL') || email;
         edit.elements.telefono.value = contactOf(p, 'SMS') || contactOf(p, 'WHATSAPP');
         edit.elements.calle.value = p.direccion?.calle1 || p.direccion?.calle || '';
         edit.elements.altura.value = p.direccion?.altura || '';
@@ -171,7 +210,7 @@ export function bindDonantes() {
         : undefined,
     };
     try {
-      await api.put(`/donantes/${encodeURIComponent(fd.get('originalEmail'))}/${edit.dataset.kind}`, body);
+      await api.put(`/donantes/${encodeURIComponent(edit.dataset.id)}/${edit.dataset.kind}`, body);
       dialog.close();
       location.reload();
     } catch (e) {
@@ -191,4 +230,31 @@ export function bindDonantes() {
       showResult('resource-result', errorMessage(e, 'No se pudo importar el archivo.'), true);
     }
   });
+}
+
+async function loadDonantesFiltrados() {
+  const { pagina, activeFilter, termino } = donorViewModel();
+  const tbody = document.querySelector('#donors-table-body');
+  const pagination = document.querySelector('#donors-pagination');
+  try {
+    const { data } = termino
+      ? await api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino } })
+      : await api.get('/donantes', { params: { pagina } });
+    const donors = (Array.isArray(data) ? data : []).map((d) => {
+      const rawEmail = contactOf(d.persona, 'EMAIL') || d.email || '';
+      const name = d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : d.persona?.razonSocial || d.nombre || d.razonSocial || '—';
+      const kind = d.persona?.tipoPersona || (d.persona?.razonSocial || d.razonSocial ? 'Jurídica' : d.persona?.nombre ? 'Humana' : d.tipoPersona || '');
+      return { id: d.id, rawEmail, name, email: rawEmail || '—', kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
+    });
+    const html = renderAdminDonors(donorViewModel({ donors, loading: false, hasNext: !termino && donors.length > 0, showPagination: !termino && (pagina > 1 || donors.length > 0) }));
+    const temp = document.createElement('div'); temp.innerHTML = html;
+    tbody.innerHTML = temp.querySelector('#donors-table-body').innerHTML;
+    pagination.innerHTML = temp.querySelector('#donors-pagination').innerHTML;
+    bindDonantes(false);
+  } catch (error) {
+    const temp = document.createElement('div'); temp.innerHTML = renderAdminDonors(donorViewModel({ loading: false, error: errorMessage(error, 'No se pudieron cargar los donantes.') }));
+    tbody.innerHTML = temp.querySelector('#donors-table-body').innerHTML;
+    pagination.replaceChildren();
+    document.querySelector('#btn-retry-donors')?.addEventListener('click', loadDonantesFiltrados);
+  }
 }
