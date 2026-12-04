@@ -83,8 +83,8 @@
           </td>
           <td class="col-donor-actions">
             <div class="skeleton-actions-inline">
-              <div class="skeleton-box skeleton-btn-sm"></div>
-              <div class="skeleton-box skeleton-btn-sm"></div>
+              <div class="skeleton-box skeleton-circle"></div>
+              <div class="skeleton-box skeleton-circle"></div>
             </div>
           </td>
         </tr>
@@ -115,8 +115,39 @@
           <td class="col-donor-doc">{{#if document}}{{document}}{{else}}<span class="empty-cell">—</span>{{/if}}</td>
           <td class="col-donor-actions">
             <div class="table-actions">
-              <button class="button button-quiet button-sm" type="button" data-edit-donor="{{id}}" data-email="{{rawEmail}}" {{#unless id}}disabled{{/unless}}>Editar</button>
-              <button class="button button-quiet button-sm danger-text" type="button" data-delete-donor="{{id}}" data-email="{{rawEmail}}" {{#unless id}}disabled{{/unless}}>Eliminar</button>
+              <button
+                class="icon-circle-btn icon-circle-edit"
+                type="button"
+                data-edit-donor="{{id}}"
+                data-email="{{rawEmail}}"
+                aria-label="Editar donante {{name}}"
+                title="Editar"
+                {{#unless id}}disabled{{/unless}}
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+              <button
+                class="icon-circle-btn icon-circle-delete"
+                type="button"
+                data-delete-donor="{{id}}"
+                data-email="{{rawEmail}}"
+                aria-label="Eliminar donante {{name}}"
+                title="Eliminar"
+                {{#unless id}}disabled{{/unless}}
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
+              </button>
             </div>
           </td>
         </tr>
