@@ -22,7 +22,7 @@ form.addEventListener('submit', async event => {
       email,
       password: data.get('password'),
     });
-    location.assign(`/portal/login.html?staff=true&email=${encodeURIComponent(email)}`);
+    location.assign(`/portal/login.html?email=${encodeURIComponent(email)}`);
   } catch (error) {
     message.textContent = errorMessage(error, 'No se pudo activar la cuenta. Verificá que administración haya autorizado tu correo.');
     message.hidden = false;

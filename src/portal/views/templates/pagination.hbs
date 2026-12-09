@@ -1,0 +1,66 @@
+{{#if showPagination}}
+<nav class="pagination-bar" aria-label="{{ariaLabel}}">
+  <div class="pagination-actions">
+    {{#if hasPrev}}
+      <a
+        class="button button-outline pagination-nav-btn"
+        href="{{prevUrl}}"
+        data-pagination-link
+        data-page="{{prevPage}}"
+        aria-label="Página anterior"
+      >Anterior</a>
+    {{else}}
+      <span class="button button-outline pagination-nav-btn is-disabled" aria-disabled="true">Anterior</span>
+    {{/if}}
+
+    {{#if pages.length}}
+    <div class="pagination-pages" role="list">
+      {{#each pages}}
+        {{#if isEllipsis}}
+          <span class="pagination-ellipsis" aria-hidden="true">…</span>
+        {{else if active}}
+          <span class="pagination-page is-active" aria-current="page">{{page}}</span>
+        {{else}}
+          <a
+            class="pagination-page"
+            href="{{url}}"
+            data-pagination-link
+            data-page="{{page}}"
+            aria-label="Ir a la página {{page}}"
+          >{{page}}</a>
+        {{/if}}
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if hasNext}}
+      <a
+        class="button button-outline pagination-nav-btn"
+        href="{{nextUrl}}"
+        data-pagination-link
+        data-page="{{nextPage}}"
+        aria-label="Página siguiente"
+      >Siguiente</a>
+    {{else}}
+      <span class="button button-outline pagination-nav-btn is-disabled" aria-disabled="true">Siguiente</span>
+    {{/if}}
+  </div>
+
+  <div class="pagination-meta">
+    <span class="pagination-info">
+      Mostrando <strong>{{fromFormatted}}–{{toFormatted}}</strong> de <strong>{{totalElementosFormatted}}</strong>
+    </span>
+
+    {{#if sizeOptions.length}}
+    <label class="pagination-size-label">
+      <span>Mostrar</span>
+      <select name="{{sizeParam}}" data-pagination-size aria-label="Cantidad de elementos por página">
+        {{#each sizeOptions}}
+          <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+        {{/each}}
+      </select>
+    </label>
+    {{/if}}
+  </div>
+</nav>
+{{/if}}

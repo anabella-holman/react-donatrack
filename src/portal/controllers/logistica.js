@@ -38,7 +38,7 @@ let currentSection = resolveSection();
 let feedback = null;
 
 if (!hasRole(session, ['ADMIN_LOGISTICA'])) {
-  location.replace('/portal/login.html?staff=true');
+  location.replace('/portal/login.html');
 } else {
   mountShell();
   renderCurrentView();
@@ -62,7 +62,7 @@ function mountShell() {
   });
   bindDashboardShell({
     navSelector: '#logistics-nav',
-    loginUrl: '/portal/login.html?staff=true',
+    loginUrl: '/portal/login.html',
   });
   app.querySelectorAll('[data-logistics-section]').forEach((link) => {
     link.addEventListener('click', (event) => {

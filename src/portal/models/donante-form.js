@@ -10,6 +10,26 @@ export function bindDonanteFormControls(form, { onTypeChange } = {}) {
   const genderSelect = form.querySelector('[data-gender-select]');
   const genderOtherField = form.querySelector('[data-gender-other]');
   const genderOtherInput = genderOtherField?.querySelector('input');
+  const channelSelect = form.querySelector('[data-preferred-channel], select[name="canal"]');
+  const contactEmailInput = form.querySelector('[data-donor-contact-email]');
+  const contactEmailLabel = form.querySelector('[data-email-label]');
+  const contactPhoneInput = form.querySelector('[data-donor-contact-phone], input[name="telefono"]');
+  const contactPhoneLabel = form.querySelector('[data-phone-label]');
+
+  const syncPreferredChannel = () => {
+    const channel = channelSelect?.value || 'EMAIL';
+    const needsEmail = channel === 'EMAIL';
+    const needsPhone = channel === 'WHATSAPP' || channel === 'SMS';
+
+    if (contactEmailInput) contactEmailInput.required = needsEmail;
+    if (contactEmailLabel) {
+      contactEmailLabel.textContent = needsEmail ? 'Correo electrónico *' : 'Correo electrónico';
+    }
+    if (contactPhoneInput) contactPhoneInput.required = needsPhone;
+    if (contactPhoneLabel) {
+      contactPhoneLabel.textContent = needsPhone ? 'Teléfono / Móvil *' : 'Teléfono / Móvil';
+    }
+  };
 
   const syncGender = () => {
     const isHuman = (typeInput?.value || 'humano') === 'humano';
@@ -40,6 +60,8 @@ export function bindDonanteFormControls(form, { onTypeChange } = {}) {
   });
 
   genderSelect?.addEventListener('change', syncGender);
+  channelSelect?.addEventListener('change', syncPreferredChannel);
+  syncPreferredChannel();
   const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.dataset.donanteType === (typeInput?.value || 'humano')));
   select(initialIndex);
 
@@ -54,10 +76,15 @@ export function bindDonanteFormControls(form, { onTypeChange } = {}) {
 
 export function validateDonanteExtraFields(form, tipo) {
   const values = new FormData(form);
+  const hasContactEmail = Boolean(form.querySelector('[data-donor-contact-email]'));
+  const email = String(values.get('email') || '').trim();
   const phone = String(values.get('telefono') || '').trim();
   const canal = String(values.get('canal') || 'EMAIL');
-  if (canal !== 'EMAIL' && !phone) {
-    return 'Ingresá un teléfono para usar WhatsApp o mensajes de texto como canal preferido.';
+  if (canal === 'EMAIL' && hasContactEmail && !email) {
+    return 'Ingresá un correo electrónico para usar email como canal preferido.';
+  }
+  if ((canal === 'WHATSAPP' || canal === 'SMS') && !phone) {
+    return 'Ingresá un teléfono/móvil para usar WhatsApp o mensajes de texto como canal preferido.';
   }
   const representative = ['representanteNombre', 'representanteApellido', 'representanteDocumento']
     .map((name) => String(values.get(name) || '').trim());

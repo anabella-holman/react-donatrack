@@ -6,20 +6,16 @@ import { errorMessage } from './ui.js';
 import loginTemplate from '../views/templates/login.hbs?raw';
 import '../views/styles/index.css';
 
-const staff = new URLSearchParams(location.search).get('staff') === 'true';
-const allowedRoles = staff
-  ? ['ADMIN', 'SUPERVISOR', 'ADMIN_LOGISTICA']
-  : ['DONANTE', 'ENTIDAD_BENEFICIARIA'];
+const ALL_ROLES = ['ADMIN', 'SUPERVISOR', 'ADMIN_LOGISTICA', 'DONANTE', 'ENTIDAD_BENEFICIARIA'];
 const session = readSession();
 
-if (session && hasRole(session, allowedRoles)) {
+if (session && hasRole(session, ALL_ROLES)) {
   location.replace(destinationFor(session.user.role));
 } else {
   const render = Handlebars.compile(loginTemplate);
   document.querySelector('#app').innerHTML = render({
-    heading: staff ? 'Acceso para el equipo' : 'Bienvenido a DonaTrack',
-    description: staff ? 'Ingresá con tu cuenta del equipo de DonaTrack.' : 'Ingresá para seguir tus donaciones y entregas.',
-    staff,
+    heading: 'Bienvenido a DonaTrack',
+    description: 'Ingresá con tu cuenta para continuar.',
   });
   bindLogin();
   bindGoogleLogin();
@@ -75,8 +71,8 @@ function bindGoogleLogin() {
 }
 
 function acceptSession(token, user) {
-  if (!user?.role || !allowedRoles.includes(user.role)) {
-    throw new Error('Esta cuenta corresponde a otro tipo de ingreso.');
+  if (!user?.role || !ALL_ROLES.includes(user.role)) {
+    throw new Error('No pudimos reconocer el rol de tu cuenta.');
   }
   saveSession(token, user);
   location.assign(destinationFor(user.role));

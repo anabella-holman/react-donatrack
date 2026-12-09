@@ -125,8 +125,21 @@
     </div>
   </div>
 
-  <label class="field donation-photo-field">
-    <span>Enlace a la foto (opcional)</span>
-    <input name="bien-{{id}}-foto" type="url" placeholder="https://…" />
-  </label>
+  <div class="field donation-photo-field">
+    <span class="field-label">Foto del bien (opcional)</span>
+    <div class="donation-photo-upload">
+      <input
+        id="bien-{{id}}-foto"
+        name="bien-{{id}}-foto"
+        type="file"
+        accept="image/*"
+        data-photo-input
+      />
+      <div class="donation-photo-preview" data-photo-preview hidden>
+        <img alt="Vista previa de la foto del bien" data-photo-preview-img />
+        <button class="button button-outline donation-photo-clear" type="button" data-photo-clear>Quitar</button>
+      </div>
+    </div>
+    <span class="field-subhint">Seleccioná una imagen (JPG, PNG, WEBP) para adjuntarla al bien.</span>
+  </div>
 </section>

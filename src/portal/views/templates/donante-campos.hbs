@@ -99,18 +99,18 @@
   <div class="form-grid donante-fields-grid">
     {{#if includeEmail}}
     <label class="field">
-      <span>Correo electrónico *</span>
-      <input name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" required />
+      <span data-email-label>Correo electrónico *</span>
+      <input name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" data-donor-contact-email required />
       <span class="field-subhint">Con este correo la persona donante quedará habilitada para iniciar sesión con Google.</span>
     </label>
     {{/if}}
     <label class="field">
-      <span>Teléfono / Móvil</span>
-      <input name="telefono" type="tel" autocomplete="tel" placeholder="Ej. +54 11 5555-5555" />
+      <span data-phone-label>Teléfono / Móvil</span>
+      <input name="telefono" type="tel" autocomplete="tel" placeholder="Ej. +54 11 5555-5555" data-donor-contact-phone />
     </label>
     <label class="field">
       <span>Canal preferido</span>
-      <select name="canal">
+      <select name="canal" data-preferred-channel>
         <option value="EMAIL">Correo electrónico</option>
         <option value="WHATSAPP">WhatsApp</option>
         <option value="SMS">Mensaje de texto (SMS)</option>

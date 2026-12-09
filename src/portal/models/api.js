@@ -32,13 +32,9 @@ let redirectingToLogin = false;
 api.interceptors.response.use((response) => response, (error) => {
   const requestPath = error.config?.url || '';
   if (error.response?.status === 401 && !PUBLIC_PATHS.has(requestPath)) {
-    const role = readSession()?.user?.role;
     clearSession();
-    if (!location.pathname.endsWith('/login.html') && !redirectingToLogin) {
-      redirectingToLogin = true;
-      const isStaffRoute = location.pathname.startsWith('/portal/admin-') || location.pathname.startsWith('/portal/logistica-');
-      const staff = isStaffRoute || ['ADMIN', 'SUPERVISOR', 'ADMIN_LOGISTICA'].includes(role);
-      location.replace(`/portal/login.html${staff ? '?staff=true' : ''}`);
+    if (!location.pathname.endsWith('/login.html')) {
+      location.replace('/portal/login.html');
     }
   }
   return Promise.reject(error);
