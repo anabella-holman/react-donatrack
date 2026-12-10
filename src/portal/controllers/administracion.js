@@ -1,8 +1,8 @@
 import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
 import { hasRole, readSession } from '../models/session.js';
-import { bindDashboardShell, errorMessage, escapeHtml } from './ui.js';
-import { bindEditForm, bindNewForm, donationFormPage, loadDonationsData, renderDonationsSkeleton, setupMatchmakingModal } from './admin/donaciones.js';
+import { bindDashboardShell, errorMessage, escapeHtml, setButtonLoading } from './ui.js';
+import { bindEditForm, bindNewForm, donationDetailPage, donationFormPage, loadDonationsData, renderDonationsSkeleton, setupMatchmakingModal } from './admin/donaciones.js';
 import { bindDonantes, mountAdminDonanteNuevoForm, renderAdminDonanteNuevoSkeleton, renderDonantesResourcePage } from './admin/donantes.js';
 import { loadEntidadesBeneficiariasData, renderEntidadesBeneficiariasSkeleton } from './admin/entidades-beneficiarias.js';
 import shellSource from '../views/templates/admin-shell.hbs?raw';
@@ -23,10 +23,12 @@ async function init() {
   else if (page === 'admin-entidades') inner = renderEntidadesBeneficiariasSkeleton();
   else if (page === 'admin-donacion-nueva') inner = await donationFormPage('new');
   else if (page === 'admin-donacion-editar') inner = await donationFormPage('edit');
+  else if (page === 'admin-donacion-detalle') inner = await donationDetailPage();
   else inner = (await renderDonantesResourcePage(page)) ?? (await resourcePage(page));
 
   document.querySelector('#app').innerHTML = renderShell({
     user: { name: session.user.nombre || session.user.name || 'Usuario', email: session.user.email, role: session.user.role },
+    isAdmin: session.user.role === 'ADMIN',
     active: {
       donations: page.startsWith('admin-donacion'),
       donantes: page.startsWith('admin-donante'),
@@ -38,7 +40,9 @@ async function init() {
   });
 
   bindDashboardShell({ loginUrl: '/portal/login.html' });
-  if (session.user.role !== 'ADMIN') document.querySelector('[data-admin-only]')?.remove();
+  if (session.user.role !== 'ADMIN') {
+    document.querySelectorAll('[data-admin-only]').forEach((el) => el.remove());
+  }
 
   if (page === 'admin-donaciones') {
     setupMatchmakingModal();
@@ -57,7 +61,7 @@ async function resourcePage(page) {
   if (page === 'admin-supervisores' || page === 'admin-supervisores-nuevo') {
     if (session.user.role !== 'ADMIN') throw new Error('Solo una cuenta administradora puede gestionar supervisores.');
     if (page.endsWith('nuevo')) {
-      return '<header class="page-heading"><div><h1>Nuevo supervisor</h1><p>Invitá a una persona por correo electrónico.</p></div></header><form id="supervisor-create" class="registration-form dashboard-panel"><label class="field"><span>Correo electrónico *</span><input name="email" type="email" required></label><p id="resource-result" class="status-message" hidden></p><button class="button button-primary">Crear supervisor</button></form>';
+      return '<header class="page-heading"><div><h1>Nuevo supervisor</h1><p>Invitá a una persona por correo electrónico.</p></div></header><form id="supervisor-create" class="registration-form dashboard-panel"><label class="field"><span>Correo electrónico</span><input name="email" type="email" required></label><p id="resource-result" class="status-message" hidden></p><button class="button button-primary" type="submit">Crear supervisor</button></form>';
     }
     const { data } = await api.get('/api/users/supervisores');
     const rows = (Array.isArray(data) ? data : [])
@@ -82,11 +86,18 @@ async function resourcePage(page) {
 function bindSupervisors() {
   document.querySelector('#supervisor-create')?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('[type="submit"]');
+    setButtonLoading(button, true, 'Creando supervisor…');
+    showResult('resource-result', 'Creando cuenta de supervisor…', false, true);
     try {
-      const { data } = await api.post('/api/users/supervisores', { email: new FormData(event.currentTarget).get('email') });
+      const { data } = await api.post('/api/users/supervisores', { email: new FormData(form).get('email') });
+      form.reset();
       showResult('resource-result', data.message || 'Supervisor creado.');
     } catch (e) {
       showResult('resource-result', errorMessage(e, 'No se pudo crear el supervisor.'), true);
+    } finally {
+      setButtonLoading(button, false);
     }
   });
 }
@@ -121,8 +132,8 @@ function bindLogistica() {
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
-    button.disabled = true;
-    showResult('logistics-access-result', 'Autorizando correo…');
+    setButtonLoading(button, true, 'Autorizando…');
+    showResult('logistics-access-result', 'Autorizando correo…', false, true);
     try {
       await api.post('/api/users/administradores-logistica', { email: new FormData(form).get('email') });
       form.reset();
@@ -131,19 +142,21 @@ function bindLogistica() {
     } catch (error) {
       showResult('logistics-access-result', errorMessage(error, 'No se pudo autorizar el correo.'), true);
     } finally {
-      button.disabled = false;
+      setButtonLoading(button, false);
     }
   });
   document.querySelector('[data-refresh-logistics]')?.addEventListener('click', load);
   load();
 }
 
-function showResult(id, text, error = false) {
+function showResult(id, text, error = false, loading = false) {
   const box = document.getElementById(id);
   if (!box) return;
   box.textContent = text;
   box.hidden = false;
-  if (error) box.setAttribute('role', 'alert');
+  box.classList.toggle('form-error', error);
+  box.classList.toggle('status-loading', loading);
+  box.setAttribute('role', error ? 'alert' : 'status');
 }
 
 function showFatal(error) {

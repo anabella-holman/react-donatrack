@@ -26,19 +26,19 @@
 
   <div id="donante-human-fields" class="form-grid donante-fields-grid" role="tabpanel" aria-labelledby="tab-donante-humano" data-kind="humano">
     <label class="field">
-      <span>Nombre *</span>
+      <span>Nombre</span>
       <input name="nombre" autocomplete="given-name" placeholder="Ej. Ana" required />
     </label>
     <label class="field">
-      <span>Apellido *</span>
+      <span>Apellido</span>
       <input name="apellido" autocomplete="family-name" placeholder="Ej. Pérez" required />
     </label>
     <label class="field">
-      <span>DNI / Documento *</span>
+      <span>DNI / Documento</span>
       <input name="documento" inputmode="numeric" placeholder="Ej. 38456789" required />
     </label>
     <label class="field">
-      <span>Edad *</span>
+      <span>Edad</span>
       <input name="edad" type="number" min="1" max="120" placeholder="Ej. 28" required />
     </label>
     <label class="field">
@@ -52,22 +52,22 @@
       </select>
     </label>
     <label class="field" data-gender-other hidden>
-      <span>Especificá tu género *</span>
+      <span>Especificá tu género</span>
       <input name="generoOtro" placeholder="Escribí tu género" />
     </label>
   </div>
 
   <div id="donante-legal-fields" class="form-grid donante-fields-grid" role="tabpanel" aria-labelledby="tab-donante-juridico" data-kind="juridico" hidden>
     <label class="field">
-      <span>Razón social *</span>
+      <span>Razón social</span>
       <input name="razonSocial" autocomplete="organization" placeholder="Ej. Arcos Plateados S.A." />
     </label>
     <label class="field">
-      <span>CUIT *</span>
+      <span>CUIT</span>
       <input name="cuit" placeholder="Ej. 30-12345678-9" />
     </label>
     <label class="field">
-      <span>Rubro *</span>
+      <span>Rubro</span>
       <input name="rubro" placeholder="Ej. Alimentos y logística" />
     </label>
     <label class="field">
@@ -99,7 +99,7 @@
   <div class="form-grid donante-fields-grid">
     {{#if includeEmail}}
     <label class="field">
-      <span data-email-label>Correo electrónico *</span>
+      <span data-email-label>Correo electrónico</span>
       <input name="email" type="email" autocomplete="email" placeholder="donante@ejemplo.com" data-donor-contact-email required />
       <span class="field-subhint">Con este correo la persona donante quedará habilitada para iniciar sesión con Google.</span>
     </label>

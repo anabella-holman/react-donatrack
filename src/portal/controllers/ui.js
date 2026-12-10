@@ -5,6 +5,29 @@ import { clearSession } from '../models/session.js';
 
 export { errorMessage, escapeHtml };
 
+export function setButtonLoading(button, loading, loadingText) {
+  if (!button) return;
+  if (loading) {
+    if (loadingText !== undefined && button.dataset.idleLabel === undefined) {
+      button.dataset.idleLabel = button.textContent;
+    }
+    if (loadingText !== undefined) {
+      button.textContent = loadingText;
+    }
+    button.classList.add('is-loading');
+    button.setAttribute('aria-busy', 'true');
+    button.disabled = true;
+  } else {
+    if (button.dataset.idleLabel !== undefined) {
+      button.textContent = button.dataset.idleLabel;
+      delete button.dataset.idleLabel;
+    }
+    button.classList.remove('is-loading');
+    button.removeAttribute('aria-busy');
+    button.disabled = false;
+  }
+}
+
 export function bindDashboardShell({ navSelector = '#dashboard-nav', loginUrl = '/portal/login.html', onRefresh } = {}) {
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector(navSelector);
@@ -14,7 +37,9 @@ export function bindDashboardShell({ navSelector = '#dashboard-nav', loginUrl = 
     nav?.classList.toggle('is-open', open);
   });
 
-  document.querySelector('[data-logout]')?.addEventListener('click', async () => {
+  document.querySelector('[data-logout]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    setButtonLoading(button, true);
     try {
       await api.post('/api/auth/logout');
     } catch {
@@ -80,8 +105,7 @@ export function bindTwoStepWizard({
   };
 
   const setBusy = (busy) => {
-    submitButton.disabled = busy;
-    submitButton.textContent = busy ? 'Creando cuenta…' : 'Crear cuenta';
+    setButtonLoading(submitButton, busy, 'Creando cuenta…');
   };
 
   const setStep = (step) => {

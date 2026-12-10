@@ -1,6 +1,7 @@
 <div class="donations-grid-row" role="row" data-donation-row="{{id}}">
   <div class="cell col-desc" role="cell">
-    <span class="donation-desc-text">{{descripcion}}</span>
+    <a class="donation-desc-text donation-detail-link" href="/portal/admin-donacion-detalle.html?id={{id}}"
+      title="Ver bienes y fotos de esta donación">{{descripcion}}</a>
   </div>
   <div class="cell col-items" role="cell">
     <div class="segments-list">
@@ -26,6 +27,14 @@
       class="empty-cell">—</span>{{/if}}</div>
   <div class="cell col-actions" role="cell">
     <div class="cell-actions-wrapper">
+      <a class="icon-circle-btn icon-circle-view" href="/portal/admin-donacion-detalle.html?id={{id}}"
+        aria-label="Ver detalle de donación {{descripcion}}" title="Ver detalle">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </a>
       <a class="icon-circle-btn icon-circle-edit" href="/portal/admin-donacion-editar.html?id={{id}}"
         aria-label="Editar donación {{descripcion}}" title="Editar">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

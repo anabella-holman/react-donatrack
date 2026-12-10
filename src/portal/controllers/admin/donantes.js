@@ -8,7 +8,7 @@ import {
   buildPaginationModel,
   parsePaginatedResponse,
 } from '../../models/pagination.js';
-import { errorMessage } from '../ui.js';
+import { errorMessage, setButtonLoading } from '../ui.js';
 import donanteCamposSource from '../../views/templates/donante-campos.hbs?raw';
 import adminDonanteNuevoSource from '../../views/templates/admin-donante-nuevo.hbs?raw';
 import adminDonorsSource from '../../views/templates/admin-donors.hbs?raw';
@@ -52,12 +52,14 @@ function contactOf(person, medium) {
   return Array.isArray(legacy?.[medium]) ? legacy[medium][0] || '' : '';
 }
 
-function showResult(id, text, error = false) {
+function showResult(id, text, error = false, loading = false) {
   const box = document.getElementById(id);
   if (!box) return;
   box.textContent = text;
   box.hidden = false;
-  if (error) box.setAttribute('role', 'alert');
+  box.classList.toggle('form-error', error);
+  box.classList.toggle('status-loading', loading);
+  box.setAttribute('role', error ? 'alert' : 'status');
 }
 
 export function renderAdminDonanteNuevoSkeleton() {
@@ -72,7 +74,7 @@ export async function renderDonantesResourcePage(page) {
     return renderDonorsSkeleton();
   }
   if (page === 'admin-donantes-importar') {
-    return '<header class="page-heading"><div><h1>Importar donantes</h1><p>Seleccioná un archivo CSV o Excel para cargar varios registros.</p></div></header><form id="donante-import" class="registration-form dashboard-panel" aria-label="Formulario de importación de donantes"><label class="field"><span>Archivo CSV o Excel *</span><input name="file" type="file" accept=".csv,.xlsx,.xls" required></label><p id="resource-result" class="status-message" role="status" aria-live="polite" hidden></p><button class="button button-primary" type="submit">Importar donantes</button></form>';
+    return '<header class="page-heading"><div><h1>Importar donantes</h1><p>Seleccioná un archivo CSV o Excel para cargar varios registros.</p></div></header><form id="donante-import" class="registration-form dashboard-panel" aria-label="Formulario de importación de donantes"><label class="field"><span>Archivo CSV o Excel</span><input name="file" type="file" accept=".csv,.xlsx,.xls" required></label><p id="resource-result" class="status-message" role="status" aria-live="polite" hidden></p><button class="button button-primary" type="submit">Importar donantes</button></form>';
   }
   return null;
 }
@@ -160,10 +162,12 @@ export function bindDonantes(bindRows = true) {
       if (!id) return;
       const email = button.dataset.email || id;
       if (!confirm(`¿Eliminar el registro de ${email}?`)) return;
+      setButtonLoading(button, true);
       try {
         await api.delete(`/donantes/${encodeURIComponent(id)}`);
         button.closest('tr').remove();
       } catch (e) {
+        setButtonLoading(button, false);
         alert(errorMessage(e, 'No se pudo eliminar.'));
       }
     });
@@ -173,6 +177,7 @@ export function bindDonantes(bindRows = true) {
   const edit = document.querySelector('#donante-edit, #donor-edit');
   document.querySelectorAll('[data-edit-donante], [data-edit-donor]').forEach((button) => {
     button.addEventListener('click', async () => {
+      setButtonLoading(button, true);
       try {
         const id = button.dataset.editDonante || button.dataset.editDonor;
         const email = button.dataset.email || '';
@@ -202,6 +207,8 @@ export function bindDonantes(bindRows = true) {
         dialog.showModal();
       } catch (e) {
         alert(errorMessage(e, 'No se pudo cargar el donante.'));
+      } finally {
+        setButtonLoading(button, false);
       }
     });
   });
@@ -225,25 +232,38 @@ export function bindDonantes(bindRows = true) {
         ? { calle: String(fd.get('calle') || ''), calle1: String(fd.get('calle') || ''), altura: Number(fd.get('altura')) || 0 }
         : undefined,
     };
+    const submitBtn = edit.querySelector('[type="submit"]');
+    setButtonLoading(submitBtn, true, 'Guardando…');
     try {
       await api.put(`/donantes/${encodeURIComponent(edit.dataset.id)}/${edit.dataset.kind}`, body);
       dialog.close();
       location.reload();
     } catch (e) {
+      setButtonLoading(submitBtn, false);
       showResult('edit-error', errorMessage(e, 'No se pudo actualizar el donante.'), true);
     }
   });
 
   document.querySelector('#donante-import')?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const file = new FormData(event.currentTarget).get('file');
+    const form = event.currentTarget;
+    const submitBtn = form.querySelector('[type="submit"]');
+    const fileInput = form.querySelector('input[name="file"]');
+    const file = new FormData(form).get('file');
     const body = new FormData();
     body.append('file', file);
+    setButtonLoading(submitBtn, true, 'Importando donantes…');
+    if (fileInput) fileInput.disabled = true;
+    showResult('resource-result', 'Procesando archivo e importando donantes… Esto puede demorar unos segundos.', false, true);
     try {
       const { data } = await api.post('/donantes/importar', body, { headers: { 'Content-Type': undefined }, timeout: 180000 });
+      form.reset();
       showResult('resource-result', data.message || 'Importación completada.');
     } catch (e) {
       showResult('resource-result', errorMessage(e, 'No se pudo importar el archivo.'), true);
+    } finally {
+      setButtonLoading(submitBtn, false);
+      if (fileInput) fileInput.disabled = false;
     }
   });
 }

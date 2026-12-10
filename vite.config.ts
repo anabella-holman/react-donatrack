@@ -26,6 +26,7 @@ export default defineConfig({
         entidadBeneficiariaAvisos: fileURLToPath(new URL('./portal/entidad-avisos.html', import.meta.url)),
         adminDonaciones: fileURLToPath(new URL('./portal/admin-donaciones.html', import.meta.url)),
         adminDonacionNueva: fileURLToPath(new URL('./portal/admin-donacion-nueva.html', import.meta.url)),
+        adminDonacionDetalle: fileURLToPath(new URL('./portal/admin-donacion-detalle.html', import.meta.url)),
         adminDonacionEditar: fileURLToPath(new URL('./portal/admin-donacion-editar.html', import.meta.url)),
         adminDonantes: fileURLToPath(new URL('./portal/admin-donantes.html', import.meta.url)),
         adminDonantesLista: fileURLToPath(new URL('./portal/admin-donantes-lista.html', import.meta.url)),

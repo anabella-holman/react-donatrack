@@ -19,6 +19,7 @@ import {
   buildPaginationModel,
   parsePaginatedResponse,
 } from './pagination.js';
+import { clasificarRecorridos } from './logistica.js';
 
 test('statusMeta maps official enunciado donation states to distinct classes', () => {
   assert.deepEqual(statusMeta('EN_DEPOSITO'), { statusLabel: 'EN DEPOSITO', statusClass: 'status-depot' });
@@ -216,4 +217,67 @@ test('buildPageNumbers, buildPageUrl, and buildPaginationModel generate reusable
   assert.deepEqual(model.sizeOptions.map((o) => o.value), [10, 20, 50]);
   assert.equal(model.sizeOptions.find((o) => o.selected)?.value, 50);
   assert.equal(buildPageUrl(1, '?pagina=3', 'pagina', { tamanio: 10 }), '?pagina=1&tamanio=10');
+});
+
+test('clasificarRecorridos moves delivered shipments to historial and keeps active ones in recorridos', () => {
+  const rutaMixta = {
+    ruta: {
+      id: 'panel-1',
+      choferId: 'chofer-1',
+      camionId: 'camion-1',
+      paradas: [
+        { orden: 1, direccion: 'Av. Siempreviva 742', enviosIds: ['panel-1-10'] },
+        { orden: 2, direccion: 'Calle Falsa 123', enviosIds: ['panel-1-11'] },
+      ],
+    },
+    segmentos: [
+      { id: 10, entidad: 'Comedor Norte', estado: 'ENTREGADA', llegada: '2026-12-10T10:00:00' },
+      { id: 11, entidad: 'Comedor Sur', estado: 'EN_TRASLADO', llegada: null },
+    ],
+  };
+
+  const rutaCompletaEnActivos = {
+    ruta: {
+      id: 'panel-2',
+      choferId: 'chofer-2',
+      camionId: 'camion-2',
+      paradas: [
+        { orden: 1, direccion: 'Av. Rivadavia 1000', enviosIds: ['panel-2-20'] },
+      ],
+    },
+    segmentos: [
+      { id: 20, entidad: 'Hogar Centro', estado: 'ENTREGADA', llegada: '2026-12-10T09:00:00' },
+    ],
+  };
+
+  const rutaEnHistorial = {
+    ruta: {
+      id: 'panel-3',
+      choferId: 'chofer-3',
+      camionId: 'camion-3',
+      paradas: [
+        { orden: 1, direccion: 'Av. Cabildo 2000', enviosIds: ['panel-3-30'] },
+      ],
+    },
+    segmentos: [
+      { id: 30, entidad: 'Fundación Belgrano', estado: 'ENTREGADA', llegada: '2026-12-09T18:00:00' },
+    ],
+  };
+
+  const { recorridosActuales, recorridosCompletados } = clasificarRecorridos(
+    [rutaMixta, rutaCompletaEnActivos],
+    [rutaCompletaEnActivos, rutaEnHistorial],
+  );
+
+  assert.equal(recorridosActuales.length, 1);
+  assert.equal(recorridosActuales[0].ruta.id, 'panel-1');
+  assert.equal(recorridosActuales[0].ruta.paradas.length, 1);
+  assert.deepEqual(recorridosActuales[0].ruta.paradas[0].envios.map((e) => e.id), [11]);
+
+  assert.equal(recorridosCompletados.length, 3);
+  assert.deepEqual(recorridosCompletados.map((item) => item.ruta.id), ['panel-1', 'panel-2', 'panel-3']);
+  assert.equal(recorridosCompletados[0].estadoEtiqueta, 'Entrega parcial');
+  assert.deepEqual(recorridosCompletados[0].ruta.paradas[0].envios.map((e) => e.id), [10]);
+  assert.equal(recorridosCompletados[1].estadoEtiqueta, 'Completada');
+  assert.equal(recorridosCompletados[2].estadoEtiqueta, 'Completada');
 });

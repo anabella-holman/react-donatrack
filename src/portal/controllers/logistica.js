@@ -1,7 +1,8 @@
 import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
+import { clasificarRecorridos } from '../models/logistica.js';
 import { hasRole, readSession } from '../models/session.js';
-import { bindDashboardShell, errorMessage } from './ui.js';
+import { bindDashboardShell, errorMessage, setButtonLoading } from './ui.js';
 import shellTemplate from '../views/templates/logistica-panel.hbs?raw';
 import viewTemplate from '../views/templates/logistica-view.hbs?raw';
 import '../views/styles/index.css';
@@ -11,7 +12,7 @@ const renderView = Handlebars.compile(viewTemplate);
 
 const SECTIONS = {
   recorridos: { heading: 'Recorridos actuales', subheading: 'Prepará rutas y seguí las entregas en curso.' },
-  historial: { heading: 'Historial de recorridos', subheading: 'Rutas cuyas entregas ya fueron confirmadas.' },
+  historial: { heading: 'Historial de recorridos', subheading: 'Entregas y recorridos que ya fueron confirmados.' },
   choferes: { heading: 'Choferes', subheading: 'Administrá las personas habilitadas para conducir recorridos.' },
   camiones: { heading: 'Camiones', subheading: 'Administrá la flota disponible para realizar entregas.' },
 };
@@ -21,6 +22,7 @@ const ENDPOINTS = {
   choferes: '/api/logistica/choferes',
   segmentos: '/api/logistica/panel/segmentos',
   recorridos: '/api/logistica/panel/rutas',
+  historial: '/api/logistica/panel/rutas/historial',
 };
 
 const session = readSession();
@@ -32,6 +34,7 @@ const state = {
   choferes: { loading: true, items: [], error: '' },
   segmentos: { loading: true, items: [], error: '' },
   recorridos: { loading: true, items: [], error: '' },
+  historial: { loading: true, items: [], error: '' },
 };
 
 let currentSection = resolveSection();
@@ -110,7 +113,11 @@ async function fetchResource(key) {
     const { data } = await api.get(ENDPOINTS[key]);
     state[key] = { loading: false, items: Array.isArray(data) ? data : [], error: '' };
   } catch (error) {
-    state[key] = { loading: false, items: [], error: errorMessage(error, `No se pudieron cargar ${key}.`) };
+    if (key === 'historial' && error?.response?.status === 404) {
+      state[key] = { loading: false, items: [], error: '' };
+    } else {
+      state[key] = { loading: false, items: [], error: errorMessage(error, `No se pudieron cargar ${key}.`) };
+    }
   }
   renderIfRelevant(key);
 }
@@ -118,16 +125,21 @@ async function fetchResource(key) {
 function renderIfRelevant(resourceKey) {
   if (currentSection === 'choferes' && resourceKey === 'choferes') return renderCurrentView();
   if (currentSection === 'camiones' && resourceKey === 'camiones') return renderCurrentView();
-  if (currentSection === 'historial' && resourceKey === 'recorridos') return renderCurrentView();
-  if (currentSection === 'recorridos') return renderCurrentView();
+  if (currentSection === 'historial' && (resourceKey === 'recorridos' || resourceKey === 'historial')) return renderCurrentView();
+  if (currentSection === 'recorridos' && resourceKey !== 'historial') return renderCurrentView();
 }
 
 function renderCurrentView() {
   const root = document.querySelector('#logistics-view-root');
   if (!root) return;
-  const prepared = prepararRecorridos(state.recorridos.items);
-  const recorridosActuales = prepared.filter((item) => !item.completada);
-  const recorridosCompletados = prepared.filter((item) => item.completada);
+  const { recorridosActuales, recorridosCompletados } = clasificarRecorridos(
+    state.recorridos.items,
+    state.historial.items,
+  );
+  const historialView = {
+    loading: state.historial.loading || state.recorridos.loading,
+    error: recorridosCompletados.length ? '' : (state.historial.error || state.recorridos.error),
+  };
   const meta = SECTIONS[currentSection];
 
   root.innerHTML = renderView({
@@ -140,6 +152,7 @@ function renderCurrentView() {
     camiones: state.camiones,
     segmentos: state.segmentos,
     recorridos: state.recorridos,
+    historial: historialView,
     recorridosActuales,
     recorridosCompletados,
     routeFormLoading: state.choferes.loading || state.camiones.loading || state.segmentos.loading,
@@ -147,40 +160,6 @@ function renderCurrentView() {
     feedback,
   });
   bindViewEvents(root);
-}
-
-function prepararRecorridos(recorridos) {
-  const etapas = ['Ruta preparada', 'En traslado', 'En destino', 'Entrega confirmada'];
-  return recorridos.map(({ ruta, segmentos = [] }) => {
-    const pasoActual = (segmento) => (segmento.estado === 'ENTREGADA' ? 3 : segmento.llegada ? 2 : segmento.estado === 'EN_TRASLADO' ? 1 : 0);
-    const completada = segmentos.length > 0 && segmentos.every((segmento) => segmento.estado === 'ENTREGADA');
-    return {
-      completada,
-      ruta: {
-        ...ruta,
-        tieneSegmentosPendientes: segmentos.some((segmento) => segmento.estado === 'EN_PLANIFICACION'),
-        paradas: (ruta.paradas || []).map((parada) => ({
-          ...parada,
-          envios: segmentos
-            .filter((segmento) => parada.enviosIds?.includes(`${ruta.id}-${segmento.id}`))
-            .map((segmento) => {
-              const actual = pasoActual(segmento);
-              return {
-                ...segmento,
-                pasos: etapas.map((etapa, indice) => ({
-                  nombre: etapa,
-                  clase: indice <= actual ? `is-complete${indice === actual ? ' is-current' : ''}` : '',
-                  actual: indice === actual,
-                })),
-                recepcionReclamada: segmento.estado === 'NO_RECIBIDA',
-                registrarLlegada: segmento.estado === 'EN_TRASLADO' && !segmento.llegada,
-                esperandoConfirmacion: segmento.estado === 'EN_TRASLADO' && Boolean(segmento.llegada),
-              };
-            }),
-        })),
-      },
-    };
-  });
 }
 
 function readPending() {
@@ -196,8 +175,10 @@ function bindViewEvents(root) {
     feedback = null;
     if (currentSection === 'choferes') fetchResource('choferes');
     else if (currentSection === 'camiones') fetchResource('camiones');
-    else if (currentSection === 'historial') fetchResource('recorridos');
-    else fetchAllResources();
+    else if (currentSection === 'historial') {
+      fetchResource('recorridos');
+      fetchResource('historial');
+    } else fetchAllResources();
   });
 
   root.querySelectorAll('[data-resource-form]').forEach((form) => {
@@ -268,7 +249,7 @@ async function submitRoute(event) {
     await api.post('/api/logistica/panel/rutas', route);
     localStorage.removeItem(pendingKey);
     feedback = { text: 'Ruta preparada.', error: false };
-    await Promise.all([fetchResource('segmentos'), fetchResource('recorridos')]);
+    await Promise.all([fetchResource('segmentos'), fetchResource('recorridos'), fetchResource('historial')]);
   } catch (error) {
     if ([400, 409].includes(error?.response?.status)) localStorage.removeItem(pendingKey);
     showNotice(errorMessage(error, 'No se pudo preparar la ruta. Podés reintentar.'), true);
@@ -282,7 +263,7 @@ async function operateRoute(button, action, success) {
   try {
     await action();
     feedback = { text: success, error: false };
-    await Promise.all([fetchResource('segmentos'), fetchResource('recorridos')]);
+    await Promise.all([fetchResource('segmentos'), fetchResource('recorridos'), fetchResource('historial')]);
   } catch (error) {
     showNotice(errorMessage(error, 'No se pudo completar la operación. Volvé a intentar.'), true);
     setBusy(button, false);
@@ -291,15 +272,7 @@ async function operateRoute(button, action, success) {
 }
 
 function setBusy(button, busy, label) {
-  if (!button) return;
-  if (busy) {
-    button.dataset.idleLabel = button.textContent;
-    button.textContent = label;
-  } else if (button.dataset.idleLabel) {
-    button.textContent = button.dataset.idleLabel;
-    delete button.dataset.idleLabel;
-  }
-  button.disabled = busy;
+  setButtonLoading(button, busy, label);
 }
 
 function showNotice(text, error = false) {

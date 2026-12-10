@@ -1,6 +1,6 @@
 import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
-import { errorMessage } from './ui.js';
+import { errorMessage, setButtonLoading } from './ui.js';
 import template from '../views/templates/logistica-activacion.hbs?raw';
 import '../views/styles/index.css';
 
@@ -13,8 +13,7 @@ const submit = form.querySelector('[type="submit"]');
 form.addEventListener('submit', async event => {
   event.preventDefault();
   message.hidden = true;
-  submit.disabled = true;
-  submit.textContent = 'Activando cuenta…';
+  setButtonLoading(submit, true, 'Activando cuenta…');
   const data = new FormData(form);
   const email = String(data.get('email') || '').trim();
   try {
@@ -27,7 +26,6 @@ form.addEventListener('submit', async event => {
     message.textContent = errorMessage(error, 'No se pudo activar la cuenta. Verificá que administración haya autorizado tu correo.');
     message.hidden = false;
     message.setAttribute('role', 'alert');
-    submit.disabled = false;
-    submit.textContent = 'Activar cuenta';
+    setButtonLoading(submit, false);
   }
 });

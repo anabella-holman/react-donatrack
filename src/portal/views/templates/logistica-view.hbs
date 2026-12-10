@@ -87,7 +87,7 @@
 {{else if isHistorial}}
   <section id="historial-recorridos" class="logistics-section" aria-labelledby="history-routes-title">
     <h2 id="history-routes-title" class="sr-only">Recorridos completados</h2>
-    {{#if recorridos.loading}}
+    {{#if historial.loading}}
       <div class="route-list" aria-hidden="true">
         <article class="dashboard-panel route-card route-skeleton-card">
           <div class="skeleton-box skeleton-title skeleton-w-50"></div>
@@ -100,8 +100,8 @@
           <div class="skeleton-box donante-skeleton-input"></div>
         </article>
       </div>
-    {{else if recorridos.error}}
-      <p class="dashboard-panel form-error" role="alert">{{recorridos.error}}</p>
+    {{else if historial.error}}
+      <p class="dashboard-panel form-error" role="alert">{{historial.error}}</p>
     {{else if recorridosCompletados.length}}
       <div class="route-list">
         {{#each recorridosCompletados}}
@@ -111,7 +111,7 @@
               <h3>Ruta {{ruta.id}}</h3>
               <p>Chofer: {{ruta.choferId}} · Camión: {{ruta.camionId}}</p>
             </div>
-            <span class="status-badge status-delivered">Completada</span>
+            <span class="status-badge status-delivered">{{estadoEtiqueta}}</span>
           </header>
           {{#each ruta.paradas}}
           <section class="route-stop">

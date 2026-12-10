@@ -9,16 +9,16 @@
   <div class="auth-divider" role="separator"><span>o creá tu cuenta con correo y contraseña</span></div>
 
   <label class="field" for="email">
-    <span>{{emailLabel}}</span>
+    <span>{{emailLabel}} <span class="required-mark" aria-hidden="true">*</span></span>
     <input id="email" name="email" type="email" autocomplete="email" placeholder="{{emailPlaceholder}}" />
   </label>
   <div class="form-grid donante-fields-grid">
     <label class="field" for="password">
-      <span>Contraseña *</span>
+      <span>Contraseña <span class="required-mark" aria-hidden="true">*</span></span>
       <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Al menos 8 caracteres" />
     </label>
     <label class="field" for="confirmacion">
-      <span>Confirmar contraseña *</span>
+      <span>Confirmar contraseña <span class="required-mark" aria-hidden="true">*</span></span>
       <input id="confirmacion" name="confirmacion" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" />
     </label>
   </div>
