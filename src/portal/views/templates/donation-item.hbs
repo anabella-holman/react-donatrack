@@ -20,15 +20,15 @@
 
   <div class="form-grid">
     <label class="field">
-      <span>Nombre *</span>
+      <span>Nombre</span>
       <input name="bien-{{id}}-nombre" placeholder="Ej. Paquetes de arroz" required />
     </label>
     <label class="field">
-      <span>Descripción del bien *</span>
+      <span>Descripción del bien</span>
       <input name="bien-{{id}}-descripcion" placeholder="Ej. Paquetes cerrados de 1 kg" required />
     </label>
     <label class="field">
-      <span>Categoría *</span>
+      <span>Categoría</span>
       <select name="bien-{{id}}-categoria" required>
         <option value="" disabled selected>Elegí una categoría</option>
         <option value="ALIMENTOS">Alimentos</option>
@@ -38,7 +38,7 @@
       </select>
     </label>
     <label class="field autocomplete-field">
-      <span>Subcategoría *</span>
+      <span>Subcategoría</span>
       <input
         id="bien-{{id}}-subcategoria"
         name="bien-{{id}}-subcategoria"
@@ -69,7 +69,7 @@
     }}
 
     <div class="field">
-      <span class="field-label" id="unit-label-{{id}}">Unidad de medida *</span>
+      <span class="field-label" id="unit-label-{{id}}">Unidad de medida <span class="required-mark" aria-hidden="true">*</span></span>
       <input type="hidden" name="bien-{{id}}-unidad" value="UNIDADES" data-unit-input />
       <div class="unit-selector-row">
         <div class="unit-circle-group" role="radiogroup" aria-labelledby="unit-label-{{id}}">
@@ -83,7 +83,7 @@
     </div>
 
     <div class="field">
-      <span class="field-label" id="type-label-{{id}}">Tipo de bien *</span>
+      <span class="field-label" id="type-label-{{id}}">Tipo de bien <span class="required-mark" aria-hidden="true">*</span></span>
       <input type="hidden" name="bien-{{id}}-tipo" value="DURADERO" data-type-input />
       <div class="need-tabs donation-inline-tabs" role="tablist" aria-labelledby="type-label-{{id}}">
         <button
@@ -111,7 +111,7 @@
 
     <div id="panel-tipo-{{id}}" class="donation-type-slot" role="tabpanel" aria-labelledby="tab-duradero-{{id}}">
       <div class="field" data-durable>
-        <span class="field-label" id="condition-label-{{id}}">Condición *</span>
+        <span class="field-label" id="condition-label-{{id}}">Condición <span class="required-mark" aria-hidden="true">*</span></span>
         <input type="hidden" name="bien-{{id}}-estado" value="NUEVO" data-condition-input />
         <div class="need-tabs donation-inline-tabs" role="radiogroup" aria-labelledby="condition-label-{{id}}">
           <button class="need-tab" type="button" role="radio" aria-checked="true" tabindex="0" data-condition-value="NUEVO">Nuevo</button>
@@ -119,7 +119,7 @@
         </div>
       </div>
       <label class="field" data-perishable hidden>
-        <span>Fecha de vencimiento *</span>
+        <span>Fecha de vencimiento</span>
         <input name="bien-{{id}}-vencimiento" type="date" />
       </label>
     </div>

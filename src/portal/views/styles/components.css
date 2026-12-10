@@ -492,3 +492,77 @@
   color: var(--color-text-muted);
   font-size: 0.9rem;
 }
+
+/* ==========================================================================
+   Indicador de campos obligatorios (*)
+   ========================================================================== */
+
+.required-mark {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.field:has(:is(input, select, textarea)[required]) > span:first-of-type::after,
+.field:has(:is(input, select, textarea)[required]) > .field-label::after,
+.field > label:has(+ :is(input, select, textarea)[required])::after {
+  content: ' *';
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Indicadores de carga en botones y peticiones
+   ========================================================================== */
+
+@keyframes dt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.button.is-loading,
+.logout-button.is-loading {
+  cursor: wait;
+}
+
+.button.is-loading::before,
+.logout-button.is-loading::before,
+.status-loading::before {
+  content: '';
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: dt-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.icon-circle-btn.is-loading {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.icon-circle-btn.is-loading .icon-svg {
+  display: none;
+}
+
+.icon-circle-btn.is-loading::before {
+  content: '';
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: dt-spin 0.7s linear infinite;
+}
+
+.status-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}

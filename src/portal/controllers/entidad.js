@@ -4,7 +4,7 @@ import { readSession } from '../models/session.js';
 import { addSubcategoryToCache, prefetchSubcategories, seedSubcategories } from '../models/subcategorias.js';
 import { bindSteppers } from './stepper.js';
 import { bindSubcategoryAutocomplete } from './autocomplete.js';
-import { bindDashboardShell, bindOptionGroup } from './ui.js';
+import { bindDashboardShell, bindOptionGroup, setButtonLoading } from './ui.js';
 import shellSource from '../views/templates/entidad-beneficiaria-shell.hbs?raw';
 import needsSource from '../views/templates/entidad-beneficiaria-necesidades.hbs?raw';
 import needTypeFieldsSource from '../views/templates/entidad-beneficiaria-necesidad-campos.hbs?raw';
@@ -96,17 +96,14 @@ async function loadAlerts() {
 }
 
 async function confirmReception(button) {
-  const originalLabel = button.textContent;
-  button.disabled = true;
-  button.textContent = 'Confirmando…';
+  setButtonLoading(button, true, 'Confirmando…');
   try {
     await api.post(`/entidades/me/donaciones/${button.dataset.donationId}/segmentos/${button.dataset.segmentId}/recepcion`, new FormData(), { headers: { 'Content-Type': 'multipart/form-data' } });
     await loadAlerts();
     const feedback = document.querySelector('#alerts-feedback');
     if (feedback) { feedback.textContent = 'Recepción confirmada. Se notificó al donante.'; feedback.hidden = false; }
   } catch {
-    button.disabled = false;
-    button.textContent = originalLabel;
+    setButtonLoading(button, false);
     const feedback = document.querySelector('#alerts-feedback');
     if (feedback) { feedback.textContent = 'No se pudo confirmar la recepción. Actualizá e intentá de nuevo.'; feedback.hidden = false; }
   }
@@ -170,7 +167,7 @@ function bindForm() {
     event.preventDefault();
     subcategoryAutocomplete.close();
     const submit = form.querySelector('[type="submit"]');
-    submit.disabled = true;
+    setButtonLoading(submit, true, 'Guardando…');
     clearError();
     const values = new FormData(form);
     const payload = {
@@ -197,7 +194,7 @@ function bindForm() {
       await loadNeeds();
     } catch {
       showError('No se pudo guardar la necesidad. Revisá los datos e intentá de nuevo.');
-    } finally { submit.disabled = false; }
+    } finally { setButtonLoading(submit, false); }
   });
 }
 

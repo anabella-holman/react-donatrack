@@ -23,11 +23,11 @@ export function bindDonanteFormControls(form, { onTypeChange } = {}) {
 
     if (contactEmailInput) contactEmailInput.required = needsEmail;
     if (contactEmailLabel) {
-      contactEmailLabel.textContent = needsEmail ? 'Correo electrónico *' : 'Correo electrónico';
+      contactEmailLabel.textContent = 'Correo electrónico';
     }
     if (contactPhoneInput) contactPhoneInput.required = needsPhone;
     if (contactPhoneLabel) {
-      contactPhoneLabel.textContent = needsPhone ? 'Teléfono / Móvil *' : 'Teléfono / Móvil';
+      contactPhoneLabel.textContent = 'Teléfono / Móvil';
     }
   };
 

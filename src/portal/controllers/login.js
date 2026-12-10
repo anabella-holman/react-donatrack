@@ -2,7 +2,7 @@ import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
 import { renderGoogleButton } from '../models/google.js';
 import { hasRole, readSession, saveSession } from '../models/session.js';
-import { errorMessage } from './ui.js';
+import { errorMessage, setButtonLoading } from './ui.js';
 import loginTemplate from '../views/templates/login.hbs?raw';
 import '../views/styles/index.css';
 
@@ -29,8 +29,7 @@ function bindLogin() {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     errorBox.hidden = true;
-    submit.disabled = true;
-    submit.textContent = 'Iniciando sesión…';
+    setButtonLoading(submit, true, 'Iniciando sesión…');
     try {
       const formData = new FormData(form);
       const { data } = await api.post('/api/auth/login', {
@@ -40,8 +39,7 @@ function bindLogin() {
       acceptSession(data.token, data.user);
     } catch (error) {
       showError(errorBox, errorMessage(error, 'Error al iniciar sesión con credenciales.'));
-      submit.disabled = false;
-      submit.textContent = 'Iniciar sesión';
+      setButtonLoading(submit, false);
     }
   });
 }

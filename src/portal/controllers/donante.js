@@ -2,7 +2,7 @@ import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
 import { statusMeta } from '../models/formatters.js';
 import { readSession } from '../models/session.js';
-import { bindDashboardShell } from './ui.js';
+import { bindDashboardShell, setButtonLoading } from './ui.js';
 import shellSource from '../views/templates/donante-shell.hbs?raw';
 import activitySource from '../views/templates/donante-actividad.hbs?raw';
 import donationsSource from '../views/templates/donante-donaciones.hbs?raw';
@@ -61,9 +61,9 @@ async function start() {
   function bindPage() {
     document.querySelector('[data-refresh]')?.addEventListener('click', async (event) => {
       const button = event.currentTarget;
-      button.disabled = true;
+      setButtonLoading(button, true, 'Actualizando…');
       try { await load(); } catch { showLoadError(); }
-      finally { button.disabled = false; }
+      finally { setButtonLoading(button, false); }
     });
     if (kind === 'donations') bindDonationFilters();
     if (kind === 'missions') {

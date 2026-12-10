@@ -12,7 +12,7 @@ import {
 import { addSubcategoryToCache, prefetchSubcategories, seedSubcategories } from '../../models/subcategorias.js';
 import { bindSteppers } from '../stepper.js';
 import { bindSubcategoryAutocomplete, createDebouncedSearch } from '../autocomplete.js';
-import { bindOptionGroup, errorMessage } from '../ui.js';
+import { bindOptionGroup, errorMessage, setButtonLoading } from '../ui.js';
 import donationsSource from '../../views/templates/admin-donations.hbs?raw';
 import donationRowSource from '../../views/templates/admin-donation-row.hbs?raw';
 import donationSkeletonSource from '../../views/templates/admin-donation-skeleton.hbs?raw';
@@ -295,7 +295,7 @@ async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
       assignButton.addEventListener('click', async () => {
         const allButtons = [...body.querySelectorAll('[data-assign-entidad-beneficiaria]')];
         allButtons.forEach((btn) => { btn.disabled = true; });
-        assignButton.textContent = 'Asignando…';
+        setButtonLoading(assignButton, true, 'Asignando…');
         try {
           await api.post('/matchmaking/asignar', {
             donacionSegmentadaId: Number(segmentId),
@@ -305,8 +305,8 @@ async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
           await refreshDonationBlock(donationId);
         } catch (error) {
           alert(errorMessage(error, 'No se pudo asignar esta entidad.'));
+          setButtonLoading(assignButton, false);
           allButtons.forEach((btn) => { btn.disabled = false; });
-          assignButton.textContent = 'Asignar';
         }
       });
     });
@@ -499,8 +499,7 @@ export function bindNewForm() {
     const goods = itemNodes.map((node) => readGood(fd, node.dataset.item));
 
     if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Guardando…';
+      setButtonLoading(submitBtn, true, 'Guardando…');
     }
 
     try {
@@ -510,14 +509,14 @@ export function bindNewForm() {
       });
 
       if (filesToUpload.some(Boolean)) {
-        if (submitBtn) submitBtn.textContent = 'Subiendo imágenes…';
+        if (submitBtn) setButtonLoading(submitBtn, true, 'Subiendo imágenes…');
         const uploadedUrls = await Promise.all(
           filesToUpload.map((file) => (file ? uploadImageToCloudinary(file) : Promise.resolve(undefined))),
         );
         uploadedUrls.forEach((url, index) => {
           if (url) goods[index].foto = url;
         });
-        if (submitBtn) submitBtn.textContent = 'Guardando…';
+        if (submitBtn) setButtonLoading(submitBtn, true, 'Guardando…');
       }
 
       await api.post('/donaciones', {
@@ -530,10 +529,7 @@ export function bindNewForm() {
     } catch (e) {
       error.textContent = errorMessage(e, 'No se pudo guardar la donación.');
       error.hidden = false;
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Guardar donación';
-      }
+      setButtonLoading(submitBtn, false);
     }
   });
 }
@@ -655,11 +651,15 @@ function readGood(fd, id) {
 export function bindEditForm() {
   document.querySelector('#donation-form').addEventListener('submit', async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const submitBtn = form.querySelector('[type="submit"]');
     const id = new URLSearchParams(location.search).get('id');
+    setButtonLoading(submitBtn, true, 'Guardando…');
     try {
-      await api.put(`/donaciones/${encodeURIComponent(id)}`, { descripcion: new FormData(event.currentTarget).get('descripcion') });
+      await api.put(`/donaciones/${encodeURIComponent(id)}`, { descripcion: new FormData(form).get('descripcion') });
       location.assign('/portal/admin-donaciones.html');
     } catch (error) {
+      setButtonLoading(submitBtn, false);
       const box = document.querySelector('#donation-error');
       box.textContent = errorMessage(error, 'No se pudo actualizar.');
       box.hidden = false;
