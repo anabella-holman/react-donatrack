@@ -1031,3 +1031,74 @@
     justify-content: center;
   }
 }
+
+/* Detalle de donacion: bienes de cada donacion segmentada, con foto. */
+.donation-detail-link {
+  text-decoration: none;
+}
+
+.donation-detail-link:hover,
+.donation-detail-link:focus-visible {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.donation-detail-segment {
+  margin-bottom: 1.25rem;
+}
+
+.donation-goods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donation-good-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+
+.donation-good-photo {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: #f1f5f9;
+}
+
+.donation-good-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.donation-good-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.donation-good-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+
+.donation-good-name {
+  color: #0f172a;
+}
+
+.donation-good-desc,
+.donation-good-meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
