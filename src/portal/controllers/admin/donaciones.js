@@ -1,6 +1,14 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
+import { uploadImageToCloudinary } from '../../models/cloudinary.js';
 import { statusMeta } from '../../models/formatters.js';
+import {
+  DEFAULT_PAGE_SIZE,
+  bindPaginationControls,
+  buildPageUrl,
+  buildPaginationModel,
+  parsePaginatedResponse,
+} from '../../models/pagination.js';
 import { addSubcategoryToCache, prefetchSubcategories, seedSubcategories } from '../../models/subcategorias.js';
 import { bindSteppers } from '../stepper.js';
 import { bindSubcategoryAutocomplete, createDebouncedSearch } from '../autocomplete.js';
@@ -12,10 +20,12 @@ import matchmakingResultsSource from '../../views/templates/admin-matchmaking-re
 import formSource from '../../views/templates/admin-donation-form.hbs?raw';
 import itemSource from '../../views/templates/donation-item.hbs?raw';
 import numberStepperSource from '../../views/templates/number-stepper.hbs?raw';
+import paginationSource from '../../views/templates/pagination.hbs?raw';
 
 Handlebars.registerPartial('adminDonationRow', donationRowSource);
 Handlebars.registerPartial('adminDonationSkeleton', donationSkeletonSource);
 Handlebars.registerPartial('numberStepper', numberStepperSource);
+Handlebars.registerPartial('pagination', paginationSource);
 
 const renderDonationsTemplate = Handlebars.compile(donationsSource);
 const renderDonationRow = Handlebars.compile(donationRowSource);
@@ -34,8 +44,20 @@ const SKELETON_ROWS = [
 
 let activeMatchmakingRequest = 0;
 
+function donationsViewModel(overrides = {}) {
+  const params = new URLSearchParams(location.search);
+  const pagina = Math.max(1, Number.parseInt(params.get('pagina') || '1', 10) || 1);
+  const tamanio = Math.max(1, Number.parseInt(params.get('tamanio') || String(DEFAULT_PAGE_SIZE), 10) || DEFAULT_PAGE_SIZE);
+  return {
+    pagina,
+    tamanio,
+    pagination: { showPagination: false },
+    ...overrides,
+  };
+}
+
 export function renderDonationsSkeleton() {
-  return renderDonationsTemplate({ loading: true, skeletons: SKELETON_ROWS });
+  return renderDonationsTemplate(donationsViewModel({ loading: true, skeletons: SKELETON_ROWS }));
 }
 
 function mapDonation(item) {
@@ -62,9 +84,10 @@ function renderGridBodyState(context) {
   const container = document.querySelector('#donations-grid-body');
   if (!container) return;
   const temp = document.createElement('div');
-  temp.innerHTML = renderDonationsTemplate(context);
+  temp.innerHTML = renderDonationsTemplate(donationsViewModel(context));
   const newBody = temp.querySelector('#donations-grid-body');
   if (newBody) container.innerHTML = newBody.innerHTML;
+  container.removeAttribute('aria-busy');
 }
 
 export function setupMatchmakingModal() {
@@ -77,19 +100,88 @@ export function setupMatchmakingModal() {
 }
 
 export async function loadDonationsData() {
+  if (!window.__donationsPopstateBound) {
+    window.__donationsPopstateBound = true;
+    window.addEventListener('popstate', () => {
+      if (document.querySelector('#donations-grid-body')) loadDonationsData();
+    });
+  }
+
+  const { pagina, tamanio } = donationsViewModel();
+  const container = document.querySelector('#donations-grid-body');
+  const pagination = document.querySelector('#donations-pagination');
+
+  if (container) {
+    const skeletonTemp = document.createElement('div');
+    skeletonTemp.innerHTML = renderDonationsSkeleton();
+    const skeletonBody = skeletonTemp.querySelector('#donations-grid-body');
+    if (skeletonBody) container.innerHTML = skeletonBody.innerHTML;
+    container.setAttribute('aria-busy', 'true');
+  }
+  pagination?.querySelector('.pagination-bar')?.classList.add('is-loading');
+
   try {
-    const { data = [] } = await api.get('/donaciones');
-    const items = Array.isArray(data) ? data : data.content || [];
-    seedSubcategories('ADMIN', { donations: items });
-    const rows = items.map(mapDonation);
-    renderGridBodyState({ donations: rows, loading: false });
+    const { data } = await api.get('/donaciones', { params: { pagina, tamanio } });
+    const paginated = parsePaginatedResponse(data, pagina, tamanio);
+
+    // Si se eliminó el último ítem de una página > 1, retrocede automáticamente a la anterior.
+    if (!paginated.items.length && pagina > 1 && paginated.totalItems > 0) {
+      const prevUrl = buildPageUrl(pagina - 1, location.search, 'pagina', { tamanio });
+      history.replaceState({}, '', prevUrl);
+      await loadDonationsData();
+      return;
+    }
+
+    seedSubcategories('ADMIN', { donations: paginated.items });
+    const rows = paginated.items.map(mapDonation);
+
+    const paginationModel = buildPaginationModel(paginated, {
+      search: location.search,
+      ariaLabel: 'Paginación de donaciones',
+    });
+
+    const html = renderDonationsTemplate(donationsViewModel({
+      donations: rows,
+      loading: false,
+      pagination: paginationModel,
+    }));
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+
+    if (container) {
+      const newBody = temp.querySelector('#donations-grid-body');
+      if (newBody) container.innerHTML = newBody.innerHTML;
+      container.removeAttribute('aria-busy');
+    }
+
+    if (pagination) {
+      const newPagination = temp.querySelector('#donations-pagination');
+      pagination.innerHTML = newPagination ? newPagination.innerHTML : '';
+      bindPaginationControls(pagination, {
+        search: location.search,
+        onPageChange: (nextPage) => {
+          const nextUrl = buildPageUrl(nextPage, location.search, 'pagina', { tamanio });
+          history.pushState({}, '', nextUrl);
+          loadDonationsData();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        onSizeChange: (nextSize) => {
+          const nextUrl = buildPageUrl(1, location.search, 'pagina', { tamanio: nextSize });
+          history.pushState({}, '', nextUrl);
+          loadDonationsData();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+      });
+    }
+
     bindDonationRows(document.querySelector('#donations-grid-body'));
   } catch (err) {
-    renderGridBodyState({ error: errorMessage(err, 'Ocurrió un error al consultar las donaciones.'), loading: false });
-    document.querySelector('#btn-retry-donations')?.addEventListener('click', () => {
-      renderGridBodyState({ loading: true, skeletons: SKELETON_ROWS });
-      loadDonationsData();
+    renderGridBodyState({
+      error: errorMessage(err, 'Ocurrió un error al consultar las donaciones.'),
+      loading: false,
     });
+    pagination?.replaceChildren();
+    document.querySelector('#btn-retry-donations')?.addEventListener('click', loadDonationsData);
   }
 }
 
@@ -98,10 +190,11 @@ async function fetchSingleDonation(donationId) {
     const { data } = await api.get(`/donaciones/${encodeURIComponent(donationId)}`);
     if (data && Array.isArray(data.donacionesSegmentadas)) return data;
   } catch {
-    /* Si el endpoint individual no trae segmentos completos, se busca en el listado. */
+    /* Si el endpoint individual no trae segmentos completos, se busca en la página actual. */
   }
-  const { data = [] } = await api.get('/donaciones');
-  const items = Array.isArray(data) ? data : data.content || [];
+  const { pagina, tamanio } = donationsViewModel();
+  const { data } = await api.get('/donaciones', { params: { pagina, tamanio } });
+  const { items } = parsePaginatedResponse(data, pagina, tamanio);
   return items.find((item) => String(item.id) === String(donationId)) || null;
 }
 
@@ -118,10 +211,7 @@ async function refreshDonationBlock(donationId) {
   try {
     const updated = await fetchSingleDonation(donationId);
     if (!updated) {
-      skeletonRow.remove();
-      if (!document.querySelector('#donations-grid-body [data-donation-row]')) {
-        renderGridBodyState({ donations: [], loading: false });
-      }
+      await loadDonationsData();
       return;
     }
     const freshRow = parseSingleElement(renderDonationRow(mapDonation(updated)));
@@ -149,10 +239,8 @@ function bindDeletes(scope = document) {
     row.replaceWith(skeletonRow);
     try {
       await api.delete(`/donaciones/${encodeURIComponent(donationId)}`);
-      skeletonRow.remove();
-      if (!document.querySelector('#donations-grid-body [data-donation-row]')) {
-        renderGridBodyState({ donations: [], loading: false });
-      }
+      // Recarga la página actual para actualizar totales y rellenar el lugar eliminado.
+      await loadDonationsData();
     } catch (error) {
       skeletonRow.replaceWith(row);
       alert(errorMessage(error, 'No se pudo eliminar la donación.'));
@@ -342,21 +430,54 @@ export function bindNewForm() {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const error = document.querySelector('#donation-error');
+    const submitBtn = form.querySelector('[type="submit"]');
     error.hidden = true;
     if (!donante?.id) {
       error.textContent = 'Seleccioná un donante de los resultados.';
       error.hidden = false;
       return;
     }
+
     const fd = new FormData(form);
-    const goods = [...items.querySelectorAll('.donation-item')].map((node) => readGood(fd, node.dataset.item));
+    const itemNodes = [...items.querySelectorAll('.donation-item')];
+    const goods = itemNodes.map((node) => readGood(fd, node.dataset.item));
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Guardando…';
+    }
+
     try {
-      await api.post('/donaciones', { descripcion: fd.get('descripcion'), donanteId: donante.id, bienes: goods });
+      const filesToUpload = itemNodes.map((node) => {
+        const file = fd.get(`bien-${node.dataset.item}-foto`);
+        return file instanceof Blob && file.size > 0 ? file : null;
+      });
+
+      if (filesToUpload.some(Boolean)) {
+        if (submitBtn) submitBtn.textContent = 'Subiendo imágenes…';
+        const uploadedUrls = await Promise.all(
+          filesToUpload.map((file) => (file ? uploadImageToCloudinary(file) : Promise.resolve(undefined))),
+        );
+        uploadedUrls.forEach((url, index) => {
+          if (url) goods[index].foto = url;
+        });
+        if (submitBtn) submitBtn.textContent = 'Guardando…';
+      }
+
+      await api.post('/donaciones', {
+        descripcion: fd.get('descripcion'),
+        donanteId: donante.id,
+        bienes: goods,
+      });
       goods.forEach((good) => addSubcategoryToCache('ADMIN', good.subCategoria?.descripcion, good.subCategoria?.categoria));
       location.assign('/portal/admin-donaciones.html');
     } catch (e) {
       error.textContent = errorMessage(e, 'No se pudo guardar la donación.');
       error.hidden = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Guardar donación';
+      }
     }
   });
 }
@@ -377,8 +498,42 @@ function bindItem(node, onItemsChange) {
     subcategoryAutocomplete.refresh();
   });
 
+  const photoInput = node.querySelector('[data-photo-input]');
+  const photoPreview = node.querySelector('[data-photo-preview]');
+  const photoPreviewImg = node.querySelector('[data-photo-preview-img]');
+  const photoClearBtn = node.querySelector('[data-photo-clear]');
+  let previewObjectUrl = '';
+
+  const clearPhotoPreview = () => {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = '';
+    }
+    if (photoPreviewImg) photoPreviewImg.removeAttribute('src');
+    if (photoPreview) photoPreview.hidden = true;
+  };
+
+  photoInput?.addEventListener('change', () => {
+    clearPhotoPreview();
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      photoInput.value = '';
+      return;
+    }
+    previewObjectUrl = URL.createObjectURL(file);
+    if (photoPreviewImg) photoPreviewImg.src = previewObjectUrl;
+    if (photoPreview) photoPreview.hidden = false;
+  });
+
+  photoClearBtn?.addEventListener('click', () => {
+    if (photoInput) photoInput.value = '';
+    clearPhotoPreview();
+  });
+
   node.querySelector('[data-remove-item]')?.addEventListener('click', () => {
     if (document.querySelectorAll('.donation-item').length > 1) {
+      clearPhotoPreview();
       subcategoryAutocomplete.destroy();
       node.remove();
       onItemsChange?.();
@@ -432,7 +587,6 @@ function readGood(fd, id) {
   const good = {
     nombre: get('nombre'),
     descripcion: get('descripcion'),
-    foto: get('foto') || undefined,
     cantidad: Number(get('cantidad')),
     subCategoria: { categoria: get('categoria'), descripcion: get('subcategoria'), unidad: get('unidad') },
     tipo: type,

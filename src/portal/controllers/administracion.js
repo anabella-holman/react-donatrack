@@ -12,7 +12,7 @@ const renderShell = Handlebars.compile(shellSource);
 const session = readSession();
 const roles = ['ADMIN', 'SUPERVISOR'];
 
-if (!hasRole(session, roles)) location.replace('/portal/login.html?staff=true');
+if (!hasRole(session, roles)) location.replace('/portal/login.html');
 else init().catch(showFatal);
 
 async function init() {
@@ -37,7 +37,7 @@ async function init() {
     content: new Handlebars.SafeString(inner),
   });
 
-  bindDashboardShell({ loginUrl: '/portal/login.html?staff=true' });
+  bindDashboardShell({ loginUrl: '/portal/login.html' });
   if (session.user.role !== 'ADMIN') document.querySelector('[data-admin-only]')?.remove();
 
   if (page === 'admin-donaciones') {

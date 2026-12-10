@@ -1,12 +1,21 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
 import { bindDonanteFormControls, buildDonantePayload, validateDonanteExtraFields } from '../../models/donante-form.js';
+import {
+  DEFAULT_PAGE_SIZE,
+  bindPaginationControls,
+  buildPageUrl,
+  buildPaginationModel,
+  parsePaginatedResponse,
+} from '../../models/pagination.js';
 import { errorMessage } from '../ui.js';
 import donanteCamposSource from '../../views/templates/donante-campos.hbs?raw';
 import adminDonanteNuevoSource from '../../views/templates/admin-donante-nuevo.hbs?raw';
 import adminDonorsSource from '../../views/templates/admin-donors.hbs?raw';
+import paginationSource from '../../views/templates/pagination.hbs?raw';
 
 Handlebars.registerPartial('donanteCampos', donanteCamposSource);
+Handlebars.registerPartial('pagination', paginationSource);
 const renderAdminDonanteNuevo = Handlebars.compile(adminDonanteNuevoSource);
 const renderAdminDonors = Handlebars.compile(adminDonorsSource);
 
@@ -26,9 +35,10 @@ const DONOR_SKELETON_ROWS = [
 function donorViewModel(overrides = {}) {
   const params = new URLSearchParams(location.search);
   const pagina = Math.max(1, Number.parseInt(params.get('pagina') || '1', 10) || 1);
+  const tamanio = Math.max(1, Number.parseInt(params.get('tamanio') || String(DEFAULT_PAGE_SIZE), 10) || DEFAULT_PAGE_SIZE);
   const activeFilter = DONOR_FILTERS.find((item) => item.key === params.get('filtro')) || DONOR_FILTERS[0];
   const termino = (params.get('termino') || '').trim();
-  return { filters: DONOR_FILTERS.map((item) => ({ ...item, selected: item.key === activeFilter.key })), activeFilter, termino, pagina, prevPage: pagina - 1, nextPage: pagina + 1, hasPrev: pagina > 1, hasNext: false, showPagination: false, ...overrides };
+  return { filters: DONOR_FILTERS.map((item) => ({ ...item, selected: item.key === activeFilter.key })), activeFilter, termino, pagina, tamanio, pagination: { showPagination: false }, ...overrides };
 }
 
 function renderDonorsSkeleton() {
@@ -128,6 +138,12 @@ export function bindDonantes(bindRows = true) {
       input.type = config.inputType; input.inputMode = config.inputMode;
       input.minLength = config.minLength; input.maxLength = config.maxLength; input.placeholder = config.placeholder;
     }));
+    if (!window.__donorsPopstateBound) {
+      window.__donorsPopstateBound = true;
+      window.addEventListener('popstate', () => {
+        if (document.querySelector('#donors-table-body')) loadDonantesFiltrados();
+      });
+    }
     loadDonantesFiltrados();
     return;
   }
@@ -233,27 +249,72 @@ export function bindDonantes(bindRows = true) {
 }
 
 async function loadDonantesFiltrados() {
-  const { pagina, activeFilter, termino } = donorViewModel();
+  const { pagina, tamanio, activeFilter, termino } = donorViewModel();
   const tbody = document.querySelector('#donors-table-body');
   const pagination = document.querySelector('#donors-pagination');
+
+  if (tbody) {
+    const skeletonTemp = document.createElement('div');
+    skeletonTemp.innerHTML = renderDonorsSkeleton();
+    tbody.innerHTML = skeletonTemp.querySelector('#donors-table-body').innerHTML;
+    tbody.setAttribute('aria-busy', 'true');
+  }
+  pagination?.querySelector('.pagination-bar')?.classList.add('is-loading');
+
   try {
     const { data } = termino
-      ? await api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino } })
-      : await api.get('/donantes', { params: { pagina } });
-    const donors = (Array.isArray(data) ? data : []).map((d) => {
-      const rawEmail = contactOf(d.persona, 'EMAIL') || d.email || '';
-      const name = d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : d.persona?.razonSocial || d.nombre || d.razonSocial || '—';
+      ? await api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino, pagina, tamanio } })
+      : await api.get('/donantes', { params: { pagina, tamanio } });
+
+    const paginated = parsePaginatedResponse(data, pagina, tamanio);
+    const donors = paginated.items.map((d) => {
+      const rawEmail =
+        d.persona?.contactoPredeterminado ||
+        d.persona?.medioPredeterminado?.valor ||
+        contactOf(d.persona, 'EMAIL') ||
+        d.email ||
+        '';
+      const name =
+        d.nombreCompleto ||
+        (d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : '') ||
+        d.persona?.razonSocial ||
+        d.nombre ||
+        d.razonSocial ||
+        '—';
       const kind = d.persona?.tipoPersona || (d.persona?.razonSocial || d.razonSocial ? 'Jurídica' : d.persona?.nombre ? 'Humana' : d.tipoPersona || '');
       return { id: d.id, rawEmail, name, email: rawEmail || '—', kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
     });
-    const html = renderAdminDonors(donorViewModel({ donors, loading: false, hasNext: !termino && donors.length > 0, showPagination: !termino && (pagina > 1 || donors.length > 0) }));
-    const temp = document.createElement('div'); temp.innerHTML = html;
+
+    const paginationModel = buildPaginationModel(paginated, {
+      search: location.search,
+      ariaLabel: 'Paginación de donantes',
+    });
+    const html = renderAdminDonors(donorViewModel({ donors, loading: false, pagination: paginationModel }));
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
     tbody.innerHTML = temp.querySelector('#donors-table-body').innerHTML;
+    tbody.removeAttribute('aria-busy');
     pagination.innerHTML = temp.querySelector('#donors-pagination').innerHTML;
+    bindPaginationControls(pagination, {
+      search: location.search,
+      onPageChange: (nextPage) => {
+        const nextUrl = buildPageUrl(nextPage, location.search, 'pagina', { tamanio });
+        history.pushState({}, '', nextUrl);
+        loadDonantesFiltrados();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      onSizeChange: (nextSize) => {
+        const nextUrl = buildPageUrl(1, location.search, 'pagina', { tamanio: nextSize });
+        history.pushState({}, '', nextUrl);
+        loadDonantesFiltrados();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+    });
     bindDonantes(false);
   } catch (error) {
     const temp = document.createElement('div'); temp.innerHTML = renderAdminDonors(donorViewModel({ loading: false, error: errorMessage(error, 'No se pudieron cargar los donantes.') }));
     tbody.innerHTML = temp.querySelector('#donors-table-body').innerHTML;
+    tbody.removeAttribute('aria-busy');
     pagination.replaceChildren();
     document.querySelector('#btn-retry-donors')?.addEventListener('click', loadDonantesFiltrados);
   }

@@ -13,6 +13,12 @@ import {
   seedSubcategories,
 } from './subcategorias.js';
 import { createDebouncedSearch } from '../controllers/autocomplete.js';
+import {
+  buildPageNumbers,
+  buildPageUrl,
+  buildPaginationModel,
+  parsePaginatedResponse,
+} from './pagination.js';
 
 test('statusMeta maps official enunciado donation states to distinct classes', () => {
   assert.deepEqual(statusMeta('EN_DEPOSITO'), { statusLabel: 'EN DEPOSITO', statusClass: 'status-depot' });
@@ -155,4 +161,59 @@ test('searchSubcategories resolves instantly from seeded cache without hitting n
   );
 
   clearSubcategoryCache('ADMIN');
+});
+
+test('parsePaginatedResponse normalizes backend paginated payload and legacy arrays', () => {
+  const backendPayload = {
+    contenido: [{ id: 1 }, { id: 2 }],
+    paginaActual: 1,
+    tamanioPagina: 50,
+    totalElementos: 20045,
+    totalPaginas: 401,
+    tieneSiguiente: true,
+  };
+  const parsed = parsePaginatedResponse(backendPayload);
+  assert.equal(parsed.items.length, 2);
+  assert.equal(parsed.paginaActual, 1);
+  assert.equal(parsed.tamanioPagina, 50);
+  assert.equal(parsed.totalElementos, 20045);
+  assert.equal(parsed.totalPaginas, 401);
+  assert.equal(parsed.tieneSiguiente, true);
+  assert.equal(parsed.tieneAnterior, false);
+
+  const legacy = parsePaginatedResponse([{ id: 9 }], 2);
+  assert.equal(legacy.items.length, 1);
+  assert.equal(legacy.paginaActual, 2);
+  assert.equal(legacy.tieneSiguiente, false);
+  assert.equal(legacy.tieneAnterior, true);
+});
+
+test('buildPageNumbers, buildPageUrl, and buildPaginationModel generate reusable pagination state', () => {
+  assert.deepEqual(buildPageNumbers(1, 401), [1, 2, 3, 4, 5, '...', 401]);
+  assert.deepEqual(buildPageNumbers(200, 401), [1, '...', 198, 199, 200, 201, 202, '...', 401]);
+  assert.deepEqual(buildPageNumbers(4, 5), [1, 2, 3, 4, 5]);
+
+  assert.equal(buildPageUrl(3, '?filtro=nombre&termino=Ana'), '?filtro=nombre&termino=Ana&pagina=3');
+
+  const model = buildPaginationModel({
+    items: new Array(50).fill({}),
+    paginaActual: 2,
+    tamanioPagina: 50,
+    totalElementos: 20045,
+    totalPaginas: 401,
+    tieneSiguiente: true,
+    tieneAnterior: true,
+  }, { search: '?pagina=2', ariaLabel: 'Paginación de donantes' });
+
+  assert.equal(model.showPagination, true);
+  assert.equal(model.hasPrev, true);
+  assert.equal(model.hasNext, true);
+  assert.equal(model.prevPage, 1);
+  assert.equal(model.nextPage, 3);
+  assert.equal(model.prevUrl, '?pagina=1');
+  assert.equal(model.nextUrl, '?pagina=3');
+  assert.equal(model.pages.find((p) => p.active)?.page, 2);
+  assert.deepEqual(model.sizeOptions.map((o) => o.value), [10, 20, 50]);
+  assert.equal(model.sizeOptions.find((o) => o.selected)?.value, 50);
+  assert.equal(buildPageUrl(1, '?pagina=3', 'pagina', { tamanio: 10 }), '?pagina=1&tamanio=10');
 });
