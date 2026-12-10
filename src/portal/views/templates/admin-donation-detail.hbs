@@ -1,0 +1,53 @@
+<header class="page-heading">
+  <div>
+    <h1>{{#if descripcion}}{{descripcion}}{{else}}Donación #{{id}}{{/if}}</h1>
+    <p>Donación #{{id}}{{#if donanteNombre}} · {{donanteNombre}}{{/if}}{{#if fechaIngreso}} · Ingresó el {{fechaIngreso}}{{/if}}</p>
+  </div>
+  <a class="button button-outline" href="/portal/admin-donaciones.html">Volver a donaciones</a>
+</header>
+
+{{#unless donacionesSegmentadas.length}}
+<section class="dashboard-panel">
+  <p class="empty-cell">Esta donación todavía no tiene donaciones segmentadas.</p>
+</section>
+{{/unless}}
+
+{{#each donacionesSegmentadas}}
+<section class="dashboard-panel donation-detail-segment" aria-labelledby="segmento-{{id}}-titulo">
+  <div class="section-heading-row">
+    <div>
+      <h2 id="segmento-{{id}}-titulo">{{subCategoria}} · {{cantidad}} {{unit}}</h2>
+      <p>Donación segmentada #{{id}}{{#if entidadBeneficiaria}} · Asignada a {{entidadBeneficiaria}}{{/if}}</p>
+    </div>
+    <span class="status-badge {{statusClass}}">{{statusLabel}}</span>
+  </div>
+
+  {{#if bienes.length}}
+  <ul class="donation-goods-grid">
+    {{#each bienes}}
+    <li class="donation-good-card">
+      {{#if foto}}
+      <a class="donation-good-photo" href="{{foto}}" target="_blank" rel="noopener noreferrer"
+        aria-label="Ver la foto de {{nombre}} en tamaño completo">
+        <img src="{{foto}}" alt="Foto de {{nombre}}" loading="lazy" />
+      </a>
+      {{else}}
+      <div class="donation-good-photo donation-good-photo-empty" role="img" aria-label="Este bien no tiene foto">
+        <span>Sin foto</span>
+      </div>
+      {{/if}}
+      <div class="donation-good-body">
+        <strong class="donation-good-name">{{nombre}}</strong>
+        {{#if descripcion}}<span class="donation-good-desc">{{descripcion}}</span>{{/if}}
+        <span class="donation-good-meta">
+          {{#if esPerecedero}}Perecedero{{#if vencimiento}} · Vence el {{vencimiento}}{{/if}}{{else}}Duradero{{#if estadoBien}} · {{estadoBien}}{{/if}}{{/if}}
+        </span>
+      </div>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="empty-cell">Este segmento no tiene bienes cargados.</p>
+  {{/if}}
+</section>
+{{/each}}

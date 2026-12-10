@@ -2,7 +2,7 @@ import Handlebars from 'handlebars';
 import { api } from '../models/api.js';
 import { hasRole, readSession } from '../models/session.js';
 import { bindDashboardShell, errorMessage, escapeHtml } from './ui.js';
-import { bindEditForm, bindNewForm, donationFormPage, loadDonationsData, renderDonationsSkeleton, setupMatchmakingModal } from './admin/donaciones.js';
+import { bindEditForm, bindNewForm, donationDetailPage, donationFormPage, loadDonationsData, renderDonationsSkeleton, setupMatchmakingModal } from './admin/donaciones.js';
 import { bindDonantes, mountAdminDonanteNuevoForm, renderAdminDonanteNuevoSkeleton, renderDonantesResourcePage } from './admin/donantes.js';
 import { loadEntidadesBeneficiariasData, renderEntidadesBeneficiariasSkeleton } from './admin/entidades-beneficiarias.js';
 import shellSource from '../views/templates/admin-shell.hbs?raw';
@@ -23,6 +23,7 @@ async function init() {
   else if (page === 'admin-entidades') inner = renderEntidadesBeneficiariasSkeleton();
   else if (page === 'admin-donacion-nueva') inner = await donationFormPage('new');
   else if (page === 'admin-donacion-editar') inner = await donationFormPage('edit');
+  else if (page === 'admin-donacion-detalle') inner = await donationDetailPage();
   else inner = (await renderDonantesResourcePage(page)) ?? (await resourcePage(page));
 
   document.querySelector('#app').innerHTML = renderShell({

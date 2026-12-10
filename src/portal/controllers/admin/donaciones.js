@@ -18,6 +18,7 @@ import donationRowSource from '../../views/templates/admin-donation-row.hbs?raw'
 import donationSkeletonSource from '../../views/templates/admin-donation-skeleton.hbs?raw';
 import matchmakingResultsSource from '../../views/templates/admin-matchmaking-results.hbs?raw';
 import formSource from '../../views/templates/admin-donation-form.hbs?raw';
+import detailSource from '../../views/templates/admin-donation-detail.hbs?raw';
 import itemSource from '../../views/templates/donation-item.hbs?raw';
 import numberStepperSource from '../../views/templates/number-stepper.hbs?raw';
 import paginationSource from '../../views/templates/pagination.hbs?raw';
@@ -32,6 +33,7 @@ const renderDonationRow = Handlebars.compile(donationRowSource);
 const renderDonationSkeleton = Handlebars.compile(donationSkeletonSource);
 const renderMatchmakingResults = Handlebars.compile(matchmakingResultsSource);
 const renderDonationForm = Handlebars.compile(formSource);
+const renderDonationDetail = Handlebars.compile(detailSource);
 const renderDonationItem = Handlebars.compile(itemSource);
 
 const SKELETON_ROWS = [
@@ -318,6 +320,50 @@ async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
       openMatchmakingModal({ segmentId, donationId, segmentLabel });
     });
   }
+}
+
+function safePhotoUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+// Las fechas de vencimiento son solo de calendario: el back las manda a medianoche UTC y,
+// al mostrarlas en hora local (UTC-3), caerian un dia antes. Se formatean en UTC.
+function formatDate(value, timeZone = 'UTC') {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('es-AR', { timeZone }) : '';
+}
+
+export function prepareDonationDetail(donation) {
+  return {
+    ...donation,
+    // La fecha de ingreso si lleva hora real: se muestra en la zona del navegador.
+    fechaIngreso: formatDate(donation.fechaIngreso, undefined),
+    donacionesSegmentadas: (donation.donacionesSegmentadas || []).map((segment) => ({
+      ...segment,
+      ...statusMeta(segment.estado),
+      unit: segment.unidad || '',
+      entidadBeneficiaria: segment.entidadNombre || segment.entidadBeneficiariaNombre,
+      bienes: (segment.bienes || []).map((good) => ({
+        ...good,
+        foto: safePhotoUrl(good.foto),
+        esPerecedero: good.tipo === 'PERECEDERO',
+        vencimiento: formatDate(good.fechaVencimiento),
+        estadoBien: good.estadoBien === 'NUEVO' ? 'Nuevo' : good.estadoBien === 'USADO' ? 'Usado' : '',
+      })),
+    })),
+  };
+}
+
+export async function donationDetailPage() {
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id) throw new Error('Falta el identificador de la donación.');
+  const { data } = await api.get(`/donaciones/${encodeURIComponent(id)}`);
+  return renderDonationDetail(prepareDonationDetail(data));
 }
 
 export async function donationFormPage(page) {
