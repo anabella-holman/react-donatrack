@@ -381,20 +381,30 @@ export function bindNewForm() {
       const clean = query.replace(/[.\s-]/g, '');
       const { data } = /^\d+$/.test(clean)
         ? await api.get('/donantes/dni', { params: { dni: clean }, signal })
-        : await api.get('/donantes/buscar', { params: { email: query }, signal });
+        : await api.get('/donantes/buscar/email', { params: { email: query, pagina: 1, tamanio: 5 }, signal });
       if (signal.aborted || donanteSearch.value.trim() !== query) return;
-      const list = Array.isArray(data) ? data : data ? [data] : [];
+      const list = /^\d+$/.test(clean)
+        ? (Array.isArray(data) ? data : data ? [data] : [])
+        : parsePaginatedResponse(data, 1, 5).items;
       if (!list.length) {
         results.textContent = 'No encontramos ese donante.';
         donanteSearch.setAttribute('aria-expanded', 'true');
         return;
       }
       results.replaceChildren(...list.map((person) => {
+        const details = person.persona || person;
+        const email = details.contactoPredeterminado || details.medioPredeterminado?.valor ||
+          (Array.isArray(details.mediosDeContacto)
+            ? details.mediosDeContacto.find((contact) => (contact.medio || contact.tipoNotificador) === 'EMAIL')?.valor
+            : '') || person.email || person.dni || details.nroDocumento || details.cuit || '';
+        const name = person.nombreCompleto ||
+          [details.nombre, details.apellido].filter(Boolean).join(' ') ||
+          details.razonSocial || person.nombre || person.razonSocial || 'Donante';
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'search-result';
         button.setAttribute('role', 'option');
-        button.textContent = `${person.nombre || person.razonSocial || 'Donante'} · ${person.email || person.dni || ''}`;
+        button.textContent = `${name} · ${email}`;
         button.addEventListener('click', () => {
           donanteSearcher.cancel();
           donante = person;
