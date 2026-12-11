@@ -5,8 +5,10 @@ import { hasRole, readSession } from '../models/session.js';
 import { bindDashboardShell, errorMessage, setButtonLoading } from './ui.js';
 import shellTemplate from '../views/templates/logistica-panel.hbs?raw';
 import viewTemplate from '../views/templates/logistica-view.hbs?raw';
+import segmentoTituloTemplate from '../views/templates/segmento-titulo.hbs?raw';
 import '../views/styles/index.css';
 
+Handlebars.registerPartial('segmentoTitulo', segmentoTituloTemplate.trim());
 const renderShell = Handlebars.compile(shellTemplate);
 const renderView = Handlebars.compile(viewTemplate);
 
