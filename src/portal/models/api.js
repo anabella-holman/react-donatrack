@@ -11,6 +11,8 @@ const PUBLIC_PATHS = new Set([
   '/api/auth/social/google/registro-entidad',
   '/api/publico/donaciones/destacadas',
   '/api/publico/entregas',
+  '/api/publico/top-donante-mes',
+  '/incentivos/publico/ranking-mensual-top3',
 ]);
 
 export const api = axios.create({
