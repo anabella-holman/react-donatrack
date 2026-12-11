@@ -23,48 +23,38 @@ bindTwoStepWizard({
   submitButton: document.querySelector('#password-registration'),
   googleTarget: document.querySelector('#google-registration'),
   invalidEmailMessage: 'Ingresá un correo institucional válido.',
-  validateStep1Extra: () => {
-    const latitude = parseCoordinate(form.elements.latitud.value, 90);
-    const longitude = parseCoordinate(form.elements.longitud.value, 180);
-    if (latitude === false || longitude === false || ((latitude === null) !== (longitude === null))) {
-      return 'Ingresá latitud y longitud válidas. La latitud va de -90 a 90 y la longitud de -180 a 180.';
-    }
-    return '';
-  },
   onSubmitPassword: async ({ email, password }) => {
-    await api.post('/api/auth/registro/entidad', { datos: payload(), password });
+    await api.post('/api/auth/registro/entidad', { datos: await payload(), password });
     location.assign(`/portal/login.html?email=${encodeURIComponent(email)}`);
   },
   onSubmitGoogle: async (token) => {
     const { data } = await api.post('/api/auth/social/google/registro-entidad', {
       token,
-      datos: payload(extractGoogleEmail(token)),
+      datos: await payload(extractGoogleEmail(token)),
     });
     saveSession(data.token, { ...data.user, id: String(data.user.id) });
     location.assign('/portal/entidad-necesidades.html');
   },
 });
 
-function payload(emailOverride = '') {
+async function payload(emailOverride = '') {
   const values = new FormData(form);
   const email = (emailOverride || String(values.get('email') || '')).trim();
   const phone = String(values.get('telefono') || '').trim();
-  const latitude = parseCoordinate(String(values.get('latitud') || ''), 90);
-  const longitude = parseCoordinate(String(values.get('longitud') || ''), 180);
+  const address = {
+    calle1: String(values.get('calle') || '').trim(),
+    altura: Number(values.get('altura')),
+    ciudadNombre: String(values.get('ciudad') || '').trim(),
+    provinciaNombre: String(values.get('provincia') || '').trim(),
+    paisNombre: String(values.get('pais') || '').trim(),
+  };
+  const { latitude, longitude } = await geocodeAddress(address);
   return {
     razonSocial: String(values.get('razonSocial') || '').trim(),
     cuit: String(values.get('cuit') || '').trim(),
     tipo: values.get('tipo'),
     rubro: String(values.get('rubro') || '').trim(),
-    direccion: {
-      calle1: String(values.get('calle') || '').trim(),
-      altura: Number(values.get('altura')),
-      ciudadNombre: String(values.get('ciudad') || '').trim(),
-      provinciaNombre: String(values.get('provincia') || '').trim(),
-      paisNombre: String(values.get('pais') || '').trim(),
-      latitud: latitude,
-      longitud: longitude,
-    },
+    direccion: { ...address, latitud: latitude, longitud: longitude },
     medioPredeterminado: { medio: 'EMAIL', valor: email },
     mediosDeContacto: [
       ...(email ? [{ medio: 'EMAIL', valor: email }] : []),
@@ -73,8 +63,43 @@ function payload(emailOverride = '') {
   };
 }
 
-function parseCoordinate(value, max) {
-  if (!value.trim()) return null;
-  const number = Number(value);
-  return Number.isFinite(number) && number >= -max && number <= max ? number : false;
+async function geocodeAddress(address) {
+  const query = `${address.calle1} ${address.altura}, ${address.ciudadNombre}, ${address.provinciaNombre}, ${address.paisNombre}`;
+  const params = new URLSearchParams({
+    street: `${address.calle1} ${address.altura}`,
+    city: address.ciudadNombre,
+    state: address.provinciaNombre,
+    country: address.paisNombre,
+    countrycodes: 'ar',
+    format: 'jsonv2',
+    limit: '1',
+  });
+
+  let response;
+  try {
+    response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new Error(`No pudimos ubicar la direcci\u00f3n ingresada (${query}). Revis\u00e1 los datos e intent\u00e1 nuevamente.`);
+  }
+
+  if (!response.ok) {
+    throw new Error(`No pudimos ubicar la direcci\u00f3n ingresada (${query}). El servicio de mapas no est\u00e1 disponible; intent\u00e1 nuevamente.`);
+  }
+
+  let results;
+  try {
+    results = await response.json();
+  } catch {
+    throw new Error(`No pudimos ubicar la direcci\u00f3n ingresada (${query}). Revis\u00e1 los datos e intent\u00e1 nuevamente.`);
+  }
+  const latitude = Number(results[0]?.lat);
+  const longitude = Number(results[0]?.lon);
+  if (results.length === 0 || !Number.isFinite(latitude) || !Number.isFinite(longitude)
+    || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    throw new Error(`No pudimos ubicar la direcci\u00f3n ingresada (${query}). Revis\u00e1 la calle, altura, ciudad y provincia.`);
+  }
+  return { latitude, longitude };
 }
