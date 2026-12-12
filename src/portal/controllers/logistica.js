@@ -127,7 +127,7 @@ async function fetchResource(key) {
 function renderIfRelevant(resourceKey) {
   if (currentSection === 'choferes' && resourceKey === 'choferes') return renderCurrentView();
   if (currentSection === 'camiones' && resourceKey === 'camiones') return renderCurrentView();
-  if (currentSection === 'historial' && (resourceKey === 'recorridos' || resourceKey === 'historial')) return renderCurrentView();
+  if (currentSection === 'historial' && ['recorridos', 'historial', 'choferes', 'camiones'].includes(resourceKey)) return renderCurrentView();
   if (currentSection === 'recorridos' && resourceKey !== 'historial') return renderCurrentView();
 }
 
@@ -142,6 +142,20 @@ function renderCurrentView() {
     loading: state.historial.loading || state.recorridos.loading,
     error: recorridosCompletados.length ? '' : (state.historial.error || state.recorridos.error),
   };
+  const choferesPorId = new Map(state.choferes.items.map((chofer) => [String(chofer.id), chofer]));
+  const camionesPorId = new Map(state.camiones.items.map((camion) => [String(camion.id), camion]));
+  const mostrarIdentificacion = ({ ruta, ...recorrido }) => {
+    const chofer = choferesPorId.get(String(ruta.choferId));
+    const camion = camionesPorId.get(String(ruta.camionId));
+    return {
+      ...recorrido,
+      ruta: {
+        ...ruta,
+        choferNombre: chofer ? [chofer.nombre, chofer.apellido].filter(Boolean).join(' ') : ruta.choferId,
+        camionPatente: camion?.patente || ruta.camionId,
+      },
+    };
+  };
   const meta = SECTIONS[currentSection];
 
   root.innerHTML = renderView({
@@ -155,8 +169,8 @@ function renderCurrentView() {
     segmentos: state.segmentos,
     recorridos: state.recorridos,
     historial: historialView,
-    recorridosActuales,
-    recorridosCompletados,
+    recorridosActuales: recorridosActuales.map(mostrarIdentificacion),
+    recorridosCompletados: recorridosCompletados.map(mostrarIdentificacion),
     routeFormLoading: state.choferes.loading || state.camiones.loading || state.segmentos.loading,
     pending: readPending(),
     feedback,
@@ -212,10 +226,11 @@ function bindViewEvents(root) {
     button.addEventListener('click', () => {
       const motivo = window.prompt('Motivo del envío fallido (opcional):');
       if (motivo === null) return;
+      const { routeId, segmentId } = button.dataset;
       const payload = motivo.trim() ? { motivo: motivo.trim() } : undefined;
       return operateRoute(
         button,
-        () => api.post(`/api/logistica/envios/${encodeURIComponent(button.dataset.shipmentId)}/fallar`, payload),
+        () => api.post(`/api/logistica/panel/rutas/${encodeURIComponent(routeId)}/${encodeURIComponent(segmentId)}/fallar`, payload),
         'Envío marcado como fallido.',
       );
     });

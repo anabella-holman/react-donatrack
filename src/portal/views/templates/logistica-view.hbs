@@ -109,7 +109,7 @@
           <header class="route-heading">
             <div>
               <h3>Ruta {{ruta.id}}</h3>
-              <p>Chofer: {{ruta.choferId}} · Camión: {{ruta.camionId}}</p>
+              <p>Chofer: {{ruta.choferNombre}} · Camión: {{ruta.camionPatente}}</p>
             </div>
             <span class="status-badge status-delivered">{{estadoEtiqueta}}</span>
           </header>
@@ -212,7 +212,7 @@
           <header class="route-heading">
             <div>
               <h3>Ruta {{ruta.id}}</h3>
-              <p>Chofer: {{ruta.choferId}} · Camión: {{ruta.camionId}}</p>
+              <p>Chofer: {{ruta.choferNombre}} · Camión: {{ruta.camionPatente}}</p>
             </div>
             {{#if ruta.tieneSegmentosPendientes}}
             <button class="button button-primary" type="button" data-route-start="{{ruta.id}}">Iniciar recorrido</button>
@@ -229,7 +229,7 @@
               </ol>
               {{#if recepcionReclamada}}<p class="status-chip status-chip-warning">Recepción reclamada por la entidad</p>{{/if}}
               {{#if registrarLlegada}}<button class="button button-outline" type="button" data-route-arrival data-route-id="{{../../ruta.id}}" data-segment-id="{{id}}">Registrar llegada</button>{{/if}}
-              {{#if puedeFallar}}<button class="button button-outline" type="button" data-shipment-fail data-shipment-id="{{id}}">Marcar envío como fallido</button>{{/if}}
+              {{#if puedeFallar}}<button class="button button-outline" type="button" data-shipment-fail data-route-id="{{../../ruta.id}}" data-segment-id="{{id}}">Marcar envío como fallido</button>{{/if}}
               {{#if esperandoConfirmacion}}<p class="empty-state">Llegada registrada. Falta la confirmación de la entidad.</p>{{/if}}
             </div>
             {{/each}}
