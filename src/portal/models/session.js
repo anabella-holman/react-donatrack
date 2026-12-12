@@ -1,3 +1,5 @@
+import { clearCache } from './cache.js';
+
 const SESSION_KEY = 'donatrack_auth_session';
 
 export function readSession() {
@@ -19,6 +21,7 @@ export function saveSession(token, user) {
 
 export function clearSession() {
   localStorage.removeItem(SESSION_KEY);
+  clearCache();
 }
 
 export function hasRole(session, roles) {

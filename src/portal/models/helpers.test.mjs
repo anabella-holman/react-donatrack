@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { cachedGet, clearCache } from './cache.js';
 import { errorMessage, escapeHtml, extractDonorContacts, formatEntidadBeneficiariaAddress, statusMeta } from './formatters.js';
 import { extractGoogleEmail } from './google.js';
 import {
@@ -311,4 +312,29 @@ test('extractDonorContacts separates email and phone even when preferred contact
     email: '',
     phone: '+5491131462246',
   });
+});
+
+test('cachedGet returns cached data until invalidated with clearCache', async () => {
+  const map = new Map();
+  const storage = {
+    get length() { return map.size; },
+    key: (i) => [...map.keys()][i] ?? null,
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+
+  let calls = 0;
+  const fetchDonations = async () => { calls += 1; return { items: [calls] }; };
+
+  const first = await cachedGet('donaciones:1:50', fetchDonations, { storage });
+  const second = await cachedGet('donaciones:1:50', fetchDonations, { storage });
+  assert.deepEqual(first, { items: [1] });
+  assert.deepEqual(second, { items: [1] });
+  assert.equal(calls, 1);
+
+  clearCache('donaciones', { storage });
+  const third = await cachedGet('donaciones:1:50', fetchDonations, { storage });
+  assert.deepEqual(third, { items: [2] });
+  assert.equal(calls, 2);
 });

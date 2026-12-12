@@ -1,5 +1,6 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
+import { cachedGet, clearCache } from '../../models/cache.js';
 import { formatEntidadBeneficiariaAddress } from '../../models/formatters.js';
 import { seedSubcategories } from '../../models/subcategorias.js';
 import { errorMessage } from '../ui.js';
@@ -29,48 +30,51 @@ function renderEntidadesBeneficiariasBodyState(context) {
 
 export async function loadEntidadesBeneficiariasData() {
   try {
-    const { data = [] } = await api.get('/entidadBeneficiaria');
-    const list = Array.isArray(data) ? data : data.content || [];
-    const settled = await Promise.all(list.map(async (raw) => {
-      const id = raw.idEntidadBeneficiaria ?? raw.id;
-      const details = raw.datosDeEntidad || raw;
-      const name = details.razonSocial || raw.razonSocial || raw.nombre || 'Entidad beneficiaria';
-      const meta = [details.tipo, details.rubro].filter(Boolean).join(' · ');
-      const address = formatEntidadBeneficiariaAddress(details.direccion || raw.direccion);
+    const settled = await cachedGet('entidades', async () => {
+      const { data = [] } = await api.get('/entidadBeneficiaria');
+      const list = Array.isArray(data) ? data : data.content || [];
+      return Promise.all(list.map(async (raw) => {
+        const id = raw.idEntidadBeneficiaria ?? raw.id;
+        const details = raw.datosDeEntidad || raw;
+        const name = details.razonSocial || raw.razonSocial || raw.nombre || 'Entidad beneficiaria';
+        const meta = [details.tipo, details.rubro].filter(Boolean).join(' · ');
+        const address = formatEntidadBeneficiariaAddress(details.direccion || raw.direccion);
 
-      let activeNeeds = [];
-      let needsError = false;
-      if (id !== undefined && id !== null) {
-        try {
-          const { data: needs = [] } = await api.get(`/api/necesidades/entidad/${encodeURIComponent(id)}`);
-          if (Array.isArray(needs) && needs.length) {
-            seedSubcategories('ADMIN', { needs });
+        let activeNeeds = [];
+        let needsError = false;
+        if (id !== undefined && id !== null) {
+          try {
+            const { data: needs = [] } = await api.get(`/api/necesidades/entidad/${encodeURIComponent(id)}`);
+            if (Array.isArray(needs) && needs.length) {
+              seedSubcategories('ADMIN', { needs });
+            }
+            activeNeeds = (Array.isArray(needs) ? needs : [])
+              .filter((need) => need.activa !== false)
+              .map((need) => {
+                const isRecurring = need.tipoNecesidad === 'RECURRENTE';
+                const covered = need.cantidadCubierta ?? 0;
+                const requested = need.cantidadSolicitada ?? need.cantidad ?? 0;
+                return {
+                  subCategoriaNombre: need.subCategoriaNombre || need.descripcion || need.categoria || 'Necesidad',
+                  typeLabel: isRecurring ? 'Ordinaria' : 'Extraordinaria',
+                  typeClass: isRecurring ? 'status-depot' : 'status-pending',
+                  progress: `${covered} de ${requested} cubiertas`,
+                  detail: isRecurring ? `cada ${need.diasRecurrencia || 0} días` : (need.causa || 'Pedido puntual'),
+                };
+              });
+          } catch {
+            needsError = true;
           }
-          activeNeeds = (Array.isArray(needs) ? needs : [])
-            .filter((need) => need.activa !== false)
-            .map((need) => {
-              const isRecurring = need.tipoNecesidad === 'RECURRENTE';
-              const covered = need.cantidadCubierta ?? 0;
-              const requested = need.cantidadSolicitada ?? need.cantidad ?? 0;
-              return {
-                subCategoriaNombre: need.subCategoriaNombre || need.descripcion || need.categoria || 'Necesidad',
-                typeLabel: isRecurring ? 'Ordinaria' : 'Extraordinaria',
-                typeClass: isRecurring ? 'status-depot' : 'status-pending',
-                progress: `${covered} de ${requested} cubiertas`,
-                detail: isRecurring ? `cada ${need.diasRecurrencia || 0} días` : (need.causa || 'Pedido puntual'),
-              };
-            });
-        } catch {
-          needsError = true;
         }
-      }
-      return { id, name, meta, address, activeNeeds, needsError };
-    }));
+        return { id, name, meta, address, activeNeeds, needsError };
+      }));
+    });
 
     renderEntidadesBeneficiariasBodyState({ entidadesBeneficiarias: settled, loading: false });
   } catch (err) {
     renderEntidadesBeneficiariasBodyState({ error: errorMessage(err, 'Ocurrió un error al consultar las entidades beneficiarias.'), loading: false });
     document.querySelector('#btn-retry-entidades-beneficiarias')?.addEventListener('click', () => {
+      clearCache('entidades');
       renderEntidadesBeneficiariasBodyState({ loading: true, skeletons: ENTIDAD_BENEFICIARIA_SKELETON_ROWS });
       loadEntidadesBeneficiariasData();
     });

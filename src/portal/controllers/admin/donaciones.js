@@ -1,5 +1,6 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
+import { cachedGet, clearCache } from '../../models/cache.js';
 import { uploadImageToCloudinary } from '../../models/cloudinary.js';
 import { statusMeta } from '../../models/formatters.js';
 import {
@@ -123,7 +124,9 @@ export async function loadDonationsData() {
   pagination?.querySelector('.pagination-bar')?.classList.add('is-loading');
 
   try {
-    const { data } = await api.get('/donaciones', { params: { pagina, tamanio } });
+    const data = await cachedGet(`donaciones:${pagina}:${tamanio}`, () => (
+      api.get('/donaciones', { params: { pagina, tamanio } }).then((res) => res.data)
+    ));
     const paginated = parsePaginatedResponse(data, pagina, tamanio);
 
     // Si se eliminó el último ítem de una página > 1, retrocede automáticamente a la anterior.
@@ -241,6 +244,7 @@ function bindDeletes(scope = document) {
     row.replaceWith(skeletonRow);
     try {
       await api.delete(`/donaciones/${encodeURIComponent(donationId)}`);
+      clearCache('donaciones');
       // Recarga la página actual para actualizar totales y rellenar el lugar eliminado.
       await loadDonationsData();
     } catch (error) {
@@ -301,6 +305,8 @@ async function openMatchmakingModal({ segmentId, donationId, segmentLabel }) {
             donacionSegmentadaId: Number(segmentId),
             entidadBeneficiariaId: Number(assignButton.dataset.assignEntidadBeneficiaria),
           });
+          clearCache('donaciones');
+          clearCache('entidades');
           modal.close();
           await refreshDonationBlock(donationId);
         } catch (error) {
@@ -524,6 +530,7 @@ export function bindNewForm() {
         donanteId: donante.id,
         bienes: goods,
       });
+      clearCache('donaciones');
       goods.forEach((good) => addSubcategoryToCache('ADMIN', good.subCategoria?.descripcion, good.subCategoria?.categoria));
       location.assign('/portal/admin-donaciones.html');
     } catch (e) {
@@ -657,6 +664,7 @@ export function bindEditForm() {
     setButtonLoading(submitBtn, true, 'Guardando…');
     try {
       await api.put(`/donaciones/${encodeURIComponent(id)}`, { descripcion: new FormData(form).get('descripcion') });
+      clearCache('donaciones');
       location.assign('/portal/admin-donaciones.html');
     } catch (error) {
       setButtonLoading(submitBtn, false);

@@ -1,5 +1,6 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
+import { cachedGet, clearCache } from '../../models/cache.js';
 import { bindDonanteFormControls, buildDonantePayload, validateDonanteExtraFields } from '../../models/donante-form.js';
 import { extractDonorContacts } from '../../models/formatters.js';
 import {
@@ -119,6 +120,7 @@ export function mountAdminDonanteNuevoForm() {
 
       try {
         await api.post(`/donantes/${tipo}`, payload);
+        clearCache('donantes');
         location.assign('/portal/admin-donantes-lista.html');
       } catch (e) {
         skeletonWrapper.remove();
@@ -166,6 +168,7 @@ export function bindDonantes(bindRows = true) {
       setButtonLoading(button, true);
       try {
         await api.delete(`/donantes/${encodeURIComponent(id)}`);
+        clearCache('donantes');
         button.closest('tr').remove();
       } catch (e) {
         setButtonLoading(button, false);
@@ -237,6 +240,7 @@ export function bindDonantes(bindRows = true) {
     setButtonLoading(submitBtn, true, 'Guardando…');
     try {
       await api.put(`/donantes/${encodeURIComponent(edit.dataset.id)}/${edit.dataset.kind}`, body);
+      clearCache('donantes');
       dialog.close();
       location.reload();
     } catch (e) {
@@ -258,6 +262,7 @@ export function bindDonantes(bindRows = true) {
     showResult('resource-result', 'Procesando archivo e importando donantes… Esto puede demorar unos segundos.', false, true);
     try {
       const { data } = await api.post('/donantes/importar', body, { headers: { 'Content-Type': undefined }, timeout: 180000 });
+      clearCache('donantes');
       form.reset();
       showResult('resource-result', data.message || 'Importación completada.');
     } catch (e) {
@@ -283,9 +288,12 @@ async function loadDonantesFiltrados() {
   pagination?.querySelector('.pagination-bar')?.classList.add('is-loading');
 
   try {
-    const { data } = termino
-      ? await api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino, pagina, tamanio } })
-      : await api.get('/donantes', { params: { pagina, tamanio } });
+    const cacheKey = `donantes:${pagina}:${tamanio}:${termino ? `${activeFilter.key}:${termino.toLowerCase()}` : 'all'}`;
+    const data = await cachedGet(cacheKey, () => (
+      termino
+        ? api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino, pagina, tamanio } }).then((res) => res.data)
+        : api.get('/donantes', { params: { pagina, tamanio } }).then((res) => res.data)
+    ));
 
     const paginated = parsePaginatedResponse(data, pagina, tamanio);
     const donors = paginated.items.map((d) => {
