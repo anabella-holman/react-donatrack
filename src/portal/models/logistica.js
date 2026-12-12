@@ -23,6 +23,7 @@ function prepararEnvio(segmento) {
     recepcionReclamada: segmento.estado === 'NO_RECIBIDA',
     registrarLlegada: segmento.estado === 'EN_TRASLADO' && !segmento.llegada,
     esperandoConfirmacion: segmento.estado === 'EN_TRASLADO' && Boolean(segmento.llegada),
+    puedeFallar: ['EN_TRASLADO', 'EN_DESTINO'].includes(segmento.estado),
   };
 }
 

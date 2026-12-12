@@ -1,0 +1,31 @@
+<header class="page-header">
+  <div>
+    <h1>Historial de Rankings</h1>
+    <p>Rankings mensuales históricos de misiones completadas en Incentivos.</p>
+  </div>
+  <div class="page-actions">
+    <label for="ranking-periodo-select">Período:</label>
+    <select id="ranking-periodo-select" class="input" disabled>
+      <option value="">Cargando períodos…</option>
+    </select>
+  </div>
+</header>
+
+<section class="card">
+  <div id="rankings-status" class="status-message" aria-live="polite">Cargando historial de rankings…</div>
+  <div id="rankings-table-wrapper" hidden>
+    <p id="rankings-periodo-label" class="muted"></p>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Posición</th>
+            <th>Donante</th>
+            <th>Misiones completadas</th>
+          </tr>
+        </thead>
+        <tbody id="rankings-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
