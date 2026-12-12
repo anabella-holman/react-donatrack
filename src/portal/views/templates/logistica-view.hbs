@@ -118,7 +118,7 @@
             <h4>Parada {{orden}} · {{direccion}}</h4>
             {{#each envios}}
             <div class="shipment-progress">
-              <p>{{> segmentoTitulo}} · {{entidad}}</p>
+              <p>{{> segmentoTitulo}} · {{entidad}} <span class="status-chip{{#if entregaFallida}} status-chip-warning{{/if}}">{{estadoEntrega}}</span></p>
               <ol class="delivery-steps" aria-label="Progreso del envío">
                 {{#each pasos}}<li class="{{clase}}" {{#if actual}}aria-current="step"{{/if}}>{{nombre}}</li>{{/each}}
               </ol>
