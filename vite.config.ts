@@ -36,6 +36,7 @@ export default defineConfig({
         adminSupervisors: fileURLToPath(new URL('./portal/admin-supervisores.html', import.meta.url)),
         adminSupervisorNew: fileURLToPath(new URL('./portal/admin-supervisores-nuevo.html', import.meta.url)),
         adminLogistica: fileURLToPath(new URL('./portal/admin-logistica.html', import.meta.url)),
+        adminRankings: fileURLToPath(new URL('./portal/admin-rankings.html', import.meta.url)),
         registroLogistica: fileURLToPath(new URL('./portal/registro-logistica.html', import.meta.url)),
         logisticaPanel: fileURLToPath(new URL('./portal/logistica-panel.html', import.meta.url)),
       },

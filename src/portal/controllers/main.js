@@ -103,35 +103,67 @@ const RANKING_TOP3_TEMPLATE = `
   </article>
 `;
 
+const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const RANKING_REFRESH_MS = 60000;
+let rankingTimer = null;
+let rankingLoading = false;
+
 async function loadRankingMensualTop3() {
   const container = document.querySelector('#ranking-mensual-top3-list');
-  if (!container) return;
+  const info = document.querySelector('#ranking-mensual-top3-info');
+  if (!container || !container.isConnected || rankingLoading) return;
+  rankingLoading = true;
   try {
     const { data } = await api.get('/incentivos/publico/ranking-mensual-top3');
     container.setAttribute('aria-busy', 'false');
+    const hoy = new Date();
+    const periodo = `${MESES_ES[hoy.getMonth()]} ${hoy.getFullYear()}`;
     if (!Array.isArray(data) || !data.length) {
-      container.innerHTML = '<p class="status-message">Todavía no hay un ranking mensual consolidado para mostrar.</p>';
-      return;
+      container.innerHTML = `<p class="status-message">Todavía no hay misiones completadas en ${periodo}.</p>`;
+    } else {
+      const card = Handlebars.compile(RANKING_TOP3_TEMPLATE);
+      container.innerHTML = data.map((item) => {
+        const cant = Number(item.misionesCompletadas) || 0;
+        return card({
+          posicion: item.posicion,
+          nombreDonante: item.nombreDonante || 'Donante Anónimo',
+          periodo: `${MESES_ES[item.mes - 1]} ${item.anio}`,
+          misionesTexto: `${cant} ${cant === 1 ? 'misión cumplida' : 'misiones cumplidas'}`,
+        });
+      }).join('');
     }
-
-    const card = Handlebars.compile(RANKING_TOP3_TEMPLATE);
-    container.innerHTML = data.map((item) => {
-      const mes = String(item.mes).padStart(2, '0');
-      const cant = Number(item.misionesCompletadas) || 0;
-      return card({
-        posicion: item.posicion,
-        nombreDonante: item.nombreDonante || 'Donante Anónimo',
-        periodo: `${mes}/${item.anio}`,
-        misionesTexto: `${cant} ${cant === 1 ? 'misión cumplida' : 'misiones cumplidas'}`,
-      });
-    }).join('');
+    if (info) info.textContent = `${periodo} (en curso) · Última actualización: ${hoy.toLocaleTimeString('es-AR')}`;
   } catch {
     container.setAttribute('aria-busy', 'false');
-    container.innerHTML = '<p class="status-message" role="alert">No pudimos cargar el ranking mensual en este momento.</p>';
+    // Si ya había datos se conservan; solo se muestra el error cuando no hay nada que mostrar
+    if (!container.querySelector('.top-donante-card')) {
+      container.innerHTML = '<p class="status-message" role="alert">No pudimos cargar el ranking mensual en este momento.</p>';
+    } else if (info) {
+      info.textContent = 'No se pudo actualizar; se muestran los últimos datos obtenidos.';
+    }
+  } finally {
+    rankingLoading = false;
   }
+}
+
+function startRankingAutoRefresh() {
+  if (rankingTimer !== null) return;
+  rankingTimer = setInterval(() => {
+    const container = document.querySelector('#ranking-mensual-top3-list');
+    if (!container || !container.isConnected) {
+      clearInterval(rankingTimer);
+      rankingTimer = null;
+      return;
+    }
+    loadRankingMensualTop3();
+  }, RANKING_REFRESH_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') loadRankingMensualTop3();
+  });
 }
 
 renderPage();
 loadDonations();
 loadRankingMensualTop3();
+startRankingAutoRefresh();
 loadDeliveriesMap();
