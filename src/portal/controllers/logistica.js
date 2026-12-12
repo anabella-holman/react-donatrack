@@ -205,6 +205,19 @@ function bindViewEvents(root) {
       );
     });
   });
+
+  root.querySelectorAll('[data-shipment-fail]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const motivo = window.prompt('Motivo del envío fallido (opcional):');
+      if (motivo === null) return;
+      const payload = motivo.trim() ? { motivo: motivo.trim() } : undefined;
+      return operateRoute(
+        button,
+        () => api.post(`/api/logistica/envios/${encodeURIComponent(button.dataset.shipmentId)}/fallar`, payload),
+        'Envío marcado como fallido.',
+      );
+    });
+  });
 }
 
 async function submitResource(event, form) {
@@ -259,7 +272,7 @@ async function submitRoute(event) {
 
 async function operateRoute(button, action, success) {
   setBusy(button, true, 'Procesando…');
-  document.querySelectorAll('[data-route-start], [data-route-arrival]').forEach((control) => { control.disabled = true; });
+  document.querySelectorAll('[data-route-start], [data-route-arrival], [data-shipment-fail]').forEach((control) => { control.disabled = true; });
   try {
     await action();
     feedback = { text: success, error: false };
@@ -267,7 +280,7 @@ async function operateRoute(button, action, success) {
   } catch (error) {
     showNotice(errorMessage(error, 'No se pudo completar la operación. Volvé a intentar.'), true);
     setBusy(button, false);
-    document.querySelectorAll('[data-route-start], [data-route-arrival]').forEach((control) => { control.disabled = false; });
+    document.querySelectorAll('[data-route-start], [data-route-arrival], [data-shipment-fail]').forEach((control) => { control.disabled = false; });
   }
 }
 
