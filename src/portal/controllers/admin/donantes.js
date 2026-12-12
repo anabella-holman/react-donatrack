@@ -1,6 +1,7 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
 import { bindDonanteFormControls, buildDonantePayload, validateDonanteExtraFields } from '../../models/donante-form.js';
+import { extractDonorContacts } from '../../models/formatters.js';
 import {
   DEFAULT_PAGE_SIZE,
   bindPaginationControls,
@@ -24,12 +25,12 @@ const DONOR_FILTERS = [
   { key: 'nombre', label: 'Nombre o razón social', fieldLabel: 'Nombre o razón social', placeholder: 'Ej: Carlos o Fundación (mín. 2 caracteres)', inputType: 'text', inputMode: 'text', minLength: 2, maxLength: 254, endpoint: '/donantes/buscar/nombre', param: 'nombre', hint: 'Buscá por nombre, apellido o razón social.' },
 ];
 const DONOR_SKELETON_ROWS = [
-  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-85', docClass: 'skeleton-w-60' },
-  { nameClass: 'skeleton-w-65', emailClass: 'skeleton-w-75', docClass: 'skeleton-w-50' },
-  { nameClass: 'skeleton-w-80', emailClass: 'skeleton-w-70', docClass: 'skeleton-w-65' },
-  { nameClass: 'skeleton-w-60', emailClass: 'skeleton-w-85', docClass: 'skeleton-w-55' },
-  { nameClass: 'skeleton-w-70', emailClass: 'skeleton-w-65', docClass: 'skeleton-w-60' },
-  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-80', docClass: 'skeleton-w-50' },
+  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-85', phoneClass: 'skeleton-w-70', docClass: 'skeleton-w-60' },
+  { nameClass: 'skeleton-w-65', emailClass: 'skeleton-w-75', phoneClass: 'skeleton-w-65', docClass: 'skeleton-w-50' },
+  { nameClass: 'skeleton-w-80', emailClass: 'skeleton-w-70', phoneClass: 'skeleton-w-75', docClass: 'skeleton-w-65' },
+  { nameClass: 'skeleton-w-60', emailClass: 'skeleton-w-85', phoneClass: 'skeleton-w-60', docClass: 'skeleton-w-55' },
+  { nameClass: 'skeleton-w-70', emailClass: 'skeleton-w-65', phoneClass: 'skeleton-w-70', docClass: 'skeleton-w-60' },
+  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-80', phoneClass: 'skeleton-w-65', docClass: 'skeleton-w-50' },
 ];
 
 function donorViewModel(overrides = {}) {
@@ -288,12 +289,7 @@ async function loadDonantesFiltrados() {
 
     const paginated = parsePaginatedResponse(data, pagina, tamanio);
     const donors = paginated.items.map((d) => {
-      const rawEmail =
-        d.persona?.contactoPredeterminado ||
-        d.persona?.medioPredeterminado?.valor ||
-        contactOf(d.persona, 'EMAIL') ||
-        d.email ||
-        '';
+      const { email: rawEmail, phone } = extractDonorContacts(d);
       const name =
         d.nombreCompleto ||
         (d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : '') ||
@@ -302,7 +298,7 @@ async function loadDonantesFiltrados() {
         d.razonSocial ||
         '—';
       const kind = d.persona?.tipoPersona || (d.persona?.razonSocial || d.razonSocial ? 'Jurídica' : d.persona?.nombre ? 'Humana' : d.tipoPersona || '');
-      return { id: d.id, rawEmail, name, email: rawEmail || '—', kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
+      return { id: d.id, rawEmail, name, email: rawEmail || '—', phone, kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
     });
 
     const paginationModel = buildPaginationModel(paginated, {

@@ -799,33 +799,39 @@
 }
 
 .donors-table {
-  min-width: 46rem;
+  min-width: 54rem;
   table-layout: fixed;
 }
 
 .donors-table .col-donor-name {
-  width: 26%;
+  width: 21%;
 }
 
 .donors-table .col-donor-email {
-  width: 30%;
+  width: 24%;
 }
 
-.donors-table tbody .col-donor-email {
+.donors-table tbody .col-donor-email,
+.donors-table tbody .col-donor-phone {
   color: #475569;
 }
 
+.donors-table .col-donor-phone {
+  width: 16%;
+  font-variant-numeric: tabular-nums;
+}
+
 .donors-table .col-donor-type {
-  width: 13%;
+  width: 12%;
 }
 
 .donors-table .col-donor-doc {
-  width: 14%;
+  width: 13%;
   font-variant-numeric: tabular-nums;
 }
 
 .donors-table .col-donor-actions {
-  width: 17%;
+  width: 14%;
   text-align: right;
 }
 
