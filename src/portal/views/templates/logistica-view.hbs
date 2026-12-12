@@ -118,7 +118,7 @@
             <h4>Parada {{orden}} · {{direccion}}</h4>
             {{#each envios}}
             <div class="shipment-progress">
-              <p><strong>Donación segmentada #{{id}}</strong> · {{entidad}}</p>
+              <p>{{> segmentoTitulo}} · {{entidad}}</p>
               <ol class="delivery-steps" aria-label="Progreso del envío">
                 {{#each pasos}}<li class="{{clase}}" {{#if actual}}aria-current="step"{{/if}}>{{nombre}}</li>{{/each}}
               </ol>
@@ -176,7 +176,7 @@
         {{else if segmentos.items.length}}
           <ul class="segment-list">
             {{#each segmentos.items}}
-            <li><label><input type="checkbox" name="segmento" value="{{id}}" /><span><strong>Donación segmentada #{{id}}</strong><span>{{cantidad}} {{unidad}} · {{entidad}} · {{direccion}}</span></span></label></li>
+            <li><label><input type="checkbox" name="segmento" value="{{id}}" /><span>{{> segmentoTitulo}}<span>{{cantidad}} {{unidad}} · {{entidad}} · {{direccion}}</span></span></label></li>
             {{/each}}
           </ul>
         {{else}}
@@ -223,7 +223,7 @@
             <h4>Parada {{orden}} · {{direccion}}</h4>
             {{#each envios}}
             <div class="shipment-progress">
-              <p><strong>Donación segmentada #{{id}}</strong> · {{entidad}}</p>
+              <p>{{> segmentoTitulo}} · {{entidad}}</p>
               <ol class="delivery-steps" aria-label="Progreso del envío">
                 {{#each pasos}}<li class="{{clase}}" {{#if actual}}aria-current="step"{{/if}}>{{nombre}}</li>{{/each}}
               </ol>
