@@ -55,3 +55,40 @@ export function formatEntidadBeneficiariaAddress(direccion) {
   const country = direccion.ciudad?.provincia?.pais?.nombre || direccion.pais?.nombre || direccion.paisNombre || '';
   return [street, city, province, country].filter(Boolean).join(', ');
 }
+
+function findContactValue(persona, medium) {
+  const values = persona?.mediosDeContacto;
+  if (Array.isArray(values)) {
+    const match = values.find((item) => (item?.medio || item?.tipoNotificador) === medium && item?.valor);
+    if (match?.valor) return String(match.valor).trim();
+  }
+  const legacy = persona?.medioDeContacto;
+  if (Array.isArray(legacy?.[medium])) {
+    const first = legacy[medium].find((item) => typeof item === 'string' && item.trim());
+    if (first) return first.trim();
+  }
+  return '';
+}
+
+export function extractDonorContacts(donor) {
+  const persona = donor?.persona || donor;
+  const preferred = persona?.medioPredeterminado;
+  const preferredMedium = String(preferred?.medio || preferred?.tipoNotificador || '').toUpperCase();
+  const preferredValue = String(preferred?.valor || '').trim();
+  const defaultContact = String(persona?.contactoPredeterminado || '').trim();
+
+  const email =
+    findContactValue(persona, 'EMAIL') ||
+    (preferredMedium === 'EMAIL' ? preferredValue : '') ||
+    (typeof donor?.email === 'string' && donor.email.includes('@') ? donor.email.trim() : '') ||
+    (defaultContact.includes('@') ? defaultContact : '');
+
+  const phone =
+    findContactValue(persona, 'WHATSAPP') ||
+    findContactValue(persona, 'SMS') ||
+    (['WHATSAPP', 'SMS'].includes(preferredMedium) ? preferredValue : '') ||
+    String(donor?.telefono || '').trim() ||
+    (defaultContact && !defaultContact.includes('@') ? defaultContact : '');
+
+  return { email, phone };
+}

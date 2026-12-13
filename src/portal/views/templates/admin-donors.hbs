@@ -61,6 +61,7 @@
       <tr>
         <th scope="col" class="col-donor-name">Nombre</th>
         <th scope="col" class="col-donor-email">Correo</th>
+        <th scope="col" class="col-donor-phone">Teléfono</th>
         <th scope="col" class="col-donor-type">Tipo</th>
         <th scope="col" class="col-donor-doc">Documento</th>
         <th scope="col" class="col-donor-actions">Acción</th>
@@ -75,6 +76,9 @@
           </td>
           <td class="col-donor-email">
             <div class="skeleton-box skeleton-text {{emailClass}}"></div>
+          </td>
+          <td class="col-donor-phone">
+            <div class="skeleton-box skeleton-text {{phoneClass}}"></div>
           </td>
           <td class="col-donor-type">
             <div class="skeleton-box skeleton-pill-sm"></div>
@@ -92,7 +96,7 @@
         {{/each}}
       {{else if error}}
         <tr class="table-feedback-row">
-          <td colspan="5">
+          <td colspan="6">
             <div class="table-feedback-content" role="alert">
               <span class="grid-feedback-icon" aria-hidden="true">⚠️</span>
               <h3>No se pudieron cargar los donantes</h3>
@@ -105,7 +109,8 @@
         {{#each donors}}
         <tr data-donor-row>
           <td class="col-donor-name"><strong>{{name}}</strong></td>
-          <td class="col-donor-email">{{email}}</td>
+          <td class="col-donor-email">{{#if rawEmail}}{{email}}{{else}}<span class="empty-cell">—</span>{{/if}}</td>
+          <td class="col-donor-phone">{{#if phone}}{{phone}}{{else}}<span class="empty-cell">—</span>{{/if}}</td>
           <td class="col-donor-type">
             {{#if kind}}
               <span class="status-badge{{#if isMutedKind}} status-muted{{/if}}">{{kind}}</span>
@@ -155,7 +160,7 @@
         {{/each}}
       {{else}}
         <tr class="table-feedback-row">
-          <td colspan="5">
+          <td colspan="6">
             <div class="table-feedback-content">
               <span class="grid-feedback-icon" aria-hidden="true">👥</span>
               {{#if termino}}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { errorMessage, escapeHtml, formatEntidadBeneficiariaAddress, statusMeta } from './formatters.js';
+import { cachedGet, clearCache } from './cache.js';
+import { errorMessage, escapeHtml, extractDonorContacts, formatEntidadBeneficiariaAddress, statusMeta } from './formatters.js';
 import { extractGoogleEmail } from './google.js';
 import {
   addSubcategoryToCache,
@@ -280,4 +281,60 @@ test('clasificarRecorridos moves delivered shipments to historial and keeps acti
   assert.deepEqual(recorridosCompletados[0].ruta.paradas[0].envios.map((e) => e.id), [10]);
   assert.equal(recorridosCompletados[1].estadoEtiqueta, 'Completada');
   assert.equal(recorridosCompletados[2].estadoEtiqueta, 'Completada');
+});
+
+test('extractDonorContacts separates email and phone even when preferred contact is phone', () => {
+  const donorWithWhatsappDefault = {
+    id: 1,
+    persona: {
+      contactoPredeterminado: '+5491131462246',
+      medioPredeterminado: { medio: 'WHATSAPP', valor: '+5491131462246' },
+      mediosDeContacto: [
+        { tipoNotificador: 'WHATSAPP', valor: '+5491131462246', esPredeterminado: true },
+        { tipoNotificador: 'EMAIL', valor: 'lucho@ejemplo.com', esPredeterminado: false },
+      ],
+    },
+  };
+  assert.deepEqual(extractDonorContacts(donorWithWhatsappDefault), {
+    email: 'lucho@ejemplo.com',
+    phone: '+5491131462246',
+  });
+
+  const donorOnlyPhone = {
+    id: 2,
+    persona: {
+      contactoPredeterminado: '+5491131462246',
+      medioPredeterminado: { medio: 'SMS', valor: '+5491131462246' },
+      mediosDeContacto: [{ tipoNotificador: 'SMS', valor: '+5491131462246' }],
+    },
+  };
+  assert.deepEqual(extractDonorContacts(donorOnlyPhone), {
+    email: '',
+    phone: '+5491131462246',
+  });
+});
+
+test('cachedGet returns cached data until invalidated with clearCache', async () => {
+  const map = new Map();
+  const storage = {
+    get length() { return map.size; },
+    key: (i) => [...map.keys()][i] ?? null,
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+
+  let calls = 0;
+  const fetchDonations = async () => { calls += 1; return { items: [calls] }; };
+
+  const first = await cachedGet('donaciones:1:50', fetchDonations, { storage });
+  const second = await cachedGet('donaciones:1:50', fetchDonations, { storage });
+  assert.deepEqual(first, { items: [1] });
+  assert.deepEqual(second, { items: [1] });
+  assert.equal(calls, 1);
+
+  clearCache('donaciones', { storage });
+  const third = await cachedGet('donaciones:1:50', fetchDonations, { storage });
+  assert.deepEqual(third, { items: [2] });
+  assert.equal(calls, 2);
 });

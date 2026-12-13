@@ -1,6 +1,8 @@
 import Handlebars from 'handlebars';
 import { api } from '../../models/api.js';
+import { cachedGet, clearCache } from '../../models/cache.js';
 import { bindDonanteFormControls, buildDonantePayload, validateDonanteExtraFields } from '../../models/donante-form.js';
+import { extractDonorContacts } from '../../models/formatters.js';
 import {
   DEFAULT_PAGE_SIZE,
   bindPaginationControls,
@@ -24,12 +26,12 @@ const DONOR_FILTERS = [
   { key: 'nombre', label: 'Nombre o razón social', fieldLabel: 'Nombre o razón social', placeholder: 'Ej: Carlos o Fundación (mín. 2 caracteres)', inputType: 'text', inputMode: 'text', minLength: 2, maxLength: 254, endpoint: '/donantes/buscar/nombre', param: 'nombre', hint: 'Buscá por nombre, apellido o razón social.' },
 ];
 const DONOR_SKELETON_ROWS = [
-  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-85', docClass: 'skeleton-w-60' },
-  { nameClass: 'skeleton-w-65', emailClass: 'skeleton-w-75', docClass: 'skeleton-w-50' },
-  { nameClass: 'skeleton-w-80', emailClass: 'skeleton-w-70', docClass: 'skeleton-w-65' },
-  { nameClass: 'skeleton-w-60', emailClass: 'skeleton-w-85', docClass: 'skeleton-w-55' },
-  { nameClass: 'skeleton-w-70', emailClass: 'skeleton-w-65', docClass: 'skeleton-w-60' },
-  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-80', docClass: 'skeleton-w-50' },
+  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-85', phoneClass: 'skeleton-w-70', docClass: 'skeleton-w-60' },
+  { nameClass: 'skeleton-w-65', emailClass: 'skeleton-w-75', phoneClass: 'skeleton-w-65', docClass: 'skeleton-w-50' },
+  { nameClass: 'skeleton-w-80', emailClass: 'skeleton-w-70', phoneClass: 'skeleton-w-75', docClass: 'skeleton-w-65' },
+  { nameClass: 'skeleton-w-60', emailClass: 'skeleton-w-85', phoneClass: 'skeleton-w-60', docClass: 'skeleton-w-55' },
+  { nameClass: 'skeleton-w-70', emailClass: 'skeleton-w-65', phoneClass: 'skeleton-w-70', docClass: 'skeleton-w-60' },
+  { nameClass: 'skeleton-w-75', emailClass: 'skeleton-w-80', phoneClass: 'skeleton-w-65', docClass: 'skeleton-w-50' },
 ];
 
 function donorViewModel(overrides = {}) {
@@ -118,6 +120,7 @@ export function mountAdminDonanteNuevoForm() {
 
       try {
         await api.post(`/donantes/${tipo}`, payload);
+        clearCache('donantes');
         location.assign('/portal/admin-donantes-lista.html');
       } catch (e) {
         skeletonWrapper.remove();
@@ -165,6 +168,7 @@ export function bindDonantes(bindRows = true) {
       setButtonLoading(button, true);
       try {
         await api.delete(`/donantes/${encodeURIComponent(id)}`);
+        clearCache('donantes');
         button.closest('tr').remove();
       } catch (e) {
         setButtonLoading(button, false);
@@ -236,6 +240,7 @@ export function bindDonantes(bindRows = true) {
     setButtonLoading(submitBtn, true, 'Guardando…');
     try {
       await api.put(`/donantes/${encodeURIComponent(edit.dataset.id)}/${edit.dataset.kind}`, body);
+      clearCache('donantes');
       dialog.close();
       location.reload();
     } catch (e) {
@@ -257,6 +262,7 @@ export function bindDonantes(bindRows = true) {
     showResult('resource-result', 'Procesando archivo e importando donantes… Esto puede demorar unos segundos.', false, true);
     try {
       const { data } = await api.post('/donantes/importar', body, { headers: { 'Content-Type': undefined }, timeout: 180000 });
+      clearCache('donantes');
       form.reset();
       showResult('resource-result', data.message || 'Importación completada.');
     } catch (e) {
@@ -282,18 +288,16 @@ async function loadDonantesFiltrados() {
   pagination?.querySelector('.pagination-bar')?.classList.add('is-loading');
 
   try {
-    const { data } = termino
-      ? await api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino, pagina, tamanio } })
-      : await api.get('/donantes', { params: { pagina, tamanio } });
+    const cacheKey = `donantes:${pagina}:${tamanio}:${termino ? `${activeFilter.key}:${termino.toLowerCase()}` : 'all'}`;
+    const data = await cachedGet(cacheKey, () => (
+      termino
+        ? api.get(activeFilter.endpoint, { params: { [activeFilter.param]: termino, pagina, tamanio } }).then((res) => res.data)
+        : api.get('/donantes', { params: { pagina, tamanio } }).then((res) => res.data)
+    ));
 
     const paginated = parsePaginatedResponse(data, pagina, tamanio);
     const donors = paginated.items.map((d) => {
-      const rawEmail =
-        d.persona?.contactoPredeterminado ||
-        d.persona?.medioPredeterminado?.valor ||
-        contactOf(d.persona, 'EMAIL') ||
-        d.email ||
-        '';
+      const { email: rawEmail, phone } = extractDonorContacts(d);
       const name =
         d.nombreCompleto ||
         (d.persona?.nombre ? `${d.persona.nombre} ${d.persona.apellido || ''}`.trim() : '') ||
@@ -302,7 +306,7 @@ async function loadDonantesFiltrados() {
         d.razonSocial ||
         '—';
       const kind = d.persona?.tipoPersona || (d.persona?.razonSocial || d.razonSocial ? 'Jurídica' : d.persona?.nombre ? 'Humana' : d.tipoPersona || '');
-      return { id: d.id, rawEmail, name, email: rawEmail || '—', kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
+      return { id: d.id, rawEmail, name, email: rawEmail || '—', phone, kind, isMutedKind: kind.toLowerCase().startsWith('jur'), document: d.persona?.nroDocumento || d.persona?.cuit || d.dni || '' };
     });
 
     const paginationModel = buildPaginationModel(paginated, {
