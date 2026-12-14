@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
     <h1>Historial de Rankings</h1>
-    <p>Rankings mensuales históricos de misiones completadas en Incentivos.</p>
+    <p>Ranking mensual de misiones completadas: mes en curso (provisional) y meses consolidados.</p>
   </div>
   <div class="page-actions">
     <label for="ranking-periodo-select">Período:</label>
@@ -12,9 +12,10 @@
 </header>
 
 <section class="card">
-  <div id="rankings-status" class="status-message" aria-live="polite">Cargando historial de rankings…</div>
+  <div id="rankings-status" class="status-message" aria-live="polite">Cargando ranking…</div>
   <div id="rankings-table-wrapper" hidden>
     <p id="rankings-periodo-label" class="muted"></p>
+    <p id="rankings-actualizacion" class="muted" aria-live="polite"></p>
     <div class="table-responsive">
       <table class="data-table">
         <thead>
